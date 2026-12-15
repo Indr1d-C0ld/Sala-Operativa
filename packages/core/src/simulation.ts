@@ -1,5 +1,5 @@
 import { Rng } from "./rng.js";
-import type { Rules } from "./rules.js";
+import type { Difficulty, Rules } from "./rules.js";
 import type { WorldState } from "./types.js";
 import { ACTIONS, actionRefusal, performAction, type ActionOutcome, type ActionRefusal } from "./systems/actions.js";
 import { planAiTurn } from "./systems/ai.js";
@@ -27,6 +27,11 @@ import { computeTeamLeaders } from "./systems/teams.js";
 import { computeTrade } from "./systems/trade.js";
 import { computeOutcry } from "./systems/unrest.js";
 import { computeInfluence, computeWorldShares, rankIdeologies } from "./systems/world.js";
+import { newsLevel } from "./systems/news.js";
+import { resolveScript, type Script } from "./systems/scripts.js";
+import { crisisEvents, pickCrisisPair, shiftPeace, TENSION_KEYS } from "./systems/crises.js";
+import { closeYear, emptyTally, openYear, summarize, type PopularityCause, type YearOpen, type YearReport, type YearTally } from "./systems/annals.js";
+import { closeTerm, evaluate, startAgenda, type AgendaContext, type AgendaState, type ObjectiveResult } from "./systems/agenda.js";
 
 const DAY_MS = 86_400_000;
 /** `amount` di un'invasione IA già ritentata dopo lo schieramento delle truppe. */
@@ -48,7 +53,11 @@ export type GameEvent =
   | { day: number; hour: number; kind: "action"; actor: number; target: number; code: number; amount?: number }
   | { day: number; hour: number; kind: "nuclear"; phase: 0 | 1 | 2; actor: number; target: number }
   | { day: number; hour: number; kind: "cia"; actor: number; target: number; code: number }
-  | { day: number; hour: number; kind: "popularity"; value: number };
+  | { day: number; hour: number; kind: "popularity"; value: number }
+  /** ◇ Notizia di una sceneggiatura o di una crisi generata: truppe al confine o manovre militari. */
+  | { day: number; hour: number; kind: "news"; key: "troopsApproaching" | "militaryExercises"; actor: number; target: number }
+  /** ◇ Il paese `target`, minacciato da `actor`, chiede aiuto al giocatore (`rules.crises.appealMinRelation`). */
+  | { day: number; hour: number; kind: "appeal"; actor: number; target: number };
 
 /**
  * Notizia prodotta dalla simulazione. Il nucleo non contiene testi: l'interfaccia traduce
@@ -67,7 +76,7 @@ export interface Report {
     | "nuclearStrike" | "nuclearFallout" | "nuclearWinter" | "nuclearAlert"
     | "electionWon" | "electionLost" | "termsCompleted"
     | "troopsApproaching" | "troopsDeployed" | "troopsIncreased" | "deployRefused" | "warJoined" | "troopsSurrendered"
-    | "mobilization" | "surrenderDemandRefused" | "disaster";
+    | "mobilization" | "surrenderDemandRefused" | "disaster" | "agendaComplete" | "popularityDanger";
   /** Indice in REACTIONS della reazione del giocatore. */
   reaction?: number;
   /** Paese che agisce, per le azioni IA (country è il bersaglio). */
@@ -88,7 +97,7 @@ export interface Report {
   value3?: number;
 }
 
-export type GameOver = null | "playerKilled" | "playerOusted" | "electionLost" | "termsCompleted" | "playerConquered";
+export type GameOver = null | "playerKilled" | "playerOusted" | "electionLost" | "termsCompleted" | "playerConquered" | "agendaComplete";
 
 /** Scelta che ferma il tempo finché il giocatore non risponde. */
 export type PendingChoice =
@@ -101,7 +110,24 @@ export type PendingChoice =
    * colpo di stato, 16 assassinio), prevista per il giorno `due`. Si risponde con
    * `decideCounterIntel`. Compare solo con l'opzione `counterIntel` della simulazione.
    */
-  | { kind: "counterIntel"; actor: number; code: number; due: number };
+  | { kind: "counterIntel"; actor: number; code: number; due: number }
+  /**
+   * ◇ Posta diplomatica (`rules.player.mailbag`): le proposte minori del mese, tutte insieme.
+   * Si risponde con `decideMailbag`. Compare solo con l'opzione `mailbag` della simulazione.
+   */
+  | { kind: "mailbag"; items: MailItem[] }
+  /**
+   * ◇ Richiesta d'aiuto di `target`, minacciato da `actor` (generatore di crisi). Si risponde con
+   * `decideAppeal`. Compare solo con l'opzione `appeals` della simulazione.
+   */
+  | { kind: "appeal"; actor: number; target: number };
+
+/** ◇ Risposte alla richiesta d'aiuto: nessun impegno, condanna dell'aggressore, truppe nel paese minacciato. */
+export const APPEAL_CHOICES = ["none", "condemn", "troops"] as const;
+export type AppealChoice = (typeof APPEAL_CHOICES)[number];
+
+/** Una proposta minore nella posta diplomatica. */
+export interface MailItem { actor: number; code: number; day: number }
 
 /** Scelte quando cede la difesa degli Stati Uniti: chiedere la resa, rinforzare, arrendersi. */
 export type SurrenderChoice = "demand" | "troops" | "surrender";
@@ -148,6 +174,27 @@ export interface SimulationOptions {
    * solo allora l'avviso CIA di un'operazione contro il giocatore ferma il tempo. Predefinito: no.
    */
   counterIntel?: boolean;
+  /**
+   * ◇ L'interfaccia sa rispondere alla posta diplomatica (`PendingChoice` "mailbag"): le proposte
+   * minori si raccolgono e arrivano a fine mese. Predefinito: no (ogni proposta ferma il tempo).
+   */
+  mailbag?: boolean;
+  /**
+   * ◇ L'interfaccia sa rispondere alla richiesta d'aiuto (`PendingChoice` "appeal") dei paesi
+   * minacciati nelle crisi generate. Predefinito: no.
+   */
+  appeals?: boolean;
+  /**
+   * ◇ Livello di difficoltà: pace iniziale (applicata qui, al mondo appena generato) e ritmo del
+   * generatore di crisi (`rules.crises`, `rules.difficulty`). Senza, niente crisi generate.
+   */
+  difficulty?: Difficulty;
+  /** ◇ Sceneggiatura storica da applicare all'avvio (guerre in corso ed eventi in coda). */
+  script?: Script | null;
+  /** ◇ Agenda presidenziale: obiettivi per mandato, punteggio e vittoria (`rules.agenda`). */
+  agenda?: boolean;
+  /** ◇ Tick di guerra settimanale, come nell'originale fuori dalla Sala della guerra. Predefinito: giornaliero. */
+  classicWarTick?: boolean;
 }
 
 /** Stato completo serializzabile: salvataggi e replay. */
@@ -168,6 +215,17 @@ export interface SimulationSnapshot {
   disasters?: boolean;
   counterIntel?: boolean;
   lastPopularity?: number;
+  mailbagOn?: boolean;
+  appealsOn?: boolean;
+  mail?: MailItem[];
+  difficulty?: Difficulty | null;
+  lastCrisisDay?: number;
+  annals?: YearReport[];
+  yearOpen?: YearOpen;
+  tally?: YearTally;
+  agenda?: AgendaState | null;
+  warTickDays?: number;
+  warsLost?: number;
 }
 
 /**
@@ -199,6 +257,25 @@ export class Simulation {
   counterIntel = false;
   /** Popolarità al controllo di ieri: il calo sotto il 15% fa scattare quello dell'impopolarità. */
   private lastPopularity = 100;
+  /** ◇ La posta diplomatica è attiva (l'interfaccia la sa mostrare), e le proposte del mese. */
+  mailbagOn = false;
+  mail: MailItem[] = [];
+  /** ◇ Le richieste d'aiuto dei paesi minacciati arrivano al giocatore. */
+  appealsOn = false;
+  /** ◇ Livello di difficoltà: null senza generatore di crisi. */
+  difficulty: Difficulty | null = null;
+  /** Giorno dell'ultima notizia di crisi (per il generatore di crisi). */
+  lastCrisisDay: number;
+  /** ◇ Rapporti degli anni chiusi, e l'anno in corso. */
+  annals: YearReport[] = [];
+  private yearOpen: YearOpen;
+  private tally: YearTally = emptyTally();
+  /** ◇ Agenda presidenziale, o null. */
+  agenda: AgendaState | null = null;
+  /** Ogni quanti giorni si combatte (◇ 7 con il tick classico). */
+  warTickDays: number;
+  /** Guerre perse dal giocatore. */
+  warsLost = 0;
 
   constructor(o: SimulationOptions) {
     this.world = o.world;
@@ -212,6 +289,69 @@ export class Simulation {
     this.disasters = o.disasters ?? true;
     this.counterIntel = (o.counterIntel ?? false) && this.interactive && this.rules.player.counterIntel.enabled;
     this.lastPopularity = this.budget?.popularity ?? 100;
+    this.mailbagOn = (o.mailbag ?? false) && this.interactive && this.rules.player.mailbag.enabled;
+    this.appealsOn = (o.appeals ?? false) && this.interactive;
+    this.warTickDays = o.classicWarTick ? 7 : this.rules.war.tickEveryDays;
+    this.lastCrisisDay = this.day;
+    if (o.difficulty) {
+      this.difficulty = o.difficulty;
+      shiftPeace(this.world, this.rules.difficulty[o.difficulty].peaceShift);
+    }
+    if (o.script) this.applyScript(o.script);
+    this.yearOpen = openYear(this.world, this.rules, this.player, this.budget?.popularity ?? 0, this.day);
+    if (o.agenda && this.budget) this.agenda = startAgenda(this.agendaContext(), this.rng);
+  }
+
+  /**
+   * ◇ Applica una sceneggiatura storica: le guerre in corso si aprono subito (con la notizia), gli
+   * eventi vanno in coda. Restituisce il numero di eventi messi in coda.
+   */
+  applyScript(script: Script): number {
+    const { events, wars } = resolveScript(this.world, this.rules, script, this.day);
+    for (const war of wars) this.report({ key: "warStarted", actor: war.sides[0].countries[0]!, country: war.theater });
+    this.queue.push(...events);
+    return events.length;
+  }
+
+  /** Lo stato della partita che serve all'agenda. */
+  private agendaContext(): AgendaContext {
+    return {
+      world: this.world, rules: this.rules, player: this.player, day: this.day,
+      popularity: this.budget?.popularity ?? 0, debt: this.budget?.debt ?? 0, warsLost: this.warsLost,
+    };
+  }
+
+  /** ◇ Come stanno andando gli obiettivi del mandato in corso (null senza agenda). */
+  agendaProgress(): ObjectiveResult[] | null {
+    return this.agenda && this.budget ? evaluate(this.agenda, this.agendaContext()) : null;
+  }
+
+  /** ◇ Il rapporto dell'anno in corso, fino a oggi. */
+  currentYear(): YearReport {
+    return closeYear(this.yearOpen, this.tally, this.world, this.rules, this.player, this.budget?.popularity ?? 0, this.day);
+  }
+
+  /** ◇ Consuntivo della partita: tutti gli anni chiusi più quello in corso. */
+  summary(): YearReport | null {
+    const cur = this.currentYear();
+    return summarize(cur.to > cur.from ? [...this.annals, cur] : this.annals.length ? this.annals : [cur]);
+  }
+
+  /**
+   * ◇ Chiude un mandato dell'agenda (il giorno delle elezioni) e, se l'agenda è finita, la
+   * partita: vinta.
+   */
+  private agendaTerm(): void {
+    if (!this.agenda || !this.budget) return;
+    closeTerm(this.agenda, this.agendaContext(), this.rng);
+  }
+
+  private agendaDone(): void {
+    if (!this.agenda || this.gameOver || this.day < this.agenda.end) return;
+    // l'ultimo mandato si chiude anche se finisce prima delle elezioni
+    if (this.agenda.baseline.day < this.day) this.agendaTerm();
+    this.report({ key: "agendaComplete", country: this.player, value: this.agenda.score });
+    this.gameOver = "agendaComplete";
   }
 
   /** Quello che i consiglieri sanno della partita (vedi systems/advisors.ts). */
@@ -246,6 +386,8 @@ export class Simulation {
   private electionCheck(): void {
     if (!this.elections || !this.budget || nextElection(this.day) !== this.day) return;
     const pop = this.budget.popularity;
+    // ◇ il giorno delle elezioni chiude il mandato dell'agenda, comunque vadano
+    this.agendaTerm();
     if (!holdElection(this.rng, pop)) {
       this.report({ key: "electionLost", country: this.player, stage: Math.round(pop) });
       this.gameOver = "electionLost";
@@ -256,6 +398,10 @@ export class Simulation {
     if (this.terms > MAX_TERMS) {
       this.report({ key: "termsCompleted", country: this.player });
       this.gameOver = "termsCompleted";
+    }
+    if (this.agenda && this.day >= this.agenda.end && !this.gameOver) {
+      this.report({ key: "agendaComplete", country: this.player, value: this.agenda.score });
+      this.gameOver = "agendaComplete";
     }
   }
 
@@ -270,8 +416,11 @@ export class Simulation {
     if (this.budget) this.budget.proposed = { rates: { ...rates }, spending: { ...spending } };
   }
 
-  private popularity(delta: number): void {
-    if (this.budget) this.budget.popularity = Math.min(100, Math.max(0, this.budget.popularity + delta));
+  private popularity(delta: number, cause: PopularityCause): void {
+    if (!this.budget) return;
+    const before = this.budget.popularity;
+    this.budget.popularity = Math.min(100, Math.max(0, before + delta));
+    this.tally.causes[cause] += this.budget.popularity - before;
   }
 
   get date(): Date {
@@ -295,7 +444,7 @@ export class Simulation {
       election: true,
       disaster: true,
     };
-    if (this.day % this.rules.war.tickEveryDays === 0) this.warTicks();
+    if (this.day % this.warTickDays === 0) this.warTicks();
     if (this.gameOver) return;
     this.continueDay();
   }
@@ -340,7 +489,13 @@ export class Simulation {
     this.report({ key: won ? "warWon" : "warRepelled", actor: attacker, country: war.theater });
     // la vittoria porta 10 punti di popolarità (FUN_5db5_3cd2); la sconfitta li toglie (◇)
     const playerSide = war.sides.findIndex((side) => side.countries.includes(this.player));
-    if (playerSide >= 0 && (won || loser === 0)) this.popularity(playerSide === loser ? -10 : 10);
+    if (playerSide >= 0 && (won || loser === 0)) {
+      this.popularity(playerSide === loser ? -10 : 10, "wars");
+      if (playerSide === loser) {
+        this.warsLost += 1;
+        this.tally.warsLost += 1;
+      } else this.tally.warsWon += 1;
+    }
     const ended: import("./types.js").War[] = [];
     for (const d of endWar(this.world, war, won ? 1 : loser === 1 ? null : loser, ended)) {
       this.report({ key: "troopsSurrendered", actor: d.owner, country: d.location });
@@ -489,7 +644,11 @@ export class Simulation {
     // o (◇ "falling") quando la popolarità scende sotto il 15% e poi una volta al mese
     if (this.budget) {
       const pop = this.budget.popularity;
-      const due = pop < 15 && (this.rules.player.unpopularityCheck === "daily" || this.lastPopularity >= 15 || r.month);
+      const mode = this.rules.player.unpopularityCheck;
+      const crossing = pop < 15 && this.lastPopularity >= 15;
+      // ◇ "warned": prima la notizia, poi il controllo a fine mese
+      if (crossing && mode === "warned") this.report({ key: "popularityDanger", country: this.player, value: Math.round(pop) });
+      const due = pop < 15 && (mode === "daily" || (mode === "falling" && crossing) || (r.month && !(mode === "warned" && crossing)));
       this.lastPopularity = pop;
       const fall = due ? unpopularityCheck(this.rng, pop, this.world.countries[this.player]!.ethic) : null;
       if (fall) return this.endGame(fall === "killed" ? "playerKilled" : "playerOusted");
@@ -500,6 +659,7 @@ export class Simulation {
     }
     if (r.month) this.endOfMonth();
     if (r.year && !this.gameOver) this.endOfYear();
+    this.agendaDone();
   }
 
   /** Avanza di `n` giorni, fermandosi prima se serve una scelta del giocatore. */
@@ -534,10 +694,17 @@ export class Simulation {
     const p = this.pending;
     if (!p || p.kind !== "decision") return;
     this.pending = null;
-    if (!actionRefusal(this.world, this.rules, p.actor, this.player, p.code)) {
+    this.applyProposal(p.actor, p.code, accept);
+    this.continueDay();
+  }
+
+  /** Esito di una proposta rivolta al giocatore (nell'originale S = 101 o 0), con la notizia. */
+  private applyProposal(actor: number, code: number, accept: boolean): void {
+    if (!this.world.countries[actor]!.econPower) return;
+    if (!actionRefusal(this.world, this.rules, actor, this.player, code)) {
       const P = this.world.countries[this.player]!;
       const before = P.milSpend;
-      performAction(this.world, this.rules, this.rng, p.actor, this.player, p.code, 0, accept);
+      performAction(this.world, this.rules, this.rng, actor, this.player, code, 0, accept);
       // la spesa militare del giocatore è una voce del bilancio: la proposta accettata la cambia
       // lì, altrimenti il 1° gennaio applyBudget la riporterebbe al valore di prima
       if (this.budget && before > 0 && P.milSpend !== before) {
@@ -546,8 +713,7 @@ export class Simulation {
         this.budget.proposed.spending.defense *= f;
       }
     }
-    this.report({ key: accept ? "proposalAccepted" : "proposalRefused", actor: p.actor, country: this.player, action: p.code });
-    this.continueDay();
+    this.report({ key: accept ? "proposalAccepted" : "proposalRefused", actor, country: this.player, action: code });
   }
 
   /**
@@ -564,7 +730,7 @@ export class Simulation {
     // ◇ l'atomica del giocatore: quante testate indica `funding`, almeno una
     const out = this.execute(this.player, target, code, code === 24 ? Math.max(1, funding) : funding);
     if (COVERT.has(code)) this.exposure(target, code, out.success, before.aff, before.infl, rel);
-    else this.popularity(actionPopularity(code, before.aff, before.infl, this.world.worldPeace));
+    else this.popularity(actionPopularity(code, before.aff, before.infl, this.world.worldPeace), "actions");
     if (code !== 21 && code !== 24 && code !== 25) this.report({ key: out.success ? "actionSucceeded" : "actionFailed", country: target, action: code });
     this.retaliate(this.player, target, code, out.success);
     return out;
@@ -621,7 +787,16 @@ export class Simulation {
   }
 
   private report(r: Omit<Report, "day">): void {
-    this.reports.push({ day: this.day, ...r });
+    const full = { day: this.day, ...r };
+    this.reports.push(full);
+    // ◇ i conteggi dell'anno e la quiete per il generatore di crisi
+    const t = this.tally;
+    if (newsLevel(full, this.player) === "crisis") t.crises += 1;
+    if (TENSION_KEYS.has(r.key)) this.lastCrisisDay = this.day;
+    if (r.key === "warStarted") t.warsStarted += 1;
+    else if (r.key === "warWon" || r.key === "warRepelled" || r.key === "peaceNegotiated") t.warsEnded += 1;
+    else if (r.key === "regimeChange" && r.country !== undefined) t.regimes.push(r.country);
+    else if (r.key === "nuclearStrike") t.nuclear += 1;
     // in memoria restano le notizie più recenti: una partita di cent'anni ne produce centomila
     if (this.reports.length > MAX_REPORTS) this.reports.splice(0, this.reports.length - MAX_REPORTS);
   }
@@ -637,6 +812,23 @@ export class Simulation {
       this.queue.push({ kind: "action", actor: p.actor, target: p.target, code: p.code, day, hour: p.delayHours % 24 });
       if (p.code === 20 && day > this.day) this.report({ key: "ciaWarning", actor: p.actor, country: p.target });
     }
+    this.crisisCheck();
+  }
+
+  /**
+   * ◇ Generatore di crisi (`rules.crises`): dopo `quietDays` senza notizie di crisi, con
+   * probabilità `chance` a ogni turno IA, una coppia ostile comincia la sequenza dell'originale.
+   */
+  private crisisCheck(): void {
+    if (!this.difficulty || !this.rules.crises.enabled) return;
+    const level = this.rules.difficulty[this.difficulty];
+    // in un mondo già agitato la quiete richiesta è più lunga
+    const quiet = level.quietDays * (1 + Math.max(0, level.peacePivot - this.world.worldPeace));
+    if (this.day - this.lastCrisisDay < quiet || this.rng.next() >= level.chance) return;
+    const pair = pickCrisisPair(this.world, this.rules, this.rng, this.player);
+    if (!pair) return;
+    this.lastCrisisDay = this.day;
+    this.queue.push(...crisisEvents(this.rules, this.rng, pair, this.day, level.invasionChance));
   }
 
   /**
@@ -684,7 +876,7 @@ export class Simulation {
     const out: CounterIntelOutcome = { choice, foiled: false, threshold: null, roll: null };
     if (choice === "security") {
       out.threshold = ci.securityBase + ci.securityPerLer * P.ler;
-      this.popularity(-ci.securityCost);
+      this.popularity(-ci.securityCost, "crises");
     } else if (choice === "expose") {
       out.threshold = Math.min(90, Math.max(5, ci.exposeBase + ci.exposePerInfluence * (P.influence - A.influence)));
     }
@@ -719,7 +911,9 @@ export class Simulation {
     if (actor === this.player) return;
     if (!w.countries[actor]!.econPower || !w.countries[target]!.econPower) return;
     if (this.interactive && target === this.player && DECISION_CODES.has(code)) {
-      this.pending = { kind: "decision", actor, code };
+      // ◇ le proposte minori aspettano la posta diplomatica di fine mese
+      if (this.mailbagOn && this.rules.player.mailbag.codes.includes(code)) this.mail.push({ actor, code, day: this.day });
+      else this.pending = { kind: "decision", actor, code };
       return;
     }
     if (!ACTIONS.some((a) => a.code === code && !a.needsWar)) return;
@@ -734,6 +928,9 @@ export class Simulation {
       // una potenza nucleare (◇), restano le manovre al confine
       const exercises = () => this.report({ key: "militaryExercises", actor, country: target });
       if (this.rules.ai.nuclearDeterrence && deterrent(w.countries[target]!)) return exercises();
+      // ◇ filo d'inciampo: truppe del giocatore nel paese minacciato
+      const tw = this.rules.crises.tripwire;
+      if (tw > 0 && target !== this.player && this.playerTroopsIn(target) && this.rng.int(1, 100) <= tw) return exercises();
       if (!internal && !near) {
         // senza truppe vicine l'IA prima le schiera, poi ritenta l'invasione dopo 14 giorni (854f_246c)
         if (ask) return askReaction();
@@ -773,7 +970,7 @@ export class Simulation {
     }
     if (crisis) {
       const P = w.countries[this.player]!;
-      this.popularity(-crisis.popularity);
+      this.popularity(-crisis.popularity, "crises");
       P.ler = Math.min(1, Math.max(0.01, P.ler * crisis.ler));
       P.outcry = Math.min(100, P.outcry + crisis.outcry);
     }
@@ -812,9 +1009,20 @@ export class Simulation {
         }
         continue;
       }
+      if (e.kind === "news") {
+        this.borderNews(e.key, e.actor, e.target);
+        continue;
+      }
+      if (e.kind === "appeal") {
+        if (!this.appealable(e.actor, e.target)) continue;
+        this.pending = { kind: "appeal", actor: e.actor, target: e.target };
+        this.queue.push(...due.slice(k + 1));
+        return true;
+      }
       if (e.kind === "cia") {
-        if (!this.world.countries[e.actor]!.econPower) continue;
-        this.report({ key: "ciaWarning", actor: e.actor, country: e.target, action: e.code });
+        if (!this.world.countries[e.actor]!.econPower || !this.world.countries[e.target]!.econPower) continue;
+        // l'avviso nomina l'operazione coperta (sabotaggio, golpe, assassinio); per gli attacchi resta generico
+        this.report({ key: "ciaWarning", actor: e.actor, country: e.target, ...(e.code >= 14 && e.code <= 16 ? { action: e.code } : {}) });
         // ◇ contro il giocatore l'avviso apre la scelta di controspionaggio, se l'operazione è ancora in coda
         const op = this.counterIntel && e.target === this.player ? this.queue[this.queuedOperation(e.actor, e.code)] : undefined;
         if (op) {
@@ -825,7 +1033,7 @@ export class Simulation {
         continue;
       }
       if (e.kind === "popularity") {
-        this.popularity(e.value);
+        this.popularity(e.value, "scandals");
         continue;
       }
       if (e.kind === "social") {
@@ -843,6 +1051,73 @@ export class Simulation {
     return true;
   }
 
+  /**
+   * ◇ Truppe al confine o manovre militari di una sceneggiatura o di una crisi: la notizia, e la
+   * tensione che sale (pace dei due paesi ×0,97, ansia militare del bersaglio +20). Niente se uno
+   * dei due non c'è più o se sono già in guerra fra loro.
+   */
+  private borderNews(key: "troopsApproaching" | "militaryExercises", actor: number, target: number): void {
+    const A = this.world.countries[actor]!;
+    const T = this.world.countries[target]!;
+    if (!A.econPower || !T.econPower || this.atWarWith(actor, target)) return;
+    A.peace = Math.max(1, A.peace * 0.97);
+    T.peace = Math.max(1, T.peace * 0.97);
+    T.anxiety.military = Math.min(100, T.anxiety.military + 20);
+    this.report({ key, actor, country: target });
+  }
+
+  /** ◇ La richiesta d'aiuto arriva al giocatore? Solo da un paese vicino a lui e non ancora in guerra con chi lo minaccia. */
+  private appealable(actor: number, target: number): boolean {
+    const w = this.world;
+    if (!this.appealsOn || target === this.player || actor === this.player) return false;
+    if (!w.countries[actor]!.econPower || !w.countries[target]!.econPower || this.atWarWith(actor, target)) return false;
+    return relationLevel(w, this.rules, this.player, target, 0) >= this.rules.crises.appealMinRelation;
+  }
+
+  /**
+   * ◇ Risponde alla richiesta d'aiuto: "condemn" è la condanna pubblica dell'aggressore (azione
+   * 6), "troops" lo schieramento di truppe nel paese minacciato (azione 25), con i loro effetti e
+   * la popolarità di `act`; le truppe arrivate fanno da filo d'inciampo (`rules.crises.tripwire`).
+   * Restituisce l'esito dell'azione, o null.
+   */
+  decideAppeal(choice: AppealChoice): ActionOutcome | ActionRefusal | null {
+    const p = this.pending;
+    if (!p || p.kind !== "appeal") return null;
+    this.pending = null;
+    let out: ActionOutcome | ActionRefusal | null = null;
+    if (choice === "condemn") out = this.act(6, p.actor);
+    else if (choice === "troops") {
+      // il paese minacciato ha chiesto aiuto: accoglie le truppe senza tiro
+      const w = this.world;
+      out = actionRefusal(w, this.rules, this.player, p.target, 25, this.day);
+      if (!out) {
+        const d = deployTroops(w, this.rules, this.rng, this.player, p.target, defaultContingent(w, this.player), this.day, this.player, true);
+        if (d.kind === "adjusted") this.report({ key: "troopsIncreased", actor: this.player, country: d.host });
+        else if (d.kind !== "refused") this.report({ key: "troopsDeployed", actor: this.player, country: d.host });
+        out = { code: 25, actor: this.player, target: p.target, threshold: null, roll: null, success: d.kind !== "refused" };
+      }
+    }
+    this.continueDay();
+    return out;
+  }
+
+  /** Il giocatore ha un contingente nel paese `i`? */
+  private playerTroopsIn(i: number): boolean {
+    return this.player >= 0 && this.world.deployments.some((d) => d.owner === this.player && d.location === i && d.arrive <= this.day);
+  }
+
+  /**
+   * ◇ Risponde alla posta diplomatica: `accept[k]` per la proposta k (le mancanti si respingono).
+   * Ogni proposta ha l'effetto di `decide`, senza fermare il tempo.
+   */
+  decideMailbag(accept: boolean[]): void {
+    const p = this.pending;
+    if (!p || p.kind !== "mailbag") return;
+    this.pending = null;
+    p.items.forEach((item, k) => this.applyProposal(item.actor, item.code, accept[k] ?? false));
+    this.continueDay();
+  }
+
   private endGame(reason: Exclude<GameOver, null>): void {
     this.gameOver = reason;
     this.report({ key: reason, country: this.player });
@@ -857,16 +1132,30 @@ export class Simulation {
     }
     if (this.budget) {
       const P = this.world.countries[this.player]!;
+      const before = this.budget.popularity;
       monthlyBudget(this.budget, P);
+      this.tally.causes.economy += this.budget.popularity - before;
     }
     this.report({ key: "endOfMonth" });
+    // ◇ la posta diplomatica del mese: le proposte di paesi che esistono ancora
+    const mail = this.mail.filter((m) => this.world.countries[m.actor]!.econPower > 0);
+    this.mail = [];
+    if (mail.length && !this.gameOver) this.pending ??= { kind: "mailbag", items: mail };
   }
 
   /** Fine anno: i passi del ciclo annuale nell'ordine dell'originale. */
   endOfYear(): void {
     const w = this.world;
     const r = this.rules;
-    if (this.budget) applyBudget(this.budget, w.countries[this.player]!);   // bilancio del giocatore
+    // ◇ il rapporto dell'anno che si chiude (prima dei ricalcoli di fine anno)
+    this.annals.push(this.currentYear());
+    if (this.budget) {
+      const before = this.budget.popularity;
+      applyBudget(this.budget, w.countries[this.player]!);   // bilancio del giocatore
+      this.budget.popularity = Math.min(100, Math.max(0, this.budget.popularity));
+      this.tally = emptyTally();
+      this.tally.causes.economy += this.budget.popularity - before;
+    } else this.tally = emptyTally();
     computeGrowth(w);                                  // 1  crescita
     computeMilitary(w, this.isPlayer);                 // 2  informazioni mondiali
     computeWorldShares(w);
@@ -889,6 +1178,7 @@ export class Simulation {
     computeAnxieties(w, r);
     this.queue = this.queue.filter((e) => e.day >= this.day);  // 15 eventi scaduti
     this.report({ key: "endOfYear" });
+    this.yearOpen = openYear(w, r, this.player, this.budget?.popularity ?? 0, this.day);
   }
 
   save(): SimulationSnapshot {
@@ -898,6 +1188,9 @@ export class Simulation {
       interactive: this.interactive, pending: this.pending, rest: this.rest, budget: this.budget,
       elections: this.elections, terms: this.terms, disasters: this.disasters,
       counterIntel: this.counterIntel, lastPopularity: this.lastPopularity,
+      mailbagOn: this.mailbagOn, appealsOn: this.appealsOn, mail: this.mail, difficulty: this.difficulty, lastCrisisDay: this.lastCrisisDay,
+      annals: this.annals, yearOpen: this.yearOpen, tally: this.tally, agenda: this.agenda,
+      warTickDays: this.warTickDays, warsLost: this.warsLost,
     });
   }
 
@@ -930,6 +1223,18 @@ export class Simulation {
     sim.disasters = s.disasters ?? true;
     sim.counterIntel = (s.counterIntel ?? false) && sim.interactive && rules.player.counterIntel.enabled;
     sim.lastPopularity = s.lastPopularity ?? sim.budget?.popularity ?? 100;
+    sim.mailbagOn = (s.mailbagOn ?? false) && sim.interactive && rules.player.mailbag.enabled;
+    sim.mail = clone(s.mail ?? []);
+    sim.appealsOn = (s.appealsOn ?? false) && sim.interactive;
+    sim.difficulty = s.difficulty ?? null;
+    sim.lastCrisisDay = s.lastCrisisDay ?? s.day;
+    sim.annals = clone(s.annals ?? []);
+    // i salvataggi senza annali cominciano l'anno da qui, con la popolarità salvata
+    sim.yearOpen = s.yearOpen ? clone(s.yearOpen) : openYear(sim.world, rules, sim.player, sim.budget?.popularity ?? 0, sim.day);
+    sim.tally = clone(s.tally ?? emptyTally());
+    sim.agenda = clone(s.agenda ?? null);
+    sim.warTickDays = s.warTickDays ?? rules.war.tickEveryDays;
+    sim.warsLost = s.warsLost ?? 0;
     sim.rest = clone(s.rest ?? null);
     sim.rng.restore(s.rng);
     sim.queue = clone(s.queue);

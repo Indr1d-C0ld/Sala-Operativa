@@ -225,7 +225,8 @@
     "playerOusted": "The President has been removed from office.",
     "playerKilled": "The President has been assassinated.",
     "termsCompleted": "Twenty-five terms: a legendary presidency.",
-    "playerConquered": "Our country has been conquered."
+    "playerConquered": "Our country has been conquered.",
+    "agendaComplete": "Agenda complete: the presidency goes into the history books."
   },
   "fineDati": "LER {ler}   Approval {pop}   Terms {n}",
   "fineAiuto": "Esc to return to the start menu",
@@ -399,12 +400,12 @@
   "giorniControspionaggio": "Days to the operation, according to the CIA: {n}",
   "scelteControspionaggio": [
     "No measures",
-    "Tighten security ({p}%, −{costo} approval)",
+    "Tighten security ({p}%, -{costo} approval)",
     "Expose it publicly ({p}%)"
   ],
   "controspionaggioFallito": "Counterintelligence failed to stop the plot.",
   "operazioneSventata": "CIA: {azione} plot by {attore_il} against the United States foiled",
-  "crisiPresidente": "White House crisis: {azione} by {attore_il}, approval −{v}",
+  "crisiPresidente": "White House crisis: {azione} by {attore_il}, approval -{v}",
   "disastri": [
     "Famine",
     "Earthquake",
@@ -482,7 +483,13 @@
     "salta": "Skip",
     "fine": "To work!",
     "notizie": "News",
-    "menuIniziale": "Start menu"
+    "menuIniziale": "Start menu",
+    "soloImportanti": "Important only",
+    "tutte": "All",
+    "conferma": "Confirm",
+    "tutteSi": "Accept all",
+    "tutteNo": "Refuse all",
+    "avanzaSvolta": "Advance to the turning point"
   },
   "aiutoTitoloFinestra": "Commands",
   "aiutoAiuto": "Click or tap a command to run it  Esc close",
@@ -558,10 +565,18 @@
     "indietro": [
       "Esc",
       "Back to the start menu"
+    ],
+    "guerre": [
+      "W",
+      "War room: the wars under way"
+    ],
+    "agenda": [
+      "O",
+      "Presidential agenda: goals and score"
     ]
   },
-  "spiegaLer": "LER (leadership) measures how firmly a government holds its country: when it falls, unrest, coups and revolts follow. Approval is the support of American voters: below 30% the elections, every four years, are at risk.",
-  "aiutoArchivio": "↑↓ PgUp PgDn scroll  Esc close",
+  "spiegaLer": "LER: a government's grip on its country (if it falls: unrest, coups). Approval: the voters' support; below 30% the election is at risk.",
+  "aiutoArchivio": "↑↓ PgUp PgDn scroll  F important or all  Esc close",
   "archivioTitolo": "News archive ({n})",
   "guidaTitolo": "Guide",
   "aiutoGuida": "Enter next  ← back  Esc close",
@@ -585,6 +600,10 @@
     {
       "titolo": "LER and approval",
       "testo": "LER (leadership) measures how firmly a government holds its country: when it falls, unrest and coups follow. Approval is the support of the voters: below 30% the elections are at risk. H shows every command; on a phone there is the command bar."
+    },
+    {
+      "titolo": "Crises, wars and agenda",
+      "testo": "Enter stops on the first day of a crisis. Minor news stays in the archive (N, then F to filter it). W opens the war room: troops, strength and losses of every war, and the command to advance to the next turning point. With the presidential agenda, O shows the goals of the term. Every New Year brings the report on the year just closed."
     }
   ],
   "barra": {
@@ -596,7 +615,9 @@
     "ok": "Confirm",
     "indietro": "Back",
     "aiuto": "Help",
-    "schermoIntero": "Full screen"
+    "schermoIntero": "Full screen",
+    "guerre": "Wars",
+    "agenda": "Agenda"
   },
   "barraAria": {
     "giorno": "Advance one day",
@@ -607,9 +628,157 @@
     "ok": "Confirm",
     "indietro": "Back",
     "aiuto": "Help and commands",
-    "schermoIntero": "Full screen"
+    "schermoIntero": "Full screen",
+    "guerre": "War room",
+    "agenda": "Presidential agenda"
   },
   "ariaBarra": "Game commands",
   "ariaSchermo": "Sala Operativa game screen, 640×480: play with the keyboard (H for help), the mouse or touch.",
-  "ruota": "Turn your phone sideways: it plays better."
+  "ruota": "Turn your phone sideways: it plays better.",
+  "voceDifficolta": "Difficulty",
+  "livelliDifficolta": [
+    "calm",
+    "historical",
+    "turbulent"
+  ],
+  "voceStoria": "Scripted history",
+  "storiaNessuna": "none",
+  "voceAgenda": "Presidential agenda",
+  "voceTick": "War pace",
+  "livelliTick": [
+    "daily",
+    "weekly"
+  ],
+  "spiegaVoci": {
+    "anno": "The world of the Factbook at the start of the chosen year, from 1990 to 2026.",
+    "seme": "The same seed gives the same world and the same dice. R, or a tap on the number, picks another.",
+    "elezioni": "Every four years the voters judge the presidency: below 30% approval you are at risk.",
+    "disastri": "Earthquakes, floods, epidemics and accidents: casualties, damage and emergency aid.",
+    "storia": "Historical events arrive on their dates (scripts for {anni}). The difficulty sets the default.",
+    "storiaNessuna": "No script for {anno}: scripted history exists for {anni}.",
+    "agenda": "Three goals per term, judged at the election, with a score: finish the agenda and you win (O shows it)."
+  },
+  "spiegaDifficolta": [
+    "Steadier peace and rare crises: the world gives you room.",
+    "The world as it was, with crises at a realistic pace.",
+    "Fragile peace and frequent crises: invasions and threats every season."
+  ],
+  "spiegaTick": [
+    "Fighting every day: wars unfold day by day.",
+    "Fighting once a week, as in the original game."
+  ],
+  "meseFermato": "Time stopped by a crisis: {notizia}",
+  "archivioImportanti": "Important news ({n})",
+  "legendaReazione": "Beside each: chance to stop it, LER lost on failure, nuclear risk.",
+  "reazioneSeRiesce": "If it works: the action is stopped · LER {ler}{pace}",
+  "reazionePace": " · world peace {v}",
+  "reazioneNessuna": "No reaction: the action goes ahead, at no cost to us.",
+  "reazioneVeto": "Security Council veto: sanctions impossible · LER {ler}",
+  "vetoBreve": "veto",
+  "rischioAtomico": "nuke {p}",
+  "seAccetti": "If accepted, for us: {effetto}. If refused: no effect.",
+  "effettiProposta": {
+    "0": "peace +2%, discontent -10%",
+    "1": "peace +1–2%",
+    "2": "peace +5% if low",
+    "3": "peace +0.2%",
+    "4": "peace +1%",
+    "5": "peace +1%",
+    "7": "peace +1%, growth +0.2 points",
+    "18": "military spending -10% (budget too), peace +10%",
+    "19": "military spending +10%, peace -5%",
+    "22": "nuclear spending -10%, peace +5%",
+    "23": "nuclear spending +10%"
+  },
+  "titoloPosta": "Diplomatic mail: {n} proposal|Diplomatic mail: {n} proposals",
+  "testoPosta": "This month's minor proposals. Refusing costs nothing.",
+  "aiutoPosta": "↑↓ proposal  ←→ Space accept/refuse  Enter confirm",
+  "titoloAppello": "Call for help",
+  "testoAppello": "Appeal {paese_da} to the United States: invasion threat {attore_da}.",
+  "spiegaAppello": "Our troops on the ground deter the invasion ({p}% of the time). A condemnation costs little, but counts for little.",
+  "scelteAppello": [
+    "No commitment",
+    "Publicly condemn the aggressor",
+    "Troops to the threatened country"
+  ],
+  "rapportoAnno": "Report on {anno}",
+  "consuntivo": "Record {da}–{a}",
+  "aiutoRapporto": "Enter or Esc close",
+  "annali": {
+    "popolarita": "Approval",
+    "causeNomi": {
+      "economy": "economy",
+      "actions": "actions",
+      "wars": "wars",
+      "scandals": "scandals",
+      "crises": "crises"
+    },
+    "pilNostro": "Our GDP",
+    "pilMondo": "World GDP",
+    "pace": "World peace",
+    "guerre": "Wars",
+    "guerreValori": "started {a} · ended {b} · ongoing {c}",
+    "perNoi": "Our wars",
+    "perNoiValori": "won {a} · lost {b}",
+    "regimi": "Fallen regimes",
+    "altri": "and 1 more|and {n} more",
+    "atomiche": "Nuclear strikes",
+    "crisi": "Crises",
+    "amici": "Friends",
+    "nemici": "Enemies",
+    "nuoviAmici": "New friends",
+    "nuoviNemici": "New enemies",
+    "amiciPerduti": "Friends lost",
+    "nessuno": "none",
+    "mandati": "Terms",
+    "agenda": "Agenda",
+    "agendaPunti": "score {v}",
+    "agendaMandato": "term {n}: {k}/{m} goals, {p} points"
+  },
+  "agendaCompiuta": "Presidential agenda complete: score {v}",
+  "agendaTitolo": "Presidential agenda · term {n}",
+  "agendaNonAttiva": "No presidential agenda in this game.",
+  "agendaFine": "Agenda ends: {data}",
+  "agendaPunteggio": "Score: {v}",
+  "agendaVerifica": "Goals judged at the election on {data}",
+  "agendaObiettivi": "Goals for this term",
+  "agendaValore": "{v}  (target {s})",
+  "obiettivi": {
+    "growth": "Average GDP growth",
+    "popularity": "Approval",
+    "peace": "World peace, no war lost",
+    "allies": "New allies in our team",
+    "debt": "Debt to GDP",
+    "rival": "Rival's influence: {rivale}"
+  },
+  "agendaStorico": "Completed terms",
+  "agendaNessunMandato": "No term completed yet.",
+  "aiutoAgenda": "O or Esc close",
+  "guerreTitolo": "War room: {n} war under way|War room: {n} wars under way",
+  "nessunaGuerra": "No wars under way.",
+  "guerraTeatro": "War {teatro_in} · {n} day|War {teatro_in} · {n} days",
+  "colonneGuerra": [
+    "Troops",
+    "Strength",
+    "Killed",
+    "Civilians"
+  ],
+  "aiutoGuerre": "↑↓ war  Enter advance to the turning point  W or Esc close",
+  "spiegaSvolta": "Turning point: the war ends, a side's strength drops below 75, 50 or 25%, a new country joins, a crisis or a decision (one year at most).",
+  "svolta": {
+    "finita": "War over after {n} day.|War over after {n} days.",
+    "forza": "After {n} day: strength {lato} below {s}%|After {n} days: strength {lato} below {s}%",
+    "entrata": "After {n} day: new country at war, {paese}|After {n} days: new country at war, {paese}",
+    "crisi": "After {n} day: {notizia}|After {n} days: {notizia}",
+    "scelta": "After {n} day: a decision is needed|After {n} days: a decision is needed",
+    "anno": "After {n} day: year-end report|After {n} days: year-end report",
+    "limite": "No turning point in {n} day|No turning point in {n} days",
+    "ferma": "Time is stopped: a decision comes first."
+  },
+  "latiGuerra": [
+    "of the attackers",
+    "of the defenders"
+  ],
+  "paceBarra": "Peace {v}{d}",
+  "pericoloPopolarita": "Approval at {v}%: Congress talks of impeachment. First review at month's end."
 }

@@ -24,11 +24,13 @@ describe.skipIf(!existsSync(PACK))("correttivi della revisione", () => {
   it("a partita finita il resto della giornata non avviene", () => {
     const w = fresh();
     const us = idx(w, "US");
-    const sim = new Simulation({ world: w, rules, seed: 1, start: new Date(Date.UTC(2026, 11, 31)), player: us, elections: false });
+    // il controllo alla discesa sotto il 15% senza preavviso ("falling"), il giorno di fine anno
+    const falling = { ...rules, player: { ...rules.player, unpopularityCheck: "falling" as const } };
+    const sim = new Simulation({ world: w, rules: falling, seed: 1, start: new Date(Date.UTC(2026, 11, 31)), player: us, elections: false });
     sim.budget!.popularity = 0;                    // il controllo di fine mese lo fa cadere quasi certamente
     let tries = 0;
     while (!sim.gameOver && tries++ < 20) {
-      const copy = Simulation.load(sim.save(), rules);
+      const copy = Simulation.load(sim.save(), falling);
       copy.budget!.popularity = 0;
       copy.advanceDay();
       if (copy.gameOver) {

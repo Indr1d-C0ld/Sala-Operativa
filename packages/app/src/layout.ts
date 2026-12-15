@@ -35,11 +35,20 @@ export const F = {
   bilancio: { x: 8, y: 28, w: 624, h: 330 },
   consiglieri: { x: 8, y: 28, w: 624, h: 380 },
   dialogo: { x: 92, y: 0, w: 456, h: 0 },          // y e h dipendono dal contenuto
-  fine: { x: 92, y: 120, w: 456, h: 200 },
+  fine: { x: 40, y: 28, w: 560, h: 422 },
+  rapporto: { x: 40, y: 36, w: 560, h: 408 },
+  posta: { x: 40, y: 40, w: 560, h: 400 },
+  agenda: { x: 40, y: 48, w: 560, h: 372 },
+  guerre: { x: 8, y: 28, w: 624, h: 422 },
   aiuto: { x: 24, y: 28, w: 592, h: 422 },
   archivio: { x: 8, y: 28, w: 624, h: 422 },
   guida: { x: 72, y: 90, w: 496, h: 250 },
 } satisfies Record<string, Rett>;
+
+/** Colonne per le etichette dei rapporti annuali (rapporto di fine anno e consuntivo). */
+export const COLONNE_ETICHETTA_ANNALI = 16;
+/** Colonne per il valore di una voce della schermata iniziale (fra ◄ e ►). */
+export const COLONNE_VALORE_TITOLO = 13;
 
 /** Colonne della scheda sotto la carta; nella scheda dell'elenco, etichette (con uno spazio) e valori. */
 export const COLONNE_SCHEDA = colonne(F.schedaMappa);

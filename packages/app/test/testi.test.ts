@@ -6,8 +6,10 @@ import paesiEn from "../src/testi/paesi.en.json";
 import { breve, forme, formeEn, parametri, voce, voceEn, type Forme } from "../src/paesi.js";
 import { fill } from "../src/testo.js";
 import { formatMoney, plurale } from "../src/i18n.js";
+import { CELL_W, wrapText } from "@melchior/ui";
 import {
-  COLONNE_BARRA, COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_SCHEDA, COLONNE_VALORE_ELENCO, COLONNE_VOCE_BILANCIO, F, colonne, colonneTitolo,
+  COLONNE_BARRA, COLONNE_ETICHETTA_ANNALI, COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_SCHEDA, COLONNE_VALORE_ELENCO,
+  COLONNE_VALORE_TITOLO, COLONNE_VOCE_BILANCIO, F, colonne, colonneTitolo, interno,
 } from "../src/layout.js";
 
 /** Tutte le stringhe di un catalogo, con il loro percorso (chiave.indice…). */
@@ -39,7 +41,12 @@ describe("cataloghi italiano e inglese", () => {
       const destra = `${c.barraGiorno} · ${c.barraMese}`.length + 2;
       expect(c.aiuto.length + destra, "aiuto").toBeLessThanOrEqual(COLONNE_BARRA);
       for (const k of ["aiutoMenu", "aiutoScelta", "aiutoBilancio", "aiutoConsiglieri", "aiutoTitolo", "fineAiuto",
-        "aiutoDialogo", "aiutoAiuto", "aiutoArchivio", "aiutoGuida", "salvataggioFallito"] as const) {
+        "aiutoDialogo", "aiutoAiuto", "aiutoArchivio", "aiutoGuida", "salvataggioFallito",
+        "aiutoPosta", "aiutoRapporto", "aiutoAgenda", "aiutoGuerre", "agendaNonAttiva", "svolta.ferma"] as const) {
+        if (k === "svolta.ferma") {
+          expect(c.svolta.ferma.length, k).toBeLessThanOrEqual(COLONNE_BARRA);
+          continue;
+        }
         expect(c[k].length, k).toBeLessThanOrEqual(COLONNE_BARRA);
       }
       for (const e of Object.values(c.errori)) expect(fill(e, { anno: "2026" }).length, e).toBeLessThanOrEqual(COLONNE_BARRA);
@@ -115,6 +122,103 @@ describe("i testi stanno nelle finestre", () => {
       for (const s of [...c.reazioni, ...c.scelteResa, ...c.scelteProposta, ...c.scelteConferma, ...controspionaggio]) {
         expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
       }
+    }
+  });
+});
+
+/** Righe che occupa un testo a capo su `cols` colonne. */
+const righe = (t: string, cols: number) => wrapText(t, cols).length;
+
+describe("i testi delle proposte di profondità stanno nelle finestre", () => {
+  const cat = { it: it_, en };
+  const lunghi = nomiPiuLunghi();
+  const con = (t: string, l: "it" | "en", extra: Record<string, string> = {}) =>
+    fill(t, { ...parametri("paese", lunghi[l]), ...parametri("attore", lunghi[l]), ...parametri("teatro", lunghi[l]), ...extra });
+
+  it("schermata iniziale: voci, valori fra ◄ e ► e spiegazioni su tre righe", () => {
+    const colsSpiega = colonne(F.titolo, 16);
+    const colsVoce = Math.floor((interno(F.titolo).w - 32 - CELL_W * (COLONNE_VALORE_TITOLO + 2)) / CELL_W);
+    for (const l of ["it", "en"] as const) {
+      const c = cat[l];
+      for (const v of [c.voceAnno, c.voceSeme, c.voceDifficolta, c.voceStoria, c.voceDeriva, c.voceElezioni, c.voceDisastri, c.voceAgenda, c.voceTick]) {
+        expect(v.length, v).toBeLessThanOrEqual(colsVoce);
+      }
+      for (const v of [...c.livelliDifficolta, ...c.livelliTick, ...c.livelliDeriva, c.storiaNessuna, c.si, c.no]) {
+        expect(v.length, v).toBeLessThanOrEqual(COLONNE_VALORE_TITOLO);
+      }
+      const anni = { anno: "2026", anni: "1990, 2008, 2026" };
+      for (const v of [...Object.values(c.spiegaVoci), ...c.spiegaDifficolta, ...c.spiegaTick, ...c.spiegaDeriva]) {
+        expect(righe(fill(v, anni), colsSpiega), v).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  it("titoli delle finestre nuove", () => {
+    for (const l of ["it", "en"] as const) {
+      const c = cat[l];
+      const n = { n: "99" };
+      for (const t of c.titoloPosta.split("|")) expect(fill(t, n).length, t).toBeLessThanOrEqual(colonneTitolo(F.posta));
+      for (const t of c.guerreTitolo.split("|")) expect(fill(t, n).length, t).toBeLessThanOrEqual(colonneTitolo(F.guerre));
+      expect(fill(c.rapportoAnno, { anno: "2026" }).length).toBeLessThanOrEqual(colonneTitolo(F.rapporto));
+      expect(fill(c.agendaTitolo, n).length).toBeLessThanOrEqual(colonneTitolo(F.agenda));
+      expect(fill(c.archivioImportanti, { n: "5.000" }).length).toBeLessThanOrEqual(colonneTitolo(F.archivio));
+      expect(c.titoloAppello.length).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
+      expect(c.fineTitolo.length).toBeLessThanOrEqual(colonneTitolo(F.fine));
+    }
+  });
+
+  it("finestre di scelta: reazioni con probabilità e costi, richiesta d'aiuto", () => {
+    for (const l of ["it", "en"] as const) {
+      const c = cat[l];
+      // come in gioco.ts: etichetta allineata, probabilità, LER perso, rischio atomico
+      const larga = Math.max(...c.reazioni.map((x) => x.length));
+      const riga = `${"x".repeat(larga)} ${c.vetoBreve.padStart(4)}  LER -10%  ${fill(c.rischioAtomico, { p: "100%" })}`;
+      expect(riga.length + 2, riga).toBeLessThanOrEqual(colonne(F.dialogo, 8));
+      for (const s of c.scelteAppello) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
+      const cols = colonne(F.dialogo, 4);
+      expect(righe(con(c.testoAppello, l), cols)).toBeLessThanOrEqual(4);
+      expect(righe(fill(c.spiegaAppello, { p: "100" }), cols)).toBeLessThanOrEqual(4);
+      expect(righe(c.legendaReazione, cols)).toBeLessThanOrEqual(2);
+      for (const e of Object.values(c.effettiProposta)) expect(righe(fill(c.seAccetti, { effetto: e }), cols), e).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("posta diplomatica, rapporti annuali, agenda e sala della guerra", () => {
+    for (const l of ["it", "en"] as const) {
+      const c = cat[l];
+      expect(c.testoPosta.length).toBeLessThanOrEqual(colonne(F.posta, 2));
+      const a = c.annali;
+      for (const v of [a.popolarita, a.pilNostro, a.pilMondo, a.pace, a.guerre, a.perNoi, a.regimi, a.atomiche, a.crisi,
+        a.amici, a.nemici, a.nuoviAmici, a.nuoviNemici, a.amiciPerduti]) {
+        expect(v.length, v).toBeLessThanOrEqual(COLONNE_ETICHETTA_ANNALI - 1);
+      }
+      // cause della popolarità su una riga (rientrata di due), con i valori a due cifre
+      const cause = Object.values(a.causeNomi).map((x) => `${x} ▲10`).join(" · ");
+      expect(cause.length + 2, cause).toBeLessThanOrEqual(colonne(F.rapporto, 2));
+      // agenda: nome dell'obiettivo (senza il rivale) e valore stanno accanto
+      for (const v of Object.values(c.obiettivi)) expect(fill(v, { rivale: "" }).length + 2, v).toBeLessThanOrEqual(colonne(F.agenda, 2) - 29);
+      expect(fill(c.agendaValore, { v: "-100,5%", s: "-100,5%" }).length).toBeLessThanOrEqual(28);
+      // sala della guerra: intestazioni delle colonne (larghe 12, 10, 12, 12) e spiegazione su due righe
+      c.colonneGuerra.forEach((v, k) => expect(v.length, v).toBeLessThan([12, 10, 12, 12][k]!));
+      expect(righe(c.spiegaSvolta, colonne(F.guerre, 2))).toBeLessThanOrEqual(2);
+      for (const t of c.guerraTeatro.split("|")) expect(con(t, l, { n: "1.000" }).length, t).toBeLessThanOrEqual(colonne(F.guerre, 2));
+    }
+  });
+
+  it("aiuto (H), guida e barra in alto", () => {
+    for (const l of ["it", "en"] as const) {
+      const c = cat[l];
+      // le righe dell'aiuto: tasto in 13 colonne, descrizione nel resto; sotto, due righe sul LER
+      const colsAiuto = Math.floor((interno(F.aiuto).w - 12) / CELL_W);
+      for (const [tasto, descr] of Object.values(c.comandi)) {
+        expect(tasto!.length, tasto).toBeLessThan(13);
+        expect(descr!.length, descr).toBeLessThanOrEqual(colsAiuto - 13);
+      }
+      expect(righe(c.spiegaLer, colsAiuto)).toBeLessThanOrEqual(2);
+      for (const p of c.guida) expect(righe(fill(p.testo, { anno: "2026" }), colonne(F.guida, 8)), p.titolo).toBeLessThanOrEqual(10);
+      // barra in alto, nel caso peggiore senza l'avviso di salvataggio: spazi di due e data corta
+      const segmenti = [fill(c.giorniElezioni, { n: "1.461" }), fill(c.popolarita, { v: "100%" }), fill(c.paceBarra, { v: "10,0", d: "▲" }), "31/12/2026"];
+      expect(segmenti.reduce((n, x) => n + x.length + 2, c.titolo.length)).toBeLessThanOrEqual(COLONNE_BARRA);
     }
   });
 });

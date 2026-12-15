@@ -3,7 +3,7 @@
  * disegno e suoni d'interfaccia. Le schermate lo leggono e lo cambiano; main.ts lo collega al
  * browser.
  */
-import { actionThreshold, type ScenarioPack, type Simulation } from "@melchior/core";
+import { actionThreshold, type Difficulty, type ScenarioPack, type Simulation } from "@melchior/core";
 import { classicRules } from "@melchior/data";
 import { BitmapFont, DEFAULT_THEME, Framebuffer, ITALIAN_CHARSET } from "@melchior/ui";
 import { GameAudio, type SoundName } from "./audio.js";
@@ -12,9 +12,32 @@ import { breve, forme, formeEn, parametri, voce, voceEn, type Forme } from "./pa
 
 type PackCountry = ScenarioPack["countries"][number];
 
-export interface Setup { year: number; seed: number; drift: number; elections: boolean; disasters?: boolean }
+/**
+ * Le scelte della schermata iniziale. I campi facoltativi mancano nei salvataggi più vecchi:
+ * `completaSetup` li riempie con i valori predefiniti.
+ */
+export interface Setup {
+  year: number; seed: number; drift: number; elections: boolean; disasters?: boolean;
+  /** ◇ Difficoltà (pace iniziale e ritmo delle crisi). */
+  difficulty?: Difficulty;
+  /** ◇ Storia scritta: la sceneggiatura dell'anno, se c'è. */
+  storia?: boolean;
+  /** ◇ Agenda presidenziale. */
+  agenda?: boolean;
+  /** ◇ Tick di guerra settimanale, come nell'originale. */
+  classicWarTick?: boolean;
+}
 export const DRIFT_LEVELS = [0, 0.15, 0.35, 0.6, 1];
 export const randomSeed = (): number => Math.floor(Math.random() * 1_000_000);
+
+/** Setup con tutti i campi: per i salvataggi vecchi valgono i valori predefiniti. */
+export function completaSetup(s: Setup): Required<Setup> {
+  const difficulty = s.difficulty ?? "historical";
+  return {
+    ...s, disasters: s.disasters ?? true, difficulty, storia: s.storia ?? classicRules.difficulty[difficulty].script,
+    agenda: s.agenda ?? false, classicWarTick: s.classicWarTick ?? false,
+  };
+}
 
 const lingua0 = linguaIniziale();
 export const S = {
@@ -33,7 +56,7 @@ export const S = {
   view: "mappa" as "elenco" | "mappa",
   colorMode: 0,                    // 0 ideologia, 1 squadre, 2 regioni
   hovered: -1,
-  setup: { year: 1990, seed: randomSeed(), drift: 0, elections: true } as Setup,
+  setup: completaSetup({ year: 1990, seed: randomSeed(), drift: 0, elections: true }) as Setup,
   /** Avviso nella barra in basso, fino al prossimo comando. */
   notice: "",
   /** L'ultimo salvataggio automatico non è riuscito: lo si ricorda nella barra in alto. */

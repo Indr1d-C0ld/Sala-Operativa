@@ -110,8 +110,28 @@ export const classicRules: Rules = {
     },
     ciaWarningChance: 75,
     counterIntel: { enabled: true, securityBase: 30, securityPerLer: 50, securityCost: 1, exposeBase: 35, exposePerInfluence: 2 },
-    unpopularityCheck: "falling",
+    unpopularityCheck: "warned",
+    mailbag: { enabled: true, codes: [0, 1, 2, 3, 4, 5, 7] },
   },
+  // ◇ generatore di crisi: la sequenza di QUEUE.0 (condanne, avviso CIA, truppe al confine, invasione)
+  crises: {
+    enabled: true,
+    maxRelation: 2,
+    minAmbition: 4,
+    minStrengthRatio: 0.6,
+    steps: { condemnation: [0, 3], second: [5, 9], warning: [9, 14], troops: [15, 20], invasion: [22, 30] },
+    strikeChance: 0.5,
+    appealMinRelation: 4,
+    tripwire: 60,
+  },
+  // ◇ livelli di difficoltà: sceneggiatura, pace iniziale e ritmo delle crisi
+  difficulty: {
+    calm: { script: false, peaceShift: 0.5, quietDays: 70, chance: 0.3, invasionChance: 0.15, peacePivot: 5 },
+    historical: { script: true, peaceShift: 0, quietDays: 28, chance: 0.6, invasionChance: 0.25, peacePivot: 4.5 },
+    turbulent: { script: true, peaceShift: -0.6, quietDays: 21, chance: 0.7, invasionChance: 0.4, peacePivot: 3.5 },
+  },
+  // ◇ agenda presidenziale (modalità facoltativa)
+  agenda: { terms: 2, endYear: 2026, minYears: 2, perTerm: 3, points: 100, growth: 0.025, popularity: 55, allies: 2 },
   // APPACT.FIL: per codice d'azione subita, tre righe (gravità della risposta) di cinque risposte
   retaliation: {
     responses: [

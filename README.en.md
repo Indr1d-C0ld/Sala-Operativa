@@ -28,6 +28,10 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 - **The real world, year by year**: all 37 editions of the CIA World Factbook, 1990–2026, including the states that disappeared (USSR, Yugoslavia, Czechoslovakia, the two Germanys, the two Yemens).
 - **Generated at start-up**: what the Factbook does not say (ideology, ethics and ambition of governments, peace levels, nuclear arsenals, alliances, troops abroad) comes from rules and a seed; a "drift" setting moves history from faithful to alternate.
 - **26 actions** with the success odds of the original model, from peace envoys to coups, embargoes, troop deployments and nuclear strikes.
+- **Scripted history and crises**: start in 1990 and the Gulf crisis arrives on its original dates, while Somalia and Ethiopia are already at war; 2008 has Georgia, and in 2026 the war between Russia and Ukraine is under way. When the world stays quiet for too long, a hostile pair of countries slides into a crisis: condemnations, a CIA warning, troops at the border, perhaps an invasion. The threatened country may ask you for help.
+- **Three difficulty levels** (calm, historical, turbulent) and an optional **presidential agenda**: three goals per term, a historical score and victory at the second election or at the end of 2026.
+- **Readable choices**: every reaction shows its odds of stopping the aggressor, vetoes, cost and nuclear risk; every proposal its effect; minor proposals arrive together in the monthly diplomatic mail. News is split into crisis, world and noise, and a month stops at the first crisis.
+- **Year-end report and final summary**: approval and its causes, GDP, world peace, wars, fallen regimes, friends and enemies, with ▲▼. On the map, icons for wars, troops at borders and CIA warnings, plus a world peace gauge.
 - **A world that acts on its own**: every week AI countries pick targets and actions, answer what is done to them, and prepare covert operations the CIA may warn you about. Before an aggression time stops and you choose how to react.
 - **Wars, nuclear weapons, unrest and disasters**, the federal budget, popularity, elections every four years, seven advisors and the cabinet meeting.
 - **Saves stay in your browser**: one game per browser, saved every month and resumed from the start screen.
@@ -41,7 +45,9 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | **B** | federal budget (takes effect on January 1) |
 | **1 – 7** | advisors' reports |
 | **Space** / **Enter** | advance one day / one month |
-| **N** | news archive |
+| **N** | news archive (**F**: important only or all) |
+| **W** | war room: sides, troops, strength, casualties; Enter advances to the next turning point |
+| **O** | presidential agenda (when enabled) |
 | **H** or **?** | every command (tap one to run it) and the first-game guide |
 | **Tab** | map or country list |
 | **C** / **V** | map colors (ideology, teams, regions) / political or physical view |
@@ -51,9 +57,9 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | **Esc** | back to the start menu |
 | **L** | English or Italian; also `?lang=en` or `?lang=it` in the address |
 
-When an alert, a proposal or a surrender request arrives, time stops until you choose; for a moment the window ignores confirmations, so a held Enter key never chooses for you.
+When an alert, a call for help, a proposal, the diplomatic mail or a surrender request arrives, time stops until you choose; for a moment the window ignores confirmations, so a held Enter key never chooses for you.
 
-**On a phone** you play by touch: menus, choices, the budget and the help entries are tappable, the map is picked and dragged with a finger, and a command bar (Day, Month, Actions, Budget, Advisors, Confirm, Back, Help, Full screen) replaces the keyboard. It plays best with the phone sideways. The screen fits the window: whole multiples from 2× up, free scaling below.
+**On a phone** you play by touch: menus, choices, the budget and the help entries are tappable, the map is picked and dragged with a finger, and a command bar (Day, Month, Actions, Budget, Advisors, Wars, Agenda, Confirm, Back, Help, Full screen) replaces the keyboard. It plays best with the phone sideways. The screen fits the window: whole multiples from 2× up, free scaling below.
 
 The first time, the game speaks Italian if your browser is set to Italian and English otherwise; the choice made with L is remembered, and a saved game continues in either language.
 

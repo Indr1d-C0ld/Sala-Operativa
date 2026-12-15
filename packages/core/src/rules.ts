@@ -4,6 +4,9 @@
  * così che il profilo "classico" (fedele all'originale) e quello "nuovo" si scambino senza
  * toccare il codice, e che i mod possano cambiarle.
  */
+/** ◇ Livelli di difficoltà (audit di dicembre 2026, sezione 7): tranquillo, storico, turbolento. */
+export type Difficulty = "calm" | "historical" | "turbulent";
+
 export interface Rules {
   /** Pesi [militare, economico] dell'influenza mondiale per livello di pace mondiale 1–6. */
   influenceWeights: Record<number, [number, number]>;
@@ -157,9 +160,84 @@ export interface Rules {
      * ◇ Controllo dell'impopolarità (sotto il 15%): "daily" ogni giorno, come lo si leggeva
      * prima (con il 10% si cade al 70% al giorno); "falling" quando la popolarità scende sotto
      * il 15%, come il messaggio dell'originale "has just fallen below", e poi una volta al mese
-     * finché ci resta.
+     * finché ci resta; "warned" (◇ profondità, dicembre 2026) come "falling", ma il giorno in cui
+     * scende sotto il 15% arriva la notizia `popularityDanger` e il primo controllo aspetta la fine
+     * del mese (mai lo stesso giorno): nessuna destituzione senza preavviso.
      */
-    unpopularityCheck: "daily" | "falling";
+    unpopularityCheck: "daily" | "falling" | "warned";
+    /**
+     * ◇ Posta diplomatica: le proposte minori rivolte al giocatore (`codes`: riforme, diritti
+     * umani, inviati, scambi, relazioni, legami economici, investimenti) non fermano il tempo ma
+     * si raccolgono e arrivano tutte insieme a fine mese (`PendingChoice` "mailbag", solo se
+     * l'interfaccia lo dichiara con l'opzione `mailbag` della simulazione). enabled false: ogni
+     * proposta ferma il tempo, come nell'originale.
+     */
+    mailbag: { enabled: boolean; codes: number[] };
+  };
+
+  /**
+   * ◇ Generatore di crisi (audit di dicembre 2026, sezione 7.3). Se per `quietDays` giorni (dal
+   * livello di difficoltà) non arriva nessuna notizia di crisi, al turno IA una coppia ostile —
+   * confinanti, relazione ≤ `maxRelation`, chi agisce con ambizione ≥ `minAmbition` e forza
+   * militare ≥ `minStrengthRatio` di quella del bersaglio — segue la sequenza dell'originale
+   * (QUEUE.0 del 1990): condanne, avviso CIA, truppe al confine e, con probabilità
+   * `invasionChance` del livello, l'invasione; altrimenti manovre militari al confine. I passi
+   * sono giorni [min, max] dall'inizio della crisi. Le regole dell'IA restano quelle: la pace
+   * democratica, la deterrenza nucleare e l'amicizia escludono la coppia. enabled false: spento.
+   */
+  crises: {
+    enabled: boolean;
+    maxRelation: number;
+    minAmbition: number;
+    minStrengthRatio: number;
+    steps: { condemnation: [number, number]; second: [number, number]; warning: [number, number]; troops: [number, number]; invasion: [number, number] };
+    /**
+     * ◇ Se la crisi non finisce in un'invasione, con questa probabilità finisce in un attacco
+     * chirurgico (prima del quale il giocatore può reagire); altrimenti in manovre militari.
+     */
+    strikeChance: number;
+    /**
+     * ◇ Richiesta d'aiuto: il giorno dopo l'avviso CIA il paese minacciato, se ha con il giocatore
+     * relazione ≥ `appealMinRelation`, gli chiede aiuto (`PendingChoice` "appeal", solo con
+     * l'opzione `appeals` della simulazione): nessun impegno, condanna dell'aggressore o truppe
+     * schierate nel paese minacciato. 8: mai.
+     */
+    appealMinRelation: number;
+    /**
+     * ◇ Il "filo d'inciampo": chi sta per invadere un paese dove sono arrivate truppe del
+     * giocatore rinuncia con questa probabilità (%), e restano le manovre al confine. 0: mai.
+     */
+    tripwire: number;
+  };
+
+  /**
+   * ◇ Livelli di difficoltà: sceneggiatura storica (`script`, se c'è per l'anno), spostamento
+   * della pace di ogni paese all'avvio (`peaceShift`), e il ritmo del generatore di crisi:
+   * giorni di quiete prima di una crisi (`quietDays`), probabilità a ogni turno IA dopo la quiete
+   * (`chance`), probabilità che la crisi finisca in un'invasione (`invasionChance`). Sotto la
+   * pace mondiale `peacePivot` il mondo è già agitato da sé: la quiete richiesta cresce del 100%
+   * per ogni punto di pace in meno (nel 1990 la pace è 3,5, nel 2026 5,1; 0: mai). La tabella
+   * dell'IA non cambia.
+   */
+  difficulty: Record<Difficulty, { script: boolean; peaceShift: number; quietDays: number; chance: number; invasionChance: number; peacePivot: number }>;
+
+  /**
+   * ◇ Agenda presidenziale (modalità facoltativa): `perTerm` obiettivi per mandato, `points`
+   * punti ciascuno, più la popolarità di fine mandato. La partita finisce, vinta, alle elezioni
+   * del mandato numero `terms` o alla fine di `endYear` se viene prima; se così restassero meno
+   * di `minYears` anni di gioco, alle prime elezioni dopo l'avvio. Soglie degli obiettivi: crescita
+   * media annua del PIL (`growth`), popolarità (`popularity`), paesi in più nella nostra squadra
+   * (`allies`).
+   */
+  agenda: {
+    terms: number;
+    endYear: number;
+    minYears: number;
+    perTerm: number;
+    points: number;
+    growth: number;
+    popularity: number;
+    allies: number;
   };
 
   /**

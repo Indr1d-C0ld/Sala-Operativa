@@ -32,6 +32,8 @@ export class BitmapFont {
       }
       font.glyphs.set(ch.codePointAt(0)!, rows);
     }
+    // segni disegnati a mano: non tutti i font di sistema li hanno, e a 8×16 devono restare netti
+    for (const [ch, rows] of Object.entries(HAND_GLYPHS)) if (chars.includes(ch)) font.glyphs.set(ch.codePointAt(0)!, glyph(rows));
     return font;
   }
 
@@ -52,8 +54,30 @@ export class BitmapFont {
   }
 }
 
+/** Glifi disegnati a mano: 16 righe di 8 colonne, "#" acceso. */
+const HAND_GLYPHS: Record<string, string[]> = {
+  "✓": [
+    "........", "........", "........", "........", "......##", ".....##.", ".....##.", "....##..",
+    "##..##..", ".####...", "..##....", "..#.....", "........", "........", "........", "........",
+  ],
+  "✗": [
+    "........", "........", "........", "........", "##....##", ".##..##.", "..####..", "...##...",
+    "..####..", ".##..##.", "##....##", "........", "........", "........", "........", "........",
+  ],
+};
+
+function glyph(rows: string[]): Uint8Array {
+  const out = new Uint8Array(CELL_H);
+  rows.forEach((r, y) => {
+    for (let x = 0; x < CELL_W; x++) if (r[x] === "#") out[y]! |= 0x80 >> x;
+  });
+  return out;
+}
+
 /** Caratteri da generare: ASCII stampabile, lettere accentate e simboli usati dai testi italiani. */
 export const ITALIAN_CHARSET =
   Array.from({ length: 95 }, (_, k) => String.fromCharCode(32 + k)).join("") + "àèéìíòóùúÀÈÉÌÒÙçãõñüöäâêôÅåæØøÇ«»°€·—–’…█▒░▲▼◄►↑↓←→" +
   // maiuscole accentate dei nomi stranieri scritti in maiuscolo (SÃO TOMÉ, FÆR ØER, ÍSLAND)
-  "ÁÂÃÄÆÊËÍÎÏÑÓÔÕÖÚÛÜáîïëû";
+  "ÁÂÃÄÆÊËÍÎÏÑÓÔÕÖÚÛÜáîïëû" +
+  // obiettivi raggiunti o mancati (agenda presidenziale)
+  "✓✗";

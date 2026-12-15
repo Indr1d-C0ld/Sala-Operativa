@@ -2,7 +2,7 @@
  * Carta del mondo: caricamento, vista ingrandita (Z, rotella, trascinamento), colori dei paesi e
  * paese sotto un punto dello schermo.
  */
-import { warOf } from "@melchior/core";
+import { warOf, type Report } from "@melchior/core";
 import {
   RAMP, WIDTH, drawMap, tileAt, windowToMap, type MapEmphasis, type MapRaster, type MapStyle, type MapWindow,
 } from "@melchior/ui";
@@ -31,7 +31,41 @@ export const M = {
   centro: [0, 0] as [number, number],      // centro della vista, in pixel della carta 4×
   trascina: null as { centro: [number, number] } | null,
 };
-let tileStats: { n: number; cx: number; sx: number; hx: Float64Array; hy: Float64Array }[] = [];
+type TileStats = { n: number; cx: number; sx: number; hx: Float64Array; hy: Float64Array }[];
+/** Statistiche delle tessere della carta 4× (per centrare la vista) e della carta del mondo (per le icone). */
+let tileStats: TileStats = [];
+let tileStatsCarta: TileStats = [];
+
+/**
+ * Per ogni tessera gli istogrammi delle colonne e delle righe (per la mediana) e la direzione
+ * media in x, perché la carta si ripete (Russia, Figi). Ogni pixel pesa per la superficie vera
+ * che copre: nella proiezione di Miller le terre del nord sono ingrandite (l'Alaska).
+ */
+function statistiche(meta: Omit<MapRaster, "pixels">, pixels: Uint8Array): TileStats {
+  const w = meta.width, h = meta.height;
+  const scale = w / (2 * Math.PI);
+  const yTop = 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * (84 * Math.PI) / 180));
+  const rowWeight = Array.from({ length: h }, (_, y) => {
+    const lat = 2.5 * Math.atan(Math.exp((yTop - (y + 0.5) / scale) / 1.25)) - 0.625 * Math.PI;
+    return Math.cos(lat) * Math.cos(0.8 * lat);
+  });
+  const stats: TileStats = meta.tiles.map(() => ({ n: 0, cx: 0, sx: 0, hx: new Float64Array(w), hy: new Float64Array(h) }));
+  for (let p = 0; p < pixels.length; p++) {
+    const t = pixels[p]!;
+    if (!t) continue;
+    const s = stats[t - 1];
+    if (!s) continue;
+    const x = p % w, y = Math.floor(p / w);
+    const a = (x / w) * 2 * Math.PI;
+    const k = rowWeight[y]!;
+    s.n += k;
+    s.cx += k * Math.cos(a);
+    s.sx += k * Math.sin(a);
+    s.hx[x]! += k;
+    s.hy[y]! += k;
+  }
+  return stats;
+}
 
 export async function loadMap(): Promise<void> {
   const base = `${import.meta.env.BASE_URL}mappa/`;
@@ -44,6 +78,7 @@ export async function loadMap(): Promise<void> {
   const pixels = new Uint8Array(bin);
   const relief = rilievo && rilievo.byteLength === pixels.length ? new Uint8Array(rilievo) : undefined;
   M.carta = relief ? { ...meta, pixels, relief } : { ...meta, pixels };
+  tileStatsCarta = statistiche(meta, pixels);
 }
 
 // Vista ingrandita: finestra sulla carta 4× (tools/build_map.py 2560), caricata la prima volta che
@@ -62,30 +97,7 @@ async function loadDetail(ridisegna: () => void): Promise<void> {
     ]);
     const pixels = new Uint8Array(bin);
     const relief = rilievo && rilievo.byteLength === pixels.length ? new Uint8Array(rilievo) : undefined;
-    // per ogni tessera gli istogrammi delle colonne e delle righe (per la mediana) e la direzione
-    // media in x, perché la carta si ripete (Russia, Figi). Ogni pixel pesa per la superficie vera
-    // che copre: nella proiezione di Miller le terre del nord sono ingrandite (l'Alaska).
-    const w = meta.width, h = meta.height;
-    const scale = w / (2 * Math.PI);
-    const yTop = 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * (84 * Math.PI) / 180));
-    const rowWeight = Array.from({ length: h }, (_, y) => {
-      const lat = 2.5 * Math.atan(Math.exp((yTop - (y + 0.5) / scale) / 1.25)) - 0.625 * Math.PI;
-      return Math.cos(lat) * Math.cos(0.8 * lat);
-    });
-    tileStats = meta.tiles.map(() => ({ n: 0, cx: 0, sx: 0, hx: new Float64Array(w), hy: new Float64Array(h) }));
-    for (let p = 0; p < pixels.length; p++) {
-      const t = pixels[p]!;
-      if (!t) continue;
-      const s = tileStats[t - 1]!;
-      const x = p % w, y = Math.floor(p / w);
-      const a = (x / w) * 2 * Math.PI;
-      const k = rowWeight[y]!;
-      s.n += k;
-      s.cx += k * Math.cos(a);
-      s.sx += k * Math.sin(a);
-      s.hx[x]! += k;
-      s.hy[y]! += k;
-    }
+    tileStats = statistiche(meta, pixels);
     M.dettaglio = relief ? { ...meta, pixels, relief } : { ...meta, pixels };
     centerOn(scelto());
   } catch {
@@ -101,13 +113,13 @@ async function loadDetail(ridisegna: () => void): Promise<void> {
  * terre lontane (l'Alaska per gli Stati Uniti) non spostano il centro fuori dal paese. In x la
  * mediana parte dal punto opposto alla direzione media, perché la carta si ripete.
  */
-function countryCenter(i: number): [number, number] | null {
-  if (!M.dettaglio) return null;
-  const { width: w, height: h } = M.dettaglio;
+function countryCenter(i: number, map: MapRaster | null = M.dettaglio, stats: TileStats = tileStats): [number, number] | null {
+  if (!map) return null;
+  const { width: w, height: h } = map;
   const hx = new Float64Array(w), hy = new Float64Array(h);
   let n = 0, cx = 0, sx = 0;
   M.owners.forEach((o, t) => {
-    const s = tileStats[t];
+    const s = stats[t];
     if (!s || s.n <= 0 || ruler(o) !== i) return;
     n += s.n; cx += s.cx; sx += s.sx;
     for (let k = 0; k < w; k++) hx[k]! += s.hx[k]!;
@@ -222,4 +234,135 @@ export function paeseSotto(x: number, y: number): number {
   if (!v || !M.carta || y < MAP_Y || y >= MAP_Y + M.carta.height) return -1;
   const t = tileAt(v.map, x, y - MAP_Y, v.win);
   return t >= 0 ? ruler(M.owners[t] ?? -1) : -1;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tensione sulla carta: icone in pixel-art disegnate da codice sopra i paesi
+// ---------------------------------------------------------------------------------------------
+type Icona = "guerra" | "truppe" | "cia";
+
+/** Sprite delle icone: k contorno, r rosso, y ambra, g oliva, w bianco; "." trasparente. */
+const SPRITE: Record<Icona, string[]> = {
+  // un punto caldo: rombo rosso con il cuore ambra
+  guerra: [
+    "....k....",
+    "...krk...",
+    "..krrrk..",
+    ".krryrrk.",
+    "krryyyrrk",
+    ".krryrrk.",
+    "..krrrk..",
+    "...krk...",
+    "....k....",
+  ],
+  // un carro armato: truppe al confine
+  truppe: [
+    "....kkk....",
+    "...kgggkkkk",
+    ".kkgggggk..",
+    "kgggggggggk",
+    "kkkkkkkkkkk",
+    "kwkwkwkwkwk",
+    ".kkkkkkkkk.",
+  ],
+  // triangolo d'avviso: la CIA segnala un attacco o un complotto
+  cia: [
+    "....k....",
+    "...kyk...",
+    "...kyk...",
+    "..kykyk..",
+    "..kykyk..",
+    ".kyykyyk.",
+    ".kyyyyyk.",
+    "kyyykyyyk",
+    "kkkkkkkkk",
+  ],
+};
+const COLORE_SPRITE: Record<string, number> = {
+  k: RAMP.grey + 0, r: RAMP.red + 12, y: RAMP.amber + 14, g: RAMP.olive + 11, w: RAMP.grey + 13,
+};
+/** Le notizie degli ultimi giorni che mettono un'icona sulla carta. */
+const GIORNI_TENSIONE = 30;
+
+/** Centri dei paesi sulle due carte, per giorno di gioco (le annessioni li spostano). */
+const centri = { giorno: -1, sim: null as unknown, carta: new Map<number, [number, number] | null>(), dettaglio: new Map<number, [number, number] | null>() };
+
+/** Punto dello schermo al centro di un paese nella vista attuale, o null se non si vede. */
+function posizioneSulloSchermo(i: number): [number, number] | null {
+  const sim = S.sim;
+  const v = mapView();
+  if (!sim || !v || !M.carta) return null;
+  if (centri.giorno !== sim.day || centri.sim !== sim) {
+    centri.giorno = sim.day;
+    centri.sim = sim;
+    centri.carta.clear();
+    centri.dettaglio.clear();
+  }
+  const cache = v.win ? centri.dettaglio : centri.carta;
+  if (!cache.has(i)) cache.set(i, v.win ? countryCenter(i, M.dettaglio, tileStats) : countryCenter(i, M.carta, tileStatsCarta));
+  const c = cache.get(i);
+  if (!c) return null;
+  if (!v.win) return [Math.floor(c[0]), MAP_Y + Math.floor(c[1])];
+  const w = v.map.width;
+  const sx = ((((c[0] - v.win.x) % w) + w) % w) * v.win.scale;
+  const sy = (c[1] - v.win.y) * v.win.scale;
+  if (sx < 0 || sx >= WIDTH || sy < 0 || sy >= v.win.h) return null;
+  return [Math.floor(sx), MAP_Y + Math.floor(sy)];
+}
+
+/**
+ * Le icone per paese: guerre (sul paese teatro), truppe al confine e manovre degli ultimi 30
+ * giorni (se lì non c'è già una guerra), avvisi CIA degli ultimi 30 giorni (sul bersaglio).
+ */
+export function tensioni(): Map<number, Icona[]> {
+  const out = new Map<number, Icona[]>();
+  const sim = S.sim;
+  if (!sim) return out;
+  const add = (i: number | undefined, k: Icona) => {
+    if (i === undefined || i < 0) return;
+    const xs = out.get(i) ?? [];
+    if (!xs.includes(k)) xs.push(k);
+    out.set(i, xs);
+  };
+  for (const war of sim.world.wars) add(war.theater, "guerra");
+  const da = sim.day - GIORNI_TENSIONE;
+  const reports: readonly Report[] = sim.reports;
+  for (let k = reports.length - 1; k >= 0; k--) {
+    const r = reports[k]!;
+    if (r.day < da) break;
+    if ((r.key === "troopsApproaching" || r.key === "militaryExercises") && r.country !== undefined && !warOf(sim.world, r.country)) add(r.country, "truppe");
+    else if (r.key === "ciaWarning") add(r.country, "cia");
+  }
+  // ordine fisso: guerra, truppe, CIA
+  const ordine: Icona[] = ["guerra", "truppe", "cia"];
+  for (const xs of out.values()) xs.sort((a, b) => ordine.indexOf(a) - ordine.indexOf(b));
+  return out;
+}
+
+function disegnaSprite(righe: string[], x: number, y: number): void {
+  righe.forEach((riga, dy) => {
+    for (let dx = 0; dx < riga.length; dx++) {
+      const c = COLORE_SPRITE[riga[dx]!];
+      if (c !== undefined) fb.plot(x + dx, y + dy, c);
+    }
+  });
+}
+
+/** Disegna le icone della tensione sopra la carta (anche ingrandita). */
+export function disegnaTensioni(): void {
+  const carta = M.carta;
+  if (!carta || !S.sim) return;
+  fb.setClip(0, MAP_Y, WIDTH, carta.height);
+  for (const [i, icone] of tensioni()) {
+    const p = posizioneSulloSchermo(i);
+    if (!p) continue;
+    const larghezza = icone.reduce((n, k) => n + SPRITE[k][0]!.length + 1, -1);
+    let x = p[0] - Math.floor(larghezza / 2);
+    for (const k of icone) {
+      const sp = SPRITE[k];
+      disegnaSprite(sp, x, p[1] - Math.floor(sp.length / 2));
+      x += sp[0]!.length + 1;
+    }
+  }
+  fb.resetClip();
 }

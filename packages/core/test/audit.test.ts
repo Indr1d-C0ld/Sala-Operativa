@@ -138,14 +138,40 @@ describe.skipIf(!existsSync(PACK))("audit di dicembre 2026: il presidente", () =
     expect(dailyGames).toBeGreaterThan(3);
     expect(daily).toBe(dailyGames);
     // già sotto il 15%, a gennaio inoltrato nessun nuovo controllo prima di febbraio
-    const [later, laterGames] = fallen(rules, false);
+    const falling = withRules("player", { unpopularityCheck: "falling" });
+    const [later, laterGames] = fallen(falling, false);
     expect(laterGames).toBeGreaterThan(3);
     expect(later).toBe(0);
     // la discesa sotto il 15% fa scattare il controllo (70%)
-    const [crossed, games] = fallen(rules, true);
+    const [crossed, games] = fallen(falling, true);
     expect(games).toBe(40);
     expect(crossed).toBeGreaterThan(15);
     expect(crossed).toBeLessThan(40);
+    // ◇ con il preavviso ("warned", la regola attuale) la discesa porta solo la notizia: nessuno cade in gennaio
+    const [warned, warnedGames] = fallen(rules, true);
+    expect(warnedGames).toBe(40);
+    expect(warned).toBe(0);
+  });
+
+  it("◇ con il preavviso la popolarità sotto il 15% dà la notizia, e il controllo arriva a fine mese", () => {
+    let falls = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const w = fresh();
+      const sim = new Simulation({ world: w, rules, seed, start: START, player: idx(w, "US"), elections: false, disasters: false });
+      sim.budget!.popularity = 10;
+      sim.advanceDay();
+      expect(sim.gameOver).toBeNull();
+      expect(sim.reports.some((r) => r.key === "popularityDanger" && r.value === 10)).toBe(true);
+      for (let d = 0; d < 40 && !sim.gameOver; d++) {
+        sim.budget!.popularity = 10;
+        sim.advanceDay();
+      }
+      if (sim.gameOver) {
+        falls++;
+        expect(sim.date.getUTCDate()).toBe(1);             // al cambio di mese
+      }
+    }
+    expect(falls).toBeGreaterThan(10);
   });
 });
 

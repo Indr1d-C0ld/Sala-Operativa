@@ -47,8 +47,11 @@ export function hostChance(w: WorldState, rules: Rules, a: number, h: number): n
   return H.anxiety.military - 0.6 * (8 - rel) ** 2 * H.peace - 15 * (8 - rel) + 15 * rel;
 }
 
-/** Azione 25: `a` ordina `amount` soldati verso `t` (nel paese stesso o in un suo confinante). */
-export function deployTroops(w: WorldState, rules: Rules, rng: Rng, a: number, t: number, amount: number, day: number, player = -1): DeployOutcome {
+/**
+ * Azione 25: `a` ordina `amount` soldati verso `t` (nel paese stesso o in un suo confinante).
+ * `invited`: ◇ `t` ha chiesto aiuto (richiesta d'aiuto di una crisi) e accoglie le truppe senza tiro.
+ */
+export function deployTroops(w: WorldState, rules: Rules, rng: Rng, a: number, t: number, amount: number, day: number, player = -1, invited = false): DeployOutcome {
   const ordered = Math.min(Math.max(0, amount), homeTroops(w, a));
   if (ordered < 1) return { kind: "refused" };
   // un contingente già presente nel paese che lo ospiterebbe cresce invece di raddoppiarsi: chi
@@ -64,7 +67,7 @@ export function deployTroops(w: WorldState, rules: Rules, rng: Rng, a: number, t
     if (h === a || h === player || !w.countries[h]!.econPower) continue;
     const there = mine(h);
     if (there) return adjust(there);
-    if (rng.int(1, 100) <= hostChance(w, rules, a, h)) {
+    if ((invited && h === t) || rng.int(1, 100) <= hostChance(w, rules, a, h)) {
       w.deployments.push({ owner: a, location: h, troops: 0, initial: ordered, ordered, sent: day, arrive: day });
       return { kind: h === t ? "stationed" : "staged", host: h, troops: ordered };
     }

@@ -2,31 +2,56 @@
  * Le schermate di base: la partita (carta o elenco, scheda del paese, notizie) e la schermata
  * iniziale (anno, seme, deriva, elezioni, disastri; inizio o ripresa).
  */
-import { ADVISORS, warOf } from "@melchior/core";
+import { ADVISORS, DIFFICULTIES, newsLevel, warOf, type Simulation } from "@melchior/core";
+import { classicRules, sceneggiature } from "@melchior/data";
 import { CELL_H, CELL_W, HEIGHT, RAMP, WIDTH, drawGauge, drawList, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
 import { avanzaGiorno, avanzaMese, chiediRicarica, comando, loadSaved, newGame, riprendi, salva, savedGameDay, tornaAlTitolo } from "./gioco.js";
 import type { Cmd } from "./input.js";
-import { COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, F, MAP_Y } from "./layout.js";
-import { M, MAP_STYLE, centerOn, disegnaCarta, paeseSotto, setZoom, trascina } from "./mappa.js";
-import { dataNotizia, notizieVere, reportText } from "./notizie.js";
+import { COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_VALORE_TITOLO, F, MAP_Y } from "./layout.js";
+import { M, MAP_STYLE, centerOn, disegnaCarta, disegnaTensioni, paeseSotto, setZoom, trascina } from "./mappa.js";
+import { dataNotizia, reportText } from "./notizie.js";
 import { R, apri, type Aree, type Schermata } from "./pila.js";
+import { AgendaPresidenziale, SalaGuerra } from "./finestre.js";
 import { Archivio, Bilancio, Consiglieri, Dialogo, MenuAzioni } from "./schermate.js";
 import {
-  DRIFT_LEVELS, S, fb, font, ideologyName, money, nomeBreve, num, pct, randomSeed, regionName, scelto, theme, ui,
+  DRIFT_LEVELS, S, completaSetup, fb, font, ideologyName, money, nomeBreve, num, pct, randomSeed, regionName, scelto, theme, ui,
 } from "./stato.js";
 import { fill } from "./testo.js";
 
-/** Segmenti della barra in alto durante la partita: voto, popolarità, data (da destra). */
-export function infoBarra(): [string, number][] {
+/** Pace mondiale all'inizio dell'anno in corso (calcolarla rifà il conto degli amici: si tiene da parte). */
+let pace0: { sim: Simulation; year: number; v: number } | null = null;
+function paceInizioAnno(sim: Simulation): number {
+  const year = sim.date.getUTCFullYear();
+  if (pace0?.sim !== sim || pace0.year !== year) pace0 = { sim, year, v: sim.currentYear().worldPeace[0] };
+  return pace0.v;
+}
+
+/** Colore della pace mondiale: rosso sotto 2 (si rischia la guerra), ambra fino a 3,5, poi verde. */
+export function colorePace(v: number): number {
+  if (v < 2) return RAMP.red + 13;
+  if (v < 2.75) return RAMP.amber + 11;
+  if (v < 3.5) return RAMP.amber + 14;
+  return RAMP.green + 13;
+}
+
+/**
+ * Segmenti della barra in alto durante la partita: voto, popolarità, pace mondiale, data (da
+ * destra). Il terzo elemento, se c'è, è la forma corta da usare quando la barra è piena.
+ */
+export function infoBarra(): [string, number, string?][] {
   const sim = S.sim;
   if (!sim) return [];
   const t = S.testi;
-  const out: [string, number][] = [];
+  const out: [string, number, string?][] = [];
   if (S.saveFailed) out.push([t.nonSalvata, RAMP.red + 13]);
   const days = sim.daysToElection;
   if (sim.budget && days !== null) out.push([fill(t.giorniElezioni, { n: num(days) }), days <= 30 ? theme.textHighlight : theme.textDim]);
   if (sim.budget) out.push([fill(t.popolarita, { v: `${num(sim.budget.popularity)}%` }), sim.budget.popularity < 30 ? RAMP.red + 13 : theme.text]);
-  out.push([S.f.data.format(sim.date), theme.textHighlight]);
+  // spia della pace mondiale, con la tendenza dall'inizio dell'anno
+  const v = sim.world.worldPeace;
+  const d = v - paceInizioAnno(sim);
+  out.push([fill(t.paceBarra, { v: S.f.dec1.format(v), d: d > 0.05 ? "▲" : d < -0.05 ? "▼" : "" }), colorePace(v)]);
+  out.push([S.f.data.format(sim.date), theme.textHighlight, S.f.dataBreve.format(sim.date)]);
   return out;
 }
 
@@ -80,6 +105,17 @@ export class Partita implements Schermata {
     } else if (c === "notizie") {
       apri(new Archivio());
       ui("apri");
+    } else if (c === "guerre") {
+      apri(new SalaGuerra());
+      ui("apri");
+    } else if (c === "agenda") {
+      if (sim.agenda) {
+        apri(new AgendaPresidenziale());
+        ui("apri");
+      } else {
+        S.notice = S.testi.agendaNonAttiva;
+        ui("rifiuto");
+      }
     } else if (c === "vista") S.view = S.view === "mappa" ? "elenco" : "mappa";
     else if (c === "colori") S.colorMode = (S.colorMode + 1) % 3;
     else if (c === "rilievo") MAP_STYLE.view = MAP_STYLE.view === "fisica" ? "politica" : "fisica";
@@ -126,6 +162,7 @@ export class Partita implements Schermata {
     const sim = S.sim!;
     const t = S.testi;
     disegnaCarta();
+    disegnaTensioni();
     // livello d'ingrandimento: si tocca per cambiarlo
     const label = fill(t.zoomEtichetta, { z: t.zoom[M.zoom] ?? "" });
     const lw = CELL_W * textLength(label) + 8;
@@ -174,11 +211,12 @@ export class Partita implements Schermata {
       apri(new Archivio());
       ui("apri");
     });
-    const recent = notizieVere(sim.reports).slice(-12).reverse();
+    // solo le notizie che contano: il contorno resta nell'archivio (N)
+    const recent = sim.reports.filter((n) => newsLevel(n, sim.player) !== "noise").slice(-12).reverse();
     if (!recent.length) font.draw(fb, t.nessunaNotizia, box.x + 4, box.y + 2, theme.textDim);
     let y = box.y + 2;
     const fondo = box.y + box.h;
-    for (const [k, n] of recent.entries()) {
+    for (const n of recent) {
       const when = dataNotizia(n, breve);
       const tx = box.x + 4 + CELL_W * (textLength(when) + 1);
       const rows = layoutText({ x: tx, y, w: box.x + box.w - 4 - tx }, reportText(n), { maxLines: 2 });
@@ -186,7 +224,7 @@ export class Partita implements Schermata {
       if (spazio <= 0) break;
       const vis = rows.slice(0, spazio);
       if (vis.length < rows.length) vis[vis.length - 1] = `${vis.at(-1)!.replace(/.$/, "")}…`;
-      const color = k === 0 ? theme.textHighlight : theme.text;
+      const color = newsLevel(n, sim.player) === "crisis" ? theme.textHighlight : theme.text;
       font.draw(fb, when, box.x + 4, y, theme.textDim);
       vis.forEach((row, j) => font.draw(fb, row, tx, y + j * CELL_H, color));
       y += vis.length * CELL_H;
@@ -272,6 +310,10 @@ export class Caricamento implements Schermata {
   }
 }
 
+/** Voci regolabili della schermata iniziale, nell'ordine in cui compaiono. */
+const VOCI_TITOLO = ["anno", "seme", "difficolta", "storia", "deriva", "elezioni", "disastri", "agenda", "tick"] as const;
+type VoceTitolo = (typeof VOCI_TITOLO)[number];
+
 export class Titolo implements Schermata {
   row = 0;
   aiuto(): string {
@@ -297,7 +339,7 @@ export class Titolo implements Schermata {
   private inizia(): void {
     const saved = savedGameDay();
     if (saved === null) {
-      void newGame(S.setup);
+      void newGame(completaSetup(S.setup));
       return;
     }
     // una partita salvata non si perde senza conferma
@@ -308,7 +350,7 @@ export class Titolo implements Schermata {
       scelte: () => S.testi.scelteNuova,
       scelta: 1,
       conferma: (k) => {
-        if (k === 0) void newGame(S.setup);
+        if (k === 0) void newGame(completaSetup(S.setup));
         else ui("chiudi");
       },
       annulla: () => ui("chiudi"),
@@ -316,18 +358,28 @@ export class Titolo implements Schermata {
   }
 
   private regola(step: number, row = this.row): void {
-    const s = S.setup;
-    if (row === 0) S.setup = { ...s, year: Math.min(2026, Math.max(1990, s.year + step)) };
-    else if (row === 1) S.setup = { ...s, seed: Math.max(0, s.seed + step) };
-    else if (row === 2) S.setup = { ...s, drift: Math.min(DRIFT_LEVELS.length - 1, Math.max(0, s.drift + step)) };
-    else if (row === 3) S.setup = { ...s, elections: !s.elections };
-    else if (row === 4) S.setup = { ...s, disasters: !(s.disasters ?? true) };
+    const s = completaSetup(S.setup);
+    const voce = VOCI_TITOLO[row];
+    if (voce === "anno") S.setup = { ...s, year: Math.min(2026, Math.max(1990, s.year + step)) };
+    else if (voce === "seme") S.setup = { ...s, seed: Math.max(0, s.seed + step) };
+    else if (voce === "deriva") S.setup = { ...s, drift: Math.min(DRIFT_LEVELS.length - 1, Math.max(0, s.drift + step)) };
+    else if (voce === "elezioni") S.setup = { ...s, elections: !s.elections };
+    else if (voce === "disastri") S.setup = { ...s, disasters: !s.disasters };
+    else if (voce === "difficolta") {
+      const k = Math.min(DIFFICULTIES.length - 1, Math.max(0, DIFFICULTIES.indexOf(s.difficulty) + step));
+      const d = DIFFICULTIES[k]!;
+      // la difficoltà porta con sé la sua scelta della storia scritta, che resta modificabile
+      S.setup = { ...s, difficulty: d, storia: classicRules.difficulty[d].script };
+    } else if (voce === "storia") S.setup = { ...s, storia: !s.storia };
+    else if (voce === "agenda") S.setup = { ...s, agenda: !s.agenda };
+    else if (voce === "tick") S.setup = { ...s, classicWarTick: !s.classicWarTick };
     else return;
     ui("regola", step > 0 ? 1.12 : 0.89);
   }
 
   cmd(c: Cmd): void {
-    const last = 4 + this.azioni().length;
+    const n = VOCI_TITOLO.length;
+    const last = n - 1 + this.azioni().length;
     if (c === "giu") this.row = Math.min(last, this.row + 1);
     else if (c === "su") this.row = Math.max(0, this.row - 1);
     else if (c === "seme") {
@@ -335,10 +387,28 @@ export class Titolo implements Schermata {
       ui("clic");
     } else if (c === "destra" || c === "sinistra") this.regola(c === "destra" ? 1 : -1);
     else if (c === "ok") {
-      if (this.row <= 4) this.row = 5;
-      else this.azioni()[this.row - 5]?.[1]();
+      if (this.row < n) this.row = n;
+      else this.azioni()[this.row - n]?.[1]();
     } else if (c === "carica") void loadSaved();
     else if (c === "indietro" && S.sim && !S.sim.gameOver) riprendi();
+  }
+
+  /** Riga di spiegazione della voce scelta (per le voci in fondo, quella della difficoltà). */
+  private spiegazione(): string {
+    const t = S.testi;
+    const s = completaSetup(S.setup);
+    const anni = Object.keys(sceneggiature).sort().join(", ");
+    switch (VOCI_TITOLO[this.row]) {
+      case "anno": return t.spiegaVoci.anno;
+      case "seme": return t.spiegaVoci.seme;
+      case "deriva": return t.spiegaDeriva[s.drift] ?? "";
+      case "elezioni": return t.spiegaVoci.elezioni;
+      case "disastri": return t.spiegaVoci.disastri;
+      case "storia": return fill(sceneggiature[s.year] ? t.spiegaVoci.storia : t.spiegaVoci.storiaNessuna, { anno: String(s.year), anni });
+      case "agenda": return t.spiegaVoci.agenda;
+      case "tick": return t.spiegaTick[s.classicWarTick ? 1 : 0] ?? "";
+      default: return t.spiegaDifficolta[DIFFICULTIES.indexOf(s.difficulty)] ?? "";
+    }
   }
 
   draw(aree: Aree): void {
@@ -357,46 +427,53 @@ export class Titolo implements Schermata {
     });
     center(t.lingua, theme.textDim);
     y += 8;
-    const s = S.setup;
-    const rows: [string, string][] = [
-      [t.voceAnno, String(s.year)],
-      [t.voceSeme, String(s.seed)],
-      [t.voceDeriva, t.livelliDeriva[s.drift] ?? ""],
-      [t.voceElezioni, s.elections ? t.si : t.no],
-      [t.voceDisastri, s.disasters ?? true ? t.si : t.no],
-    ];
+    const s = completaSetup(S.setup);
+    const senzaStoria = !sceneggiature[s.year];
+    const valori: Record<VoceTitolo, [string, string]> = {
+      anno: [t.voceAnno, String(s.year)],
+      seme: [t.voceSeme, String(s.seed)],
+      difficolta: [t.voceDifficolta, t.livelliDifficolta[DIFFICULTIES.indexOf(s.difficulty)] ?? ""],
+      storia: [t.voceStoria, senzaStoria ? t.storiaNessuna : s.storia ? t.si : t.no],
+      deriva: [t.voceDeriva, t.livelliDeriva[s.drift] ?? ""],
+      elezioni: [t.voceElezioni, s.elections ? t.si : t.no],
+      disastri: [t.voceDisastri, s.disasters ? t.si : t.no],
+      agenda: [t.voceAgenda, s.agenda ? t.si : t.no],
+      tick: [t.voceTick, t.livelliTick[s.classicWarTick ? 1 : 0] ?? ""],
+    };
     const xr = area.x + area.w - 16;          // bordo destro dei valori
-    const vw = CELL_W * 14;                   // colonna dei valori: ◄ valore ►
-    rows.forEach(([label, value], k) => {
+    const vw = CELL_W * (COLONNE_VALORE_TITOLO + 2);   // colonna dei valori: ◄ valore ►
+    VOCI_TITOLO.forEach((voce, k) => {
+      const [label, value] = valori[voce];
       const sel = this.row === k;
       if (sel) fb.fillRect(area.x + 8, y - 1, area.w - 16, CELL_H + 2, theme.selection);
       const color = sel ? theme.textHighlight : theme.text;
       drawText(fb, font, { x: area.x + 16, y, w: area.w - 32 - vw }, label, color, { mode: "ellipsis" });
       font.draw(fb, "◄", xr - vw, y, color);
       font.draw(fb, "►", xr - CELL_W, y, color);
-      drawText(fb, font, { x: xr - vw + CELL_W, y, w: vw - 2 * CELL_W }, value, color, { align: "center", mode: "ellipsis" });
-      aree.add({ x: area.x, y: y - 3, w: xr - vw - area.x, h: CELL_H + 6 }, () => { this.row = k; ui("cursore"); });
-      aree.add({ x: xr - vw - 6, y: y - 3, w: CELL_W * 3 + 6, h: CELL_H + 6 }, () => { this.row = k; this.regola(-1, k); });
-      aree.add({ x: xr - CELL_W * 3, y: y - 3, w: CELL_W * 3 + 8, h: CELL_H + 6 }, () => { this.row = k; this.regola(1, k); });
-      if (k === 1) {
+      const vc = voce === "storia" && senzaStoria ? theme.textDim : color;
+      drawText(fb, font, { x: xr - vw + CELL_W, y, w: vw - 2 * CELL_W }, value, vc, { align: "center", mode: "ellipsis" });
+      aree.add({ x: area.x, y: y - 2, w: xr - vw - area.x, h: CELL_H + 4 }, () => { this.row = k; ui("cursore"); });
+      aree.add({ x: xr - vw - 6, y: y - 2, w: CELL_W * 3 + 6, h: CELL_H + 4 }, () => { this.row = k; this.regola(-1, k); });
+      aree.add({ x: xr - CELL_W * 3, y: y - 2, w: CELL_W * 3 + 8, h: CELL_H + 4 }, () => { this.row = k; this.regola(1, k); });
+      if (voce === "seme") {
         // toccare il seme ne sceglie uno a caso (come R)
-        aree.add({ x: xr - vw + CELL_W * 3, y: y - 3, w: vw - CELL_W * 6, h: CELL_H + 6 }, () => {
+        aree.add({ x: xr - vw + CELL_W * 3, y: y - 2, w: vw - CELL_W * 6, h: CELL_H + 4 }, () => {
           this.row = k;
           S.setup = { ...S.setup, seed: randomSeed() };
           ui("clic");
         });
       }
-      y += CELL_H + 6;
+      y += CELL_H + 4;
     });
     y += 4;
-    drawText(fb, font, { x: area.x + 16, y, w: area.w - 32 }, t.spiegaDeriva[s.drift] ?? "", theme.textDim, { maxLines: 3 });
+    drawText(fb, font, { x: area.x + 16, y, w: area.w - 32 }, this.spiegazione(), theme.textDim, { maxLines: 3 });
     // le partite non vanno sul server: ciascuno ha la sua, nel proprio browser
     const azioni = this.azioni();
     y = area.y + area.h - (CELL_H + 8) * azioni.length - CELL_H - 10;
     center(t.notaSalvataggio, theme.textDim);
     y += 6;
     azioni.forEach(([label, on], k) => {
-      const row = 5 + k;
+      const row = VOCI_TITOLO.length + k;
       const sel = this.row === row;
       if (sel) fb.fillRect(area.x + 8, y - 2, area.w - 16, CELL_H + 4, theme.selection);
       drawText(fb, font, { x: area.x + 8, y, w: area.w - 16 }, sel ? `► ${label} ◄` : label, sel ? theme.textHighlight : theme.text,

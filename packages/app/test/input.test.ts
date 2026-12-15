@@ -11,6 +11,9 @@ describe("tasti e comandi", () => {
     expect(tasto("A")).toBe("azioni");
     expect(tasto("?")).toBe("aiuto");
     expect(tasto("3")).toBe("consigliere3");
+    expect(tasto("W")).toBe("guerre");
+    expect(tasto("o")).toBe("agenda");
+    expect(tasto("f")).toBe("filtro");
   });
 
   it("Invio tenuto premuto non conferma; le frecce e Spazio si ripetono", () => {

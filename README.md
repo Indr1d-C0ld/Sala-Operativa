@@ -17,7 +17,7 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | | |
 |---|---|
 | ![Schermata iniziale](docs/immagini/titolo.png) | ![Mappa con le notizie del giorno](docs/immagini/mappa-notizie.png) |
-| **Nuova partita**: anno, seme del mondo, deriva della storia, elezioni e disastri | **La sala operativa**: carta politica per ideologia e notizie dal mondo |
+| **Nuova partita**: anno, seme, difficoltà, storia scritta, deriva, elezioni, disastri, agenda, ritmo delle guerre | **La sala operativa**: carta politica per ideologia e notizie dal mondo |
 | ![Allarme: invasione in preparazione](docs/immagini/reazione.png) | ![Riunione di gabinetto](docs/immagini/gabinetto.png) |
 | **Allarme**: l'URSS si prepara a invadere la Turchia; il tempo si ferma e si sceglie la reazione | **Riunione di gabinetto**: il parere dei consiglieri sull'azione scelta |
 | ![Menu delle azioni](docs/immagini/azioni.png) | ![Bilancio federale](docs/immagini/bilancio.png) |
@@ -35,7 +35,11 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 - **Generazione all'avvio.** Quello che il Factbook non dice si genera con regole e seme: ideologia, etica e ambizione dei governi, livello di pace, arsenali nucleari, regioni, alleanze, contingenti all'estero.
 - **Deriva della storia.** Da "storica" ad "alternativa": regimi che cambiano, economie ed eserciti rimescolati, nuove potenze nucleari. Lo stesso seme ricrea lo stesso mondo.
 - **26 azioni** con le probabilità di successo del modello originale: dagli inviati di pace agli aiuti d'emergenza, dall'embargo al colpo di stato, dallo schieramento di truppe all'attacco nucleare.
+- **Storia scritta e crisi.** Partendo nel 1990 la crisi del Golfo arriva alle sue date, come nello scenario originale, mentre Somalia ed Etiopia sono già in guerra; nel 2008 c'è la Georgia, nel 2026 la guerra fra Russia e Ucraina è in corso. Quando il mondo tace troppo a lungo, una coppia di paesi ostili entra in crisi: condanne, avviso della CIA, truppe al confine, forse l'invasione. Il paese minacciato può chiederti aiuto.
+- **Tre livelli di difficoltà** (tranquillo, storico, turbolento) e, a scelta, l'**agenda presidenziale**: tre obiettivi per mandato, un punteggio storico e la vittoria alle seconde elezioni o a fine 2026.
 - **Un mondo che agisce da solo.** Ogni settimana i paesi IA scelgono bersagli e azioni; prima di un'aggressione il tempo si ferma e puoi reagire con proteste, sanzioni ONU (con il veto), tagli commerciali o minacce.
+- **Scelte leggibili.** Ogni reazione mostra la probabilità di fermare l'aggressore, il veto, il costo e il rischio atomico; ogni proposta il suo effetto; le proposte minori arrivano insieme nella posta diplomatica di fine mese. Le notizie si dividono in crisi, mondo e rumore, e il mese si ferma alla prima crisi.
+- **Rapporto di fine anno e consuntivo**: popolarità e le sue cause, PIL, pace mondiale, guerre, regimi caduti, amici e nemici, con ▲▼. Sulla carta, icone per guerre, truppe al confine e avvisi CIA, e la spia della pace mondiale.
 - **Guerre** con potenza dei lati, perdite, civili, danni economici, resa e annessione; alleati che difendono i paesi in cui hanno truppe; escalation nucleare di chi perde.
 - **Armi nucleari** con ricaduta regionale, crollo mondiale e ritorsioni.
 - **Disordini sociali** in dieci stadi, dalle riunioni di protesta alla guerra civile, con cambi di regime.
@@ -54,7 +58,9 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | **B** | bilancio federale (vale dal 1° gennaio) |
 | **1 – 7** | rapporti dei consiglieri |
 | **Spazio** / **Invio** | avanza di un giorno / di un mese |
-| **N** | archivio delle notizie |
+| **N** | archivio delle notizie (**F**: solo le importanti o tutte) |
+| **W** | sala della guerra: lati, truppe, forza, caduti; Invio avanza fino alla svolta |
+| **O** | agenda presidenziale (se attiva) |
 | **H** o **?** | tutti i comandi (si toccano per eseguirli) e la guida della prima partita |
 | **Tab** | mappa o elenco dei paesi |
 | **C** / **V** | colori della mappa (ideologia, squadre, regioni) / vista politica o fisica |
@@ -64,9 +70,9 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | **Esc** | torna al menu iniziale |
 | **L** | italiano o inglese; anche con `?lang=it` o `?lang=en` nell'indirizzo |
 
-Quando arriva un allarme, una proposta o la resa, il tempo si ferma finché non scegli: per un attimo la finestra non accetta conferme, così un Invio tenuto premuto non sceglie al posto tuo.
+Quando arriva un allarme, una richiesta d'aiuto, una proposta, la posta diplomatica o la resa, il tempo si ferma finché non scegli: per un attimo la finestra non accetta conferme, così un Invio tenuto premuto non sceglie al posto tuo.
 
-**Dal telefono** si gioca col tocco: menu, scelte, bilancio e voci dell'aiuto si toccano, la carta si sceglie e si sposta col dito, e una barra di comandi (Giorno, Mese, Azioni, Bilancio, Consiglieri, Conferma, Indietro, Aiuto, Schermo intero) prende il posto della tastiera. Si gioca meglio col telefono in orizzontale. Lo schermo si adatta alla finestra: in multipli interi da 2× in su, in scala libera sotto. La prima volta il gioco parla italiano se il browser è in italiano, altrimenti inglese; la scelta fatta con L resta nel browser, e la partita salvata continua in tutte e due le lingue.
+**Dal telefono** si gioca col tocco: menu, scelte, bilancio e voci dell'aiuto si toccano, la carta si sceglie e si sposta col dito, e una barra di comandi (Giorno, Mese, Azioni, Bilancio, Consiglieri, Guerre, Agenda, Conferma, Indietro, Aiuto, Schermo intero) prende il posto della tastiera. Si gioca meglio col telefono in orizzontale. Lo schermo si adatta alla finestra: in multipli interi da 2× in su, in scala libera sotto. La prima volta il gioco parla italiano se il browser è in italiano, altrimenti inglese; la scelta fatta con L resta nel browser, e la partita salvata continua in tutte e due le lingue.
 
 ## Avvio rapido
 
@@ -98,7 +104,7 @@ npm test
 npm run typecheck
 ```
 
-`npm run taratura` simula molte partite senza interfaccia e riassume il comportamento dell'IA (guerre, annessioni, atomiche, pause per il giocatore); le opzioni sono in testa a `tools/taratura_ia.ts`.
+`npm run taratura` simula molte partite senza interfaccia e riassume il comportamento del mondo (guerre, annessioni, atomiche, decisioni vere, notizie significative, fini della partita per causa) per livello di difficoltà; le opzioni sono in testa a `tools/taratura_ia.ts`.
 
 ## Struttura
 

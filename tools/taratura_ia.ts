@@ -11,10 +11,19 @@
  * assassinii riusciti contro di lui, e quanti avevano avuto un avviso CIA nei 30 giorni prima),
  * fini della partita per causa.
  *
+ * Profondità (audit del dicembre 2026, sezione 7): la partita si gioca con il livello di difficoltà
+ * `difficolta` ("calm", "historical", "turbulent"; null: niente crisi generate, come prima), la
+ * sceneggiatura storica dell'anno se `storia` (predefinita dal livello) e la posta diplomatica se
+ * `posta` (con le richieste d'aiuto, a cui il giocatore automatico non risponde). Il banco conta
+ * le decisioni vere (reazioni, proposte maggiori, controspionaggio, richieste d'aiuto, rese),
+ * le poste del mese e le fini della partita senza preavviso (golpe e assassinii senza avviso CIA
+ * nei 30 giorni prima, disordini, impopolarità senza la notizia del pericolo né 30 giorni sotto il 25%).
+ *
  * Uso (servono gli scenari: npm run scenari):
  *   npm run taratura
  *   TARATURA='{"anni":[1990,2026],"durata":10,"semi":6,"deriva":0}' npm run taratura
  *   TARATURA='{"regole":{"ai":{"turnEveryDays":14}}}' npm run taratura
+ *   TARATURA='{"difficolta":null,"storia":false}' npm run taratura   (come prima della profondità)
  * `regole` si fonde con le regole classiche; il riepilogo esce in tabella sul terminale e,
  * con "json":"file.json", anche in un file. Con DEBUG=1 stampa anche ogni guerra (con relazione,
  * squadre e ideologie), cambio di regime e disordine dal quarto stadio in su.
@@ -22,8 +31,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { it } from "vitest";
-import { classicRules, generationRules } from "@melchior/data";
-import { relationLevel, Simulation, worldFromPack, type Report, type Rules, type ScenarioPack } from "@melchior/core";
+import { classicRules, generationRules, sceneggiature } from "@melchior/data";
+import { relationLevel, significant, Simulation, worldFromPack, type Difficulty, type Report, type Rules, type ScenarioPack } from "@melchior/core";
 
 interface Opzioni {
   anni: number[];
@@ -32,9 +41,13 @@ interface Opzioni {
   deriva: number;
   regole?: Record<string, unknown>;
   json?: string;
+  difficolta: Difficulty | null;
+  /** Sceneggiatura storica; se manca, quella del livello di difficoltà. */
+  storia?: boolean;
+  posta: boolean;
 }
 
-const opz: Opzioni = { anni: [1990, 2026], durata: 10, semi: 5, deriva: 0, ...JSON.parse(process.env.TARATURA ?? "{}") };
+const opz: Opzioni = { anni: [1990, 2008, 2026], durata: 10, semi: 5, deriva: 0, difficolta: "historical", posta: true, ...JSON.parse(process.env.TARATURA ?? "{}") };
 
 function fondi<T>(base: T, extra: unknown): T {
   if (extra === null || typeof extra !== "object" || Array.isArray(extra)) return (extra ?? base) as T;
@@ -52,32 +65,8 @@ const NOMI_AZIONI = [
   "riduz. nucleare", "comm. nucleare", "attacco nucleare", "truppe", "aiuti emergenza",
 ];
 
-/**
- * Notizie di contorno: il calendario, i disordini repressi (42–51% di tutte le notizie nel 1990) e
- * la risposta del giocatore alle proposte di routine (15 l'anno, senza conseguenze spiegate).
- */
-const RUMORE = new Set<Report["key"]>(["endOfMonth", "endOfYear", "socialSuppressed", "proposalAccepted", "proposalRefused"]);
-/** Notizie sempre significative: guerre, atomiche, regimi, avvisi, scandali, il presidente. */
-const MAGGIORI = new Set<Report["key"]>([
-  "warStarted", "warWon", "warRepelled", "peaceNegotiated", "warJoined", "troopsSurrendered", "troopsApproaching",
-  "nuclearStrike", "nuclearAlert", "nuclearWinter", "nuclearFallout", "regimeChange", "ciaWarning", "covertExposed",
-  "mobilization", "surrenderDemandRefused", "electionWon", "electionLost", "termsCompleted",
-  "playerKilled", "playerOusted", "playerConquered",
-]);
-
-/**
- * Notizia significativa per il giocatore: le maggiori; i disordini dal quinto stadio in su
- * (rivolte violente, attentati, insurrezioni, golpe, guerra civile); i disastri con almeno mille
- * vittime; e le altre solo se toccano il suo paese (le azioni IA fra terzi sono il 26–42% delle
- * notizie).
- */
-function significativa(r: Report, player: number): boolean {
-  if (RUMORE.has(r.key)) return false;
-  if (MAGGIORI.has(r.key)) return true;
-  if (r.key === "socialHappened") return (r.stage ?? 0) >= 5;
-  if (r.key === "disaster") return (r.value ?? 0) >= 1000;
-  return r.actor === player || r.country === player;
-}
+/** Notizia significativa per il giocatore: il livello "crisi" del nucleo (`newsLevel`). */
+const significativa = (r: Report, player: number): boolean => significant(r, player);
 
 /** Cause della fine della partita, nell'ordine della tabella ("nessuna": arrivata alla fine). */
 const CAUSE = ["golpe IA", "assassinio IA", "disordini", "impopolarità", "elezioni", "conquista", "mandati", "nessuna"] as const;
@@ -115,19 +104,28 @@ interface Misura {
   attentati: number;           // golpe e assassinii tentati contro il giocatore
   causa: Causa;
   anniGiocati: number;
+  /** La fine della partita è arrivata senza preavviso. */
+  senzaPreavviso: boolean;
 }
 
 function partita(anno: number, seme: number): Misura {
   const pack = JSON.parse(readFileSync(resolve(import.meta.dirname, `../packages/app/public/scenarios/${anno}.json`), "utf8")) as ScenarioPack;
   const world = worldFromPack(pack, rules, generationRules, seme, { drift: opz.deriva, protect: ["US"] });
   const player = world.countries.findIndex((c) => c.key === "US");
-  const sim = new Simulation({ world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true, counterIntel: true });
+  const storia = opz.storia ?? (opz.difficolta ? rules.difficulty[opz.difficolta].script : false);
+  const sim = new Simulation({
+    world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true, counterIntel: true,
+    mailbag: opz.posta, appeals: opz.posta, ...(opz.difficolta ? { difficulty: opz.difficolta } : {}), script: storia ? sceneggiature[anno] ?? null : null,
+  });
   const m: Misura = {
     azioni: Array(27).fill(0), riuscite: Array(27).fill(0), guerre: 0, vittorie: 0, respinte: 0, paci: 0,
     atomiche: 0, allerte: 0, esercitazioni: 0, regimi: 0, disordini: 0, truppe: 0, pace: 0, pil: 0, paesi: 0,
-    usaAnnessi: 0, escalation: 0, etica: Array(7).fill(0), conquiste: new Map(), lanci: new Map(), scelte: { reaction: 0, decision: 0, surrender: 0, counterIntel: 0 },
+    usaAnnessi: 0, escalation: 0, etica: Array(7).fill(0), conquiste: new Map(), lanci: new Map(), scelte: { reaction: 0, decision: 0, surrender: 0, counterIntel: 0, mailbag: 0, appeal: 0 },
     significative: 0, perTipo: new Map(), mesi: 0, mesiVivi: 0, crisi: 0, crisiAvvisate: 0, attentati: 0, causa: "nessuna", anniGiocati: 0,
+    senzaPreavviso: false,
   };
+  let sopra25 = sim.day;            // ultimo giorno con la popolarità almeno al 25%
+  let pericolo = -1;                // giorno dell'ultima notizia "popolarità sotto il 15%"
   const avvisi = new Map<number, number>();   // ultimo avviso CIA contro il giocatore, per paese
   let mese = -1;
   let meseVivo = false;
@@ -156,7 +154,10 @@ function partita(anno: number, seme: number): Misura {
       else if (p.kind === "decision") sim.decide(false);
       else if (p.kind === "surrender") sim.decideSurrender("troops");
       else if (p.kind === "counterIntel") sim.decideCounterIntel("none");
+      else if (p.kind === "mailbag") sim.decideMailbag([]);
+      else if (p.kind === "appeal") sim.decideAppeal("none");
     }
+    if ((sim.budget?.popularity ?? 100) >= 25) sopra25 = sim.day;
     const ora = sim.date.getUTCFullYear() * 12 + sim.date.getUTCMonth();
     if (ora !== mese) {
       if (mese >= 0) { m.mesi++; if (meseVivo) m.mesiVivi++; }
@@ -176,6 +177,7 @@ function partita(anno: number, seme: number): Misura {
         meseVivo = true;
       }
       if (r.key === "ciaWarning" && r.country === player) avvisi.set(r.actor!, sim.day);
+      if (r.key === "popularityDanger") pericolo = r.day;
       const controUsa = r.country === player && (r.action === 15 || r.action === 16);
       if (controUsa && (r.key === "aiActionSucceeded" || r.key === "aiActionFailed")) m.attentati++;
       if (controUsa && r.key === "aiActionSucceeded") {
@@ -222,7 +224,12 @@ function partita(anno: number, seme: number): Misura {
       }
     }
     // fine nel giorno di un golpe, di un assassinio o di disordini: è la causa
-    if (sim.gameOver === "playerKilled" || sim.gameOver === "playerOusted") m.causa = colpo ?? (sociale ? "disordini" : "nessuna");
+    if (sim.gameOver === "playerKilled" || sim.gameOver === "playerOusted") {
+      m.causa = colpo ?? (sociale ? "disordini" : "nessuna");
+      const avviso = colpo !== null && sim.day - Math.max(-1e9, ...[...avvisi.values()]) <= 30;
+      // senza preavviso: golpe e assassinii senza avviso CIA, disordini, impopolarità improvvisa
+      m.senzaPreavviso = colpo !== null ? !avviso : sociale || (!(pericolo >= 0 && pericolo < sim.day) && sim.day - sopra25 < 30);
+    }
     sim.reports.length = 0;
   }
   if (sim.gameOver === "playerConquered") m.usaAnnessi = 1;
@@ -266,7 +273,10 @@ it("taratura dell'IA", { timeout: 3_600_000 }, () => {
       usaAnnessi: somma((m) => m.usaAnnessi), escalation: perAnno((m) => m.escalation),
       etica: [1, 2, 3, 4, 5, 6].map((e) => somma((m) => m.etica[e]!) / ms.length),
       perPartita: ms.map((m) => [m.vittorie, m.atomiche, Number(m.pil.toFixed(2))]),
-      scelte: ["reaction", "decision", "surrender", "counterIntel"].map((k) => perAnno((m) => m.scelte[k] ?? 0)),
+      scelte: ["reaction", "decision", "surrender", "counterIntel", "mailbag", "appeal"].map((k) => perAnno((m) => m.scelte[k] ?? 0)),
+      // decisioni vere: tutte le pause tranne la posta diplomatica (divise per gli anni giocati)
+      decisioni: somma((m) => m.scelte.reaction! + m.scelte.decision! + m.scelte.surrender! + m.scelte.counterIntel! + m.scelte.appeal!) / Math.max(somma((m) => m.anniGiocati), 1e-9),
+      senzaPreavviso: ms.filter((m) => m.senzaPreavviso).length,
       // le misure del giocatore si dividono per gli anni giocati davvero (le partite possono finire prima)
       significative: somma((m) => m.significative) / Math.max(somma((m) => m.anniGiocati), 1e-9),
       mesiVivi: somma((m) => m.mesiVivi) / Math.max(somma((m) => m.mesi), 1),
@@ -280,7 +290,7 @@ it("taratura dell'IA", { timeout: 3_600_000 }, () => {
       perAzione: NOMI_AZIONI.map((nome, c) => ({ nome, anno: perAnno((m) => m.azioni[c]!), riuscita: somma((m) => m.azioni[c]!) ? somma((m) => m.riuscite[c]!) / somma((m) => m.azioni[c]!) : 0 })),
     };
     riepilogo[anno] = r;
-    righe.push(`\n== ${anno}: ${opz.semi} partite di ${opz.durata} anni, deriva ${opz.deriva} ==`);
+    righe.push(`\n== ${anno}: ${opz.semi} partite di ${opz.durata} anni, deriva ${opz.deriva}, difficoltà ${opz.difficolta ?? "nessuna"}, storia ${opz.storia ?? (opz.difficolta ? rules.difficulty[opz.difficolta].script : false) ? "sì" : "no"}, posta ${opz.posta ? "sì" : "no"} ==`);
     righe.push(`azioni IA/anno ${fmt(r.azioniAnno)}   pace media ${fmt(r.pace, 2)}   PIL finale ×${r.pil.toFixed(2)}   paesi rimasti ${(r.paesi * 100).toFixed(0)}%   USA annessi ${r.usaAnnessi}`);
     righe.push(`per anno: guerre ${fmt(r.guerre, 2)}  annessioni ${fmt(r.annessioni, 2)}  respinte ${fmt(r.respinte, 2)}  paci ${fmt(r.paci, 2)}  esercitazioni ${fmt(r.esercitazioni, 2)}`);
     righe.push(`          atomiche ${fmt(r.atomiche, 2)}  allerte ${fmt(r.allerte, 2)}  regimi ${fmt(r.regimi, 2)}  disordini ${fmt(r.disordini, 1)}  truppe ${fmt(r.truppe, 2)}`);
@@ -288,7 +298,8 @@ it("taratura dell'IA", { timeout: 3_600_000 }, () => {
     righe.push(`per partita [annessioni, atomiche, PIL]: ${r.perPartita.map((x) => `[${x.join(" ")}]`).join(" ")}`);
     const quota = (codici: number[]) => (codici.reduce((t, c) => t + r.perAzione[c]!.anno, 0) / r.azioniAnno * 100).toFixed(0).padStart(3);
     righe.push(`composizione %: diplomazia ${quota([0, 1, 2, 3, 4, 5, 6, 26])}  economia ${quota([7, 8, 9, 10, 11])}  coperte ${quota([12, 13, 14, 15, 16])}  militari ${quota([17, 18, 19, 20, 21, 25])}  nucleari ${quota([22, 23, 24])}`);
-    righe.push(`pause per il giocatore/anno: allarmi ${fmt(r.scelte[0]!, 2)}  proposte ${fmt(r.scelte[1]!, 2)}  rese ${fmt(r.scelte[2]!, 2)}  controspionaggio ${fmt(r.scelte[3]!, 2)}`);
+    righe.push(`pause per il giocatore/anno: allarmi ${fmt(r.scelte[0]!, 2)}  proposte ${fmt(r.scelte[1]!, 2)}  rese ${fmt(r.scelte[2]!, 2)}  controspionaggio ${fmt(r.scelte[3]!, 2)}  aiuto ${fmt(r.scelte[5]!, 2)}  posta ${fmt(r.scelte[4]!, 2)}`);
+    righe.push(`decisioni vere/anno ${fmt(r.decisioni, 1)}   fini senza preavviso ${r.senzaPreavviso} su ${ms.length}`);
     righe.push(`notizie significative/anno ${fmt(r.significative, 1)}   mesi con almeno una ${(r.mesiVivi * 100).toFixed(0).padStart(3)}%   anni giocati in media ${r.anniGiocati.toFixed(1)}`);
     righe.push(`  di cui per anno: ${r.perTipo.slice(0, 10).map(([k, v]) => `${k} ${v}`).join(", ")}`);
     righe.push(`contro il presidente: attentati ${r.attentati}, crisi ${r.crisi} (con avviso CIA ${r.crisiAvvisate})`);

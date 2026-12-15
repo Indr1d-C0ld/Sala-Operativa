@@ -3,19 +3,27 @@
  * passaggio dei comandi alla schermata in cima alla pila. Dopo ogni comando `sincronizza` apre la
  * finestra di scelta quando la simulazione la chiede e la schermata di fine a partita finita.
  */
-import { COUNTER_INTEL_CHOICES, REACTIONS, Simulation, initialBudget, tileOwners, worldFromPack, type ScenarioPack } from "@melchior/core";
-import { classicRules, generationRules } from "@melchior/data";
+import {
+  APPEAL_CHOICES, COUNTER_INTEL_CHOICES, REACTIONS, Simulation, initialBudget, reactionOdds, significant, tileOwners, worldFromPack,
+  type Report, type ScenarioPack,
+} from "@melchior/core";
+import { classicRules, generationRules, sceneggiature } from "@melchior/data";
+import { textLength } from "@melchior/ui";
 import type { Cmd } from "./input.js";
 import { M, loadMap } from "./mappa.js";
-import { aiActionName } from "./notizie.js";
+import { aiActionName, reportText } from "./notizie.js";
+import { plurale } from "./i18n.js";
 import { carica as caricaRitratti } from "./ritratti.js";
-import { R, apri, base, chiudi, cima, pila } from "./pila.js";
+import { R, apri, base, chiudi, cima, pila, type Schermata } from "./pila.js";
 import {
   ErroreGioco, compatibile, giornoSalvato, leggiSalvataggio, scriviSalvataggio, type ErroreCaricamento,
 } from "./salvataggi.js";
-import { DRIFT_LEVELS, S, audio, computeNames, np, num, pct, setLingua, sortCountries, ui, type Setup } from "./stato.js";
+import {
+  DRIFT_LEVELS, S, audio, completaSetup, computeNames, nomeBreve, np, num, pct, setLingua, sortCountries, ui, type Setup,
+} from "./stato.js";
 import { fill } from "./testo.js";
 import { Dialogo, Fine, Guida, Aiuto } from "./schermate.js";
+import { Posta, Rapporto } from "./finestre.js";
 import { Caricamento, Partita, Titolo } from "./partita.js";
 
 export const partita = new Partita();
@@ -90,6 +98,7 @@ function fallito(e: unknown, anno?: number): void {
 }
 
 function dopoIlCaricamento(): void {
+  annaliVisti = S.sim?.annals.length ?? 0;
   if (S.pack) computeNames(S.pack);
   sortCountries();
   S.selected = Math.max(0, S.order.indexOf(S.sim?.player ?? -1));
@@ -101,7 +110,8 @@ function dopoIlCaricamento(): void {
 }
 
 /** Nuova partita: mondo generato dal Factbook dell'anno, con seme e deriva. */
-export async function newGame(s0: Setup): Promise<void> {
+export async function newGame(setup: Setup): Promise<void> {
+  const s0 = completaSetup(setup);
   base(new Caricamento());
   R.ridisegna();
   try {
@@ -113,7 +123,9 @@ export async function newGame(s0: Setup): Promise<void> {
     S.pack = pack;
     S.sim = new Simulation({
       world, rules: classicRules, seed: s0.seed, start: new Date(Date.UTC(s0.year, 0, 1)), player, interactive: true,
-      counterIntel: true, elections: s0.elections, disasters: s0.disasters ?? true, ...(budget ? { budget } : {}),
+      counterIntel: true, mailbag: true, appeals: true, elections: s0.elections, disasters: s0.disasters,
+      difficulty: s0.difficulty, script: s0.storia ? sceneggiature[s0.year] ?? null : null,
+      agenda: s0.agenda, classicWarTick: s0.classicWarTick, ...(budget ? { budget } : {}),
     });
     S.setup = { ...s0 };
     dopoIlCaricamento();
@@ -153,9 +165,14 @@ export async function loadSaved(): Promise<void> {
     }
     // ◇ anche le partite salvate prima del controspionaggio lo ricevono: l'interfaccia lo sa gestire
     sim.counterIntel = sim.interactive && classicRules.player.counterIntel.enabled;
+    // ◇ lo stesso per la posta diplomatica, la richiesta d'aiuto e la difficoltà (crisi generate)
+    sim.mailbagOn = sim.interactive && classicRules.player.mailbag.enabled;
+    sim.appealsOn = sim.interactive;
+    const setup = completaSetup(g.setup);
+    sim.difficulty ??= setup.difficulty;
     S.pack = pack;
     S.sim = sim;
-    S.setup = g.setup;
+    S.setup = setup;
     dopoIlCaricamento();
   } catch (e) {
     fallito(e, g.setup.year);
@@ -191,25 +208,161 @@ export function avanzaGiorno(): void {
   dopoIlTempo(month, year);
 }
 
+/** Le notizie arrivate dopo `ultima` (le più vecchie possono essere state scartate dal nucleo). */
+function notizieDopo(reports: readonly Report[], ultima: Report | undefined): Report[] {
+  if (!ultima) return reports.slice();
+  const k = reports.lastIndexOf(ultima);
+  return k >= 0 ? reports.slice(k + 1) : [];
+}
+
+/**
+ * Fino alla fine del mese; ci si ferma prima, dopo almeno un giorno, al primo giorno con una
+ * notizia di crisi (`significant` del nucleo), e lo si dice nella barra in basso.
+ */
 export function avanzaMese(): void {
   const sim = S.sim;
   if (!sim || sim.gameOver || sim.pending) return;
   const month = sim.date.getUTCMonth(), year = sim.date.getUTCFullYear();
-  while (!sim.gameOver && !sim.pending && sim.date.getUTCMonth() === month) sim.advanceDay();
+  while (!sim.gameOver && !sim.pending && sim.date.getUTCMonth() === month) {
+    const ultima = sim.reports.at(-1);
+    sim.advanceDay();
+    const crisi = notizieDopo(sim.reports, ultima).find((r) => significant(r, sim.player));
+    if (crisi && !sim.gameOver && !sim.pending && sim.date.getUTCMonth() === month) {
+      S.notice = fill(S.testi.meseFermato, { notizia: reportText(crisi) });
+      break;
+    }
+  }
   dopoIlTempo(month, year);
 }
 
-// ---- finestre chieste dalla simulazione ----
-let scelta: Dialogo | null = null;
+/** Soglie della forza di un lato che fanno da svolta nella sala della guerra. */
+const SOGLIE_FORZA = [75, 50, 25];
+/** Al più un anno di gioco per ogni "avanza fino alla svolta". */
+const GIORNI_SVOLTA = 365;
 
-/** Finestra che ferma il tempo: reazione a un'aggressione, proposta rivolta a noi o resa. */
-function dialogoScelta(): Dialogo {
+/**
+ * Sala della guerra: avanza un giorno alla volta (con i salvataggi di `avanzaGiorno`) finché la
+ * guerra `id` finisce, la forza di un lato scende sotto 75/50/25%, entra un nuovo paese, arriva
+ * una notizia di crisi, una scelta o il rapporto di fine anno; al più un anno. Il motivo va nella
+ * barra in basso.
+ */
+export function avanzaFinoAllaSvolta(id: number): void {
+  const sim = S.sim;
+  if (!sim || sim.gameOver) return;
+  const t = S.testi;
+  const sv = t.svolta;
+  if (sim.pending) {
+    S.notice = sv.ferma;
+    ui("rifiuto");
+    return;
+  }
+  const guerra = () => sim.world.wars.find((w) => w.id === id);
+  const w0 = guerra();
+  if (!w0) return;
+  const sotto = (forza: number) => SOGLIE_FORZA.filter((x) => forza < x).length;
+  const livelli = w0.sides.map((x) => sotto(x.strength));
+  const paesi = new Set(w0.sides.flatMap((x) => x.countries));
+  const annali = sim.annals.length;
+  const giorno0 = sim.day;
+  let messaggio = "";
+  const dopo = (testo: string, p: Record<string, string> = {}) =>
+    fill(plurale(testo, sim.day - giorno0), { n: num(sim.day - giorno0), ...p });
+  ui("ordine");
+  for (let d = 0; d < GIORNI_SVOLTA; d++) {
+    if (sim.gameOver || sim.pending) break;
+    const ultima = sim.reports.at(-1);
+    avanzaGiorno();
+    const w = guerra();
+    if (!w) {
+      messaggio = dopo(sv.finita);
+      break;
+    }
+    const lato = w.sides.findIndex((x, k) => sotto(x.strength) > livelli[k]!);
+    if (lato >= 0) {
+      const soglia = SOGLIE_FORZA[sotto(w.sides[lato]!.strength) - 1] ?? 25;
+      messaggio = dopo(sv.forza, { lato: t.latiGuerra[lato] ?? "", s: String(soglia) });
+      break;
+    }
+    const nuovo = w.sides.flatMap((x) => x.countries).find((i) => !paesi.has(i));
+    if (nuovo !== undefined) {
+      messaggio = dopo(sv.entrata, { paese: nomeBreve(nuovo) });
+      break;
+    }
+    const crisi = notizieDopo(sim.reports, ultima).find((r) => significant(r, sim.player));
+    if (crisi) {
+      messaggio = dopo(sv.crisi, { notizia: reportText(crisi) });
+      break;
+    }
+    if (sim.pending) {
+      messaggio = dopo(sv.scelta);
+      break;
+    }
+    if (sim.annals.length > annali) {
+      messaggio = dopo(sv.anno);
+      break;
+    }
+  }
+  if (!messaggio && !sim.gameOver && !sim.pending) messaggio = dopo(sv.limite);
+  if (messaggio) {
+    S.notice = messaggio;
+    R.annuncia(messaggio);
+  }
+}
+
+// ---- finestre chieste dalla simulazione ----
+let scelta: Schermata | null = null;
+/** Rapporti di fine anno già mostrati (gli annali della partita in corso). */
+let annaliVisti = 0;
+
+/** Variazione con il segno, in %: "+3%", "-5%". */
+const segnato = (v: number): string => `${v > 0 ? "+" : ""}${num(v)}%`;
+
+/**
+ * Le reazioni possibili, ciascuna con la probabilità di fermare l'aggressione (o "veto"), il LER
+ * che si perde se fallisce e il rischio di una risposta atomica (`reactionOdds` del nucleo).
+ */
+function scelteReazione(actor: number): string[] {
+  const sim = S.sim!;
+  const t = S.testi;
+  const odds = reactionOdds(sim.world, classicRules, sim.player, actor);
+  const larga = Math.max(...t.reazioni.map(textLength));
+  return t.reazioni.map((label, k) => {
+    const o = odds[k];
+    if (!o || o.reaction === "none") return label;
+    const parti = [`${label}${" ".repeat(Math.max(0, larga - textLength(label)))} ${(o.vetoed ? t.vetoBreve : `${Math.round(o.chance)}%`).padStart(4)}`];
+    const ler = Math.round((o.lerFailure - 1) * 100);
+    if (ler) parti.push(`LER ${segnato(ler)}`);
+    if (o.nuclearRisk > 0) parti.push(fill(t.rischioAtomico, { p: `${Math.round(o.nuclearRisk)}%` }));
+    return parti.join("  ");
+  });
+}
+
+/** Che cosa succede se la reazione scelta riesce (o perché non può riuscire). */
+function esitoReazione(actor: number, k: number): string {
+  const sim = S.sim!;
+  const t = S.testi;
+  const o = reactionOdds(sim.world, classicRules, sim.player, actor)[k];
+  if (!o || o.reaction === "none") return t.reazioneNessuna;
+  if (o.vetoed) return fill(t.reazioneVeto, { ler: segnato(Math.round((o.lerFailure - 1) * 100)) });
+  // la pace mondiale cala di `peaceSuccess` (negativo: sale)
+  const pace = Math.abs(o.peaceSuccess) >= 0.05
+    ? fill(t.reazionePace, { v: `${o.peaceSuccess > 0 ? "-" : "+"}${S.f.dec.format(Math.abs(o.peaceSuccess))}` }) : "";
+  return fill(t.reazioneSeRiesce, { ler: segnato(Math.round((o.lerSuccess - 1) * 100)), pace });
+}
+
+/** Effetto atteso di una proposta accettata, per il nostro paese. */
+export const effettoProposta = (code: number): string => (S.testi.effettiProposta as Record<string, string>)[String(code)] ?? "";
+
+/** Finestra che ferma il tempo: reazione, proposta, resa, controspionaggio, richiesta d'aiuto, posta. */
+function dialogoScelta(): Schermata {
   const sim = S.sim!;
   const p = sim.pending!;
+  if (p.kind === "mailbag") return new Posta(p.items);
   const t = S.testi;
-  return new Dialogo({
+  const d: Dialogo = new Dialogo({
     titolo: () => (p.kind === "reaction" ? t.titoloReazione : p.kind === "surrender" ? t.titoloResa
       : p.kind === "counterIntel" ? t.titoloControspionaggio
+      : p.kind === "appeal" ? S.testi.titoloAppello
       : fill(S.testi.titoloProposta, { ...np("attore", p.actor) })),
     righe: () => {
       const t = S.testi;
@@ -221,6 +374,8 @@ function dialogoScelta(): Dialogo {
           { t: fill(t.bersaglio, { ...np("paese", p.target) }) },
           { t: fill(t.lerConfronto, { ...np("paese", sim.player), valore: pct(us.ler) }), tenue: true },
           { t: fill(t.lerConfronto, { ...np("paese", p.actor), valore: pct(them.ler) }), tenue: true },
+          { t: t.legendaReazione, tenue: true },
+          { t: esitoReazione(p.actor, d.scelta) },
         ];
       }
       if (p.kind === "counterIntel") {
@@ -236,10 +391,20 @@ function dialogoScelta(): Dialogo {
           ...(war ? [{ t: fill(t.testoResa2, { truppe: num(Math.round(war.sides[1].troops)), morti: num(Math.round(war.sides[1].totalDead)) }) }] : []),
         ];
       }
-      return [{ t: fill(t.testoProposta, { ...np("attore", p.actor), azione: aiActionName(p.code) }), evidenza: true }];
+      if (p.kind === "appeal") {
+        return [
+          { t: fill(t.testoAppello, { ...np("paese", p.target), ...np("attore", p.actor) }), evidenza: true },
+          { t: fill(t.spiegaAppello, { p: String(classicRules.crises.tripwire) }), tenue: true },
+        ];
+      }
+      return [
+        { t: fill(t.testoProposta, { ...np("attore", p.actor), azione: aiActionName(p.code) }), evidenza: true },
+        { t: fill(t.seAccetti, { effetto: effettoProposta(p.code) }) },
+      ];
     },
-    scelte: () => (p.kind === "reaction" ? S.testi.reazioni : p.kind === "surrender" ? S.testi.scelteResa
-      : p.kind === "counterIntel" ? sceltaControspionaggio(p.actor) : S.testi.scelteProposta),
+    scelte: () => (p.kind === "reaction" ? scelteReazione(p.actor) : p.kind === "surrender" ? S.testi.scelteResa
+      : p.kind === "counterIntel" ? sceltaControspionaggio(p.actor)
+      : p.kind === "appeal" ? S.testi.scelteAppello : S.testi.scelteProposta),
     aiuto: () => S.testi.aiutoScelta,
     conferma: (k) => {
       ui("ordine");
@@ -248,11 +413,18 @@ function dialogoScelta(): Dialogo {
       else if (p.kind === "counterIntel") {
         const out = sim.decideCounterIntel(COUNTER_INTEL_CHOICES[k] ?? "none");
         if (out && out.threshold !== null && !out.foiled) S.notice = S.testi.controspionaggioFallito;
+      } else if (p.kind === "appeal") {
+        const out = sim.decideAppeal(APPEAL_CHOICES[k] ?? "none");
+        if (typeof out === "string") {
+          S.notice = S.testi.rifiuti[out];
+          ui("rifiuto");
+        }
       }
       else sim.decide(k === 0);
       sortCountries();
     },
   });
+  return d;
 }
 
 /**
@@ -287,7 +459,15 @@ export function sincronizza(): void {
       base(partita);
       apri(new Fine());
     }
+    annaliVisti = sim.annals.length;
     return;
+  }
+  // un anno si è chiuso: il rapporto, sotto un'eventuale scelta che ferma il tempo
+  if (sim.annals.length > annaliVisti) {
+    const rapporto = sim.annals.at(-1)!;
+    annaliVisti = sim.annals.length;
+    apri(new Rapporto(rapporto));
+    ui("apri");
   }
   if (sim.pending && !scelta) {
     // le finestre aperte dal giocatore restano sotto: la scelta le copre finché non è fatta
@@ -332,7 +512,7 @@ function globale(c: Cmd): boolean {
   if (c === "aiuto") {
     const top = cima();
     if (top instanceof Aiuto) chiudi(top);
-    else if (!(top instanceof Dialogo)) apri(new Aiuto());
+    else if (!(top instanceof Dialogo) && !(top instanceof Posta)) apri(new Aiuto());
     ui(top instanceof Aiuto ? "chiudi" : "apri");
     return true;
   }

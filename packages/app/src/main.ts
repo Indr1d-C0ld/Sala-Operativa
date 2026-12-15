@@ -8,7 +8,7 @@ import type { Report } from "@melchior/core";
 import { CELL_W, HEIGHT, RAMP, Screen, WIDTH, defaultPalette, drawText, textLength } from "@melchior/ui";
 import { comando, dopoIlTocco, partita } from "./gioco.js";
 import { BARRA, collegaIngresso, type Cmd } from "./input.js";
-import { BARRA_ALTO, BARRA_BASSO } from "./layout.js";
+import { BARRA_ALTO, BARRA_BASSO, COLONNE_BARRA } from "./layout.js";
 import { loadMap } from "./mappa.js";
 import { SOUND_OF, SOUND_RANK, notizieVere, reportText } from "./notizie.js";
 import { Titolo, infoBarra } from "./partita.js";
@@ -90,10 +90,16 @@ function render(): void {
   fb.fillRect(0, 0, WIDTH, BARRA_ALTO, RAMP.grey + 2);
   fb.hline(0, BARRA_ALTO, WIDTH, RAMP.grey + 9);
   let x = WIDTH - 8;
-  for (const [testo, colore] of (pila[0] === partita ? infoBarra() : []).reverse()) {
+  // con la barra piena (in inglese, o con l'avviso di salvataggio fallito) gli spazi si stringono
+  // e poi la data si accorcia: il titolo a sinistra deve restare leggibile
+  let segmenti = pila[0] === partita ? infoBarra() : [];
+  const lunghezza = (spazio: number) => segmenti.reduce((n, [testo]) => n + textLength(testo) + spazio, textLength(t.titolo));
+  const spazio = lunghezza(3) <= COLONNE_BARRA ? 3 : 2;
+  if (lunghezza(2) > COLONNE_BARRA) segmenti = segmenti.map(([testo, colore, corto]) => [corto ?? testo, colore]);
+  for (const [testo, colore] of segmenti.reverse()) {
     x -= CELL_W * textLength(testo);
     font.draw(fb, testo, x, 2, colore);
-    x -= CELL_W * 3;
+    x -= CELL_W * spazio;
   }
   const lungo = `${t.titolo} · ${t.sottotitolo}`;
   const titolo = textLength(lungo) * CELL_W <= x - 8 ? lungo : t.titolo;
@@ -188,6 +194,9 @@ if (barra) {
 }
 let linguaBarra = "";
 function aggiornaBarra(): void {
+  // il bottone dell'agenda c'è solo nelle partite con l'agenda presidenziale
+  const agenda = bottoni.get("agenda");
+  if (agenda) agenda.hidden = !S.sim?.agenda;
   if (linguaBarra === S.lingua) return;
   linguaBarra = S.lingua;
   const t = S.testi;

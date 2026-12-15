@@ -4,10 +4,11 @@
  * solo i comandi e i tocchi destinati a lei (vedi pila.ts).
  */
 import {
-  ACTIONS, ADVISORS, actionPopularity, actionRefusal, advisorReport, affinity, cabinetBriefing, type AdvisorId, type Report,
+  ACTIONS, ADVISORS, actionPopularity, actionRefusal, advisorReport, affinity, cabinetBriefing, newsLevel, type AdvisorId, type Report,
 } from "@melchior/core";
 import { classicRules } from "@melchior/data";
 import { CELL_H, CELL_W, HEIGHT, RAMP, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
+import { disegnaAnnali } from "./finestre.js";
 import { comando, tornaAlTitolo } from "./gioco.js";
 import type { Cmd } from "./input.js";
 import { F } from "./layout.js";
@@ -477,7 +478,7 @@ export class Consiglieri implements Schermata {
 // Aiuto: tutti i comandi; ogni riga si tocca per eseguirla
 // ---------------------------------------------------------------------------------------------
 const RIGHE_AIUTO: (Cmd | "scorri" | "guida")[] = [
-  "giorno", "mese", "scorri", "azioni", "bilancio", "consiglieri", "notizie", "vista", "colori", "rilievo", "zoom",
+  "giorno", "mese", "scorri", "azioni", "bilancio", "consiglieri", "notizie", "guerre", "agenda", "vista", "colori", "rilievo", "zoom",
   "salva", "carica", "musica", "suoni", "lingua", "guida", "indietro",
 ];
 
@@ -523,6 +524,8 @@ export class Aiuto implements Schermata {
 // ---------------------------------------------------------------------------------------------
 export class Archivio implements Schermata {
   inizio = 0;
+  /** Solo le notizie importanti (livello "world" e "crisis" del nucleo), o tutte. */
+  importanti = false;
   private visibili = 10;
   private trascinaDa: number | null = null;
 
@@ -531,12 +534,21 @@ export class Archivio implements Schermata {
   }
 
   private notizie(): Report[] {
-    return S.sim ? notizieVere(S.sim.reports).reverse() : [];
+    const sim = S.sim;
+    if (!sim) return [];
+    const tutte = notizieVere(sim.reports);
+    return (this.importanti ? tutte.filter((r) => newsLevel(r, sim.player) !== "noise") : tutte).reverse();
   }
 
   private scorri(d: number): void {
     const n = this.notizie().length;
     this.inizio = Math.max(0, Math.min(Math.max(0, n - 1), this.inizio + d));
+  }
+
+  private filtra(): void {
+    this.importanti = !this.importanti;
+    this.inizio = 0;
+    ui("clic");
   }
 
   cmd(c: Cmd): void {
@@ -545,6 +557,7 @@ export class Archivio implements Schermata {
     else if (c === "su") this.scorri(-1);
     else if (c === "pagGiu") this.scorri(this.visibili);
     else if (c === "pagSu") this.scorri(-this.visibili);
+    else if (c === "filtro") this.filtra();
   }
 
   drag(_x0: number, y0: number, _x: number, y: number, fine: boolean): void {
@@ -560,9 +573,11 @@ export class Archivio implements Schermata {
 
   draw(aree: Aree): void {
     const t = S.testi;
+    const sim = S.sim;
     const news = this.notizie();
     const r = F.archivio;
-    const area = drawWindow(fb, font, theme, r.x, r.y, r.w, r.h, fill(t.archivioTitolo, { n: num(news.length) }));
+    const area = drawWindow(fb, font, theme, r.x, r.y, r.w, r.h,
+      fill(this.importanti ? t.archivioImportanti : t.archivioTitolo, { n: num(news.length) }));
     const yb = area.y + area.h - CELL_H - 8;
     let y = area.y + 2;
     let shown = 0;
@@ -574,8 +589,11 @@ export class Archivio implements Schermata {
       const tx = area.x + 4 + CELL_W * (textLength(when) + 1);
       const rows = layoutText({ x: tx, y, w: area.x + area.w - 4 - tx }, text, { maxLines: 3 });
       if (y + rows.length * CELL_H > yb - 4) break;
+      // crisi in evidenza, notizie del mondo normali, contorno attenuato
+      const livello = sim ? newsLevel(n, sim.player) : "world";
+      const color = livello === "crisis" ? theme.textHighlight : livello === "noise" ? theme.textDim : theme.text;
       font.draw(fb, when, area.x + 4, y, theme.textDim);
-      rows.forEach((row, j) => font.draw(fb, row, tx, y + j * CELL_H, k === 0 ? theme.textHighlight : theme.text));
+      rows.forEach((row, j) => font.draw(fb, row, tx, y + j * CELL_H, color));
       y += rows.length * CELL_H + 2;
       shown++;
     }
@@ -583,6 +601,7 @@ export class Archivio implements Schermata {
     const fine = Math.min(news.length, this.inizio + shown);
     font.draw(fb, news.length ? `${this.inizio + 1}–${fine} / ${news.length}` : "", area.x + 4, yb + 2, theme.textDim);
     bottoniADestra(aree, area.x + area.w - 4, yb, [
+      [this.importanti ? t.bottoni.tutte : t.bottoni.soloImportanti, () => this.filtra()],
       ["▲", () => this.scorri(-this.visibili)],
       ["▼", () => this.scorri(this.visibili)],
       [t.bottoni.chiudi, () => chiudi(this)],
@@ -656,6 +675,7 @@ export class Fine implements Schermata {
     if (c === "indietro" || c === "ok") tornaAlTitolo();
     else if (c === "notizie") apri(new Archivio());
   }
+  /** Motivo, dati finali e consuntivo della partita (con l'agenda, punteggio e mandati). */
   draw(aree: Aree): void {
     const sim = S.sim;
     if (!sim?.gameOver) return;
@@ -663,14 +683,44 @@ export class Fine implements Schermata {
     const r = F.fine;
     const area = drawWindow(fb, font, theme, r.x, r.y, r.w, r.h, t.fineTitolo);
     const P = sim.world.countries[sim.player];
-    let y = area.y + 6;
+    const yb = area.y + area.h - CELL_H - 8;
+    let y = area.y + 4;
     const w = area.w - 16;
-    y += drawText(fb, font, { x: area.x + 8, y, w }, t.fineMotivo[sim.gameOver] ?? "", theme.textHighlight, { maxLines: 2 }) * CELL_H + 6;
-    y += drawText(fb, font, { x: area.x + 8, y, w }, fill(t.fineDati, {
+    const vinta = sim.gameOver === "termsCompleted" || sim.gameOver === "agendaComplete";
+    y += drawText(fb, font, { x: area.x + 8, y, w }, t.fineMotivo[sim.gameOver] ?? "", vinta ? RAMP.green + 14 : theme.textHighlight,
+      { maxLines: 2 }) * CELL_H + 2;
+    const dati = fill(t.fineDati, {
       ler: P ? pct(P.ler) : "-", pop: sim.budget ? `${num(sim.budget.popularity)}%` : "-", n: String(sim.terms),
-    }), theme.text, { maxLines: 2 }) * CELL_H + 4;
-    font.draw(fb, S.f.data.format(sim.date), area.x + 8, y, theme.textDim);
-    bottoniADestra(aree, area.x + area.w - 4, area.y + area.h - CELL_H - 8, [
+    });
+    const data = S.f.data.format(sim.date);
+    drawText(fb, font, { x: area.x + 8, y, w: w - CELL_W * (textLength(data) + 2) }, dati, theme.text, { mode: "ellipsis" });
+    font.draw(fb, data, area.x + 8 + w - CELL_W * textLength(data), y, theme.textDim);
+    y += CELL_H + 6;
+    const ag = sim.agenda;
+    const righeAgenda = ag ? 1 + Math.min(ag.history.length, 2) : 0;
+    const fondo = yb - 6 - righeAgenda * CELL_H;
+    const rep = sim.summary();
+    if (rep) {
+      const a0 = new Date(rep.from * 86_400_000).getUTCFullYear(), a1 = new Date(rep.to * 86_400_000).getUTCFullYear();
+      drawText(fb, font, { x: area.x + 6, y, w: area.w - 12 }, a0 === a1 ? fill(t.rapportoAnno, { anno: String(a0) })
+        : fill(t.consuntivo, { da: String(a0), a: String(a1) }), theme.textDim, { mode: "ellipsis" });
+      y += CELL_H;
+      y = disegnaAnnali(rep, area, y, fondo);
+    }
+    if (ag) {
+      y = Math.max(y + 4, fondo);
+      const an = t.annali;
+      drawText(fb, font, { x: area.x + 6, y, w: area.w - 12 }, `${an.agenda}: ${fill(an.agendaPunti, { v: num(ag.score) })}`,
+        theme.textHighlight, { mode: "ellipsis" });
+      y += CELL_H;
+      for (const h of ag.history.slice(-2)) {
+        drawText(fb, font, { x: area.x + 6 + CELL_W * 2, y, w: area.w - 12 - CELL_W * 2 }, fill(an.agendaMandato, {
+          n: num(h.term), k: num(h.results.filter((x) => x.achieved).length), m: num(h.results.length), p: num(h.points),
+        }), theme.text, { mode: "ellipsis" });
+        y += CELL_H;
+      }
+    }
+    bottoniADestra(aree, area.x + area.w - 4, yb, [
       [t.bottoni.notizie, () => apri(new Archivio())],
       [t.bottoni.menuIniziale, () => tornaAlTitolo()],
     ]);

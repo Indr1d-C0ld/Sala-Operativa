@@ -16,6 +16,8 @@ const LINGUA_KEY = "melchior-lingua";
 export interface Formati {
   num: Intl.NumberFormat;
   dec: Intl.NumberFormat;
+  /** Sempre con una cifra decimale (spia della pace mondiale). */
+  dec1: Intl.NumberFormat;
   data: Intl.DateTimeFormat;
   giornoMese: Intl.DateTimeFormat;
   dataBreve: Intl.DateTimeFormat;
@@ -27,6 +29,7 @@ function formati(l: Lingua): Formati {
   return {
     num: new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }),
     dec: new Intl.NumberFormat(loc, { maximumFractionDigits: 1 }),
+    dec1: new Intl.NumberFormat(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
     data: new Intl.DateTimeFormat(loc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
     giornoMese: new Intl.DateTimeFormat(loc, { day: "2-digit", month: "2-digit", timeZone: "UTC" }),
     dataBreve: new Intl.DateTimeFormat(loc, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }),

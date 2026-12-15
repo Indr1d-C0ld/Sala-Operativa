@@ -1,5 +1,5 @@
 export * from "./types.js";
-export type { Rules, GenerationRules } from "./rules.js";
+export type { Rules, GenerationRules, Difficulty } from "./rules.js";
 export { Rng } from "./rng.js";
 export { computeWorldShares, computeInfluence, rankIdeologies, peaceIndex, isActive } from "./systems/world.js";
 export { minimalWinningCoalition, computeWorldCoalition } from "./systems/coalition.js";
@@ -16,12 +16,12 @@ export { dampGrowth, computeGrowth, computeMilitary, computeQualityOfLife, compu
 export { aidAmount, distributeAid, addAid } from "./systems/aid.js";
 export { distributeSpies } from "./systems/spies.js";
 export { leadershipRecovery, planSocialEvents, resolveSocialEvent, changeRegime } from "./systems/social.js";
-export { Simulation, updateLeaderEthic, type GameEvent, type Report, type GameOver, type PendingChoice, type SurrenderChoice, COUNTER_INTEL_CHOICES, type CounterIntelChoice, type CounterIntelOutcome, type SimulationSnapshot, type SimulationOptions } from "./simulation.js";
+export { Simulation, updateLeaderEthic, type GameEvent, type Report, type GameOver, type PendingChoice, type MailItem, type SurrenderChoice, APPEAL_CHOICES, type AppealChoice, COUNTER_INTEL_CHOICES, type CounterIntelChoice, type CounterIntelOutcome, type SimulationSnapshot, type SimulationOptions } from "./simulation.js";
 export { worldFromPack, warheadsIn, type ScenarioPack, type WorldOptions } from "./scenario.js";
 export { tileOwners, type Succession } from "./map.js";
 export { ACTIONS, actionThreshold, actionRefusal, performAction, affinity, type ActionDef, type ActionGroup, type ActionOutcome, type ActionRefusal } from "./systems/actions.js";
 export { planAiTurn, chooseActors, chooseTarget, chooseRow, chooseAction, tradeStep, adjustAction, restrained, type PlannedAction } from "./systems/ai.js";
-export { REACTIONS, DECISION_CODES, REACTION_CODES, resolveReaction, type Reaction, type ReactionOutcome } from "./systems/reaction.js";
+export { REACTIONS, DECISION_CODES, REACTION_CODES, resolveReaction, reactionOdds, type Reaction, type ReactionOutcome, type ReactionOdds } from "./systems/reaction.js";
 export { warOf, warsOf, canInvade, invasionTroops, startWar, warTick, endWar, annex, mobilize, peaceThreshold, reinforce } from "./systems/war.js";
 export { nuclearStrike, warEscalation, hasNukes, deterrent, regionalFallout, globalEffects, donorReactions, type StrikeOutcome, type Consequence } from "./systems/nuclear.js";
 export { initialBudget, evaluateBudget, applyBudget, monthlyBudget, actionPopularity, type PlayerBudget, type BudgetProjection, type Rates, type Spending } from "./systems/budget.js";
@@ -30,3 +30,8 @@ export { ADVISORS, advisorReport, cabinetBriefing, type AdvisorId, type AdvisorL
 export { applyDrift, driftSeed, type DriftOptions } from "./systems/drift.js";
 export { homeTroops, deploymentsIn, deployTroops, defaultContingent, hostChance, growDeployments, hasForwardTroops, releaseDeployments, type DeployOutcome } from "./systems/troops.js";
 export { DISASTER_TYPES, strikeDisaster, recentlyHit, type Disaster, type DisasterType } from "./systems/disasters.js";
+export { newsLevel, significant, type NewsLevel } from "./systems/news.js";
+export { resolveScript, scriptTime, type Script, type ScriptEvent, type ScriptWar } from "./systems/scripts.js";
+export { DIFFICULTIES, pickCrisisPair, crisisEvents, shiftPeace, TENSION_KEYS, type CrisisPair } from "./systems/crises.js";
+export { POPULARITY_CAUSES, openYear, closeYear, emptyTally, summarize, type PopularityCause, type YearOpen, type YearTally, type YearReport } from "./systems/annals.js";
+export { OBJECTIVES, agendaEnd, startAgenda, evaluate, closeTerm, type ObjectiveId, type ObjectiveResult, type AgendaState, type AgendaBaseline, type TermResult, type AgendaContext } from "./systems/agenda.js";

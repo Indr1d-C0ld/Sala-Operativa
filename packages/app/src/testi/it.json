@@ -225,7 +225,8 @@
     "playerOusted": "Il presidente è stato destituito.",
     "playerKilled": "Il presidente è stato assassinato.",
     "termsCompleted": "Venticinque mandati: una presidenza leggendaria.",
-    "playerConquered": "Il nostro paese è stato conquistato."
+    "playerConquered": "Il nostro paese è stato conquistato.",
+    "agendaComplete": "Agenda compiuta: la presidenza entra nei libri di storia."
   },
   "fineDati": "LER {ler}   Popolarità {pop}   Mandati {n}",
   "fineAiuto": "Esc per tornare al menu iniziale",
@@ -399,12 +400,12 @@
   "giorniControspionaggio": "Giorni all'operazione, secondo la CIA: {n}",
   "scelteControspionaggio": [
     "Nessuna misura",
-    "Stretta sulla sicurezza ({p}%, −{costo} pop.)",
+    "Stretta sulla sicurezza ({p}%, -{costo} pop.)",
     "Denuncia pubblica ({p}%)"
   ],
   "controspionaggioFallito": "Il controspionaggio non è riuscito a fermare il complotto.",
   "operazioneSventata": "CIA: sventato il complotto {attore_di} contro gli Stati Uniti ({azione})",
-  "crisiPresidente": "Crisi alla Casa Bianca: {azione} {attore_di}, popolarità −{v}",
+  "crisiPresidente": "Crisi alla Casa Bianca: {azione} {attore_di}, popolarità -{v}",
   "disastri": [
     "Carestia per la siccità",
     "Terremoto",
@@ -482,7 +483,13 @@
     "salta": "Salta",
     "fine": "Al lavoro!",
     "notizie": "Notizie",
-    "menuIniziale": "Menu iniziale"
+    "menuIniziale": "Menu iniziale",
+    "soloImportanti": "Solo importanti",
+    "tutte": "Tutte",
+    "conferma": "Conferma",
+    "tutteSi": "Accetta tutte",
+    "tutteNo": "Respingi tutte",
+    "avanzaSvolta": "Avanza fino alla svolta"
   },
   "aiutoTitoloFinestra": "Comandi",
   "aiutoAiuto": "Clic o tocco su un comando per eseguirlo  Esc chiudi",
@@ -558,10 +565,18 @@
     "indietro": [
       "Esc",
       "Torna al menu iniziale"
+    ],
+    "guerre": [
+      "W",
+      "Sala della guerra: le guerre in corso"
+    ],
+    "agenda": [
+      "O",
+      "Agenda presidenziale: obiettivi e punteggio"
     ]
   },
-  "spiegaLer": "LER (leadership) misura quanto un governo tiene in pugno il suo paese: se scende arrivano disordini, golpe e rivolte. La popolarità è il consenso degli elettori americani: sotto il 30% le elezioni, ogni quattro anni, sono a rischio.",
-  "aiutoArchivio": "↑↓ PagSu PagGiù scorri  Esc chiudi",
+  "spiegaLer": "LER: la presa di un governo sul paese (se scende: disordini, golpe). Popolarità: consenso degli elettori; sotto il 30% il voto è a rischio.",
+  "aiutoArchivio": "↑↓ PagSu PagGiù scorri  F importanti o tutte  Esc chiudi",
   "archivioTitolo": "Archivio delle notizie ({n})",
   "guidaTitolo": "Guida",
   "aiutoGuida": "Invio avanti  ← indietro  Esc chiudi",
@@ -585,6 +600,10 @@
     {
       "titolo": "LER e popolarità",
       "testo": "LER (leadership) misura quanto un governo tiene in pugno il suo paese: se scende arrivano disordini e golpe. La popolarità è il consenso degli elettori: sotto il 30% le elezioni sono a rischio. H mostra tutti i comandi; dal telefono c'è la barra dei comandi."
+    },
+    {
+      "titolo": "Crisi, guerre e agenda",
+      "testo": "Invio si ferma al primo giorno di crisi. Le notizie minori restano nell'archivio (N, poi F per filtrarle). W apre la sala della guerra: truppe, forza e perdite di ogni guerra, e il comando per avanzare fino alla prossima svolta. Con l'agenda presidenziale, O mostra gli obiettivi del mandato. A ogni capodanno arriva il rapporto sull'anno chiuso."
     }
   ],
   "barra": {
@@ -596,7 +615,9 @@
     "ok": "Conferma",
     "indietro": "Indietro",
     "aiuto": "Aiuto",
-    "schermoIntero": "Schermo intero"
+    "schermoIntero": "Schermo intero",
+    "guerre": "Guerre",
+    "agenda": "Agenda"
   },
   "barraAria": {
     "giorno": "Avanza di un giorno",
@@ -607,9 +628,157 @@
     "ok": "Conferma",
     "indietro": "Indietro",
     "aiuto": "Aiuto e comandi",
-    "schermoIntero": "Schermo intero"
+    "schermoIntero": "Schermo intero",
+    "guerre": "Sala della guerra",
+    "agenda": "Agenda presidenziale"
   },
   "ariaBarra": "Comandi di gioco",
   "ariaSchermo": "Schermo di Sala Operativa, 640×480: si gioca con la tastiera (H per l'aiuto), il mouse o il tocco.",
-  "ruota": "Ruota il telefono in orizzontale: si gioca meglio."
+  "ruota": "Ruota il telefono in orizzontale: si gioca meglio.",
+  "voceDifficolta": "Difficoltà",
+  "livelliDifficolta": [
+    "tranquillo",
+    "storico",
+    "turbolento"
+  ],
+  "voceStoria": "Storia scritta",
+  "storiaNessuna": "nessuna",
+  "voceAgenda": "Agenda presidenziale",
+  "voceTick": "Ritmo delle guerre",
+  "livelliTick": [
+    "giornaliero",
+    "settimanale"
+  ],
+  "spiegaVoci": {
+    "anno": "Il mondo del Factbook all'inizio dell'anno scelto, dal 1990 al 2026.",
+    "seme": "Lo stesso seme ridà lo stesso mondo e gli stessi dadi. R, o un tocco sul numero, ne sceglie un altro.",
+    "elezioni": "Ogni quattro anni gli elettori giudicano la presidenza: sotto il 30% di popolarità si rischia.",
+    "disastri": "Terremoti, alluvioni, epidemie e incidenti: vittime, danni e aiuti d'emergenza.",
+    "storia": "Gli eventi storici arrivano alle loro date (sceneggiature per {anni}). La difficoltà sceglie il valore iniziale.",
+    "storiaNessuna": "Nessuna sceneggiatura per il {anno}: le storie scritte ci sono per {anni}.",
+    "agenda": "Tre obiettivi per mandato, giudicati al voto, con un punteggio: finita l'agenda, la partita è vinta (O la mostra)."
+  },
+  "spiegaDifficolta": [
+    "Pace più salda e crisi rare: il mondo lascia respirare.",
+    "Il mondo com'era, con le crisi a un ritmo realistico.",
+    "Pace fragile e crisi frequenti: invasioni e minacce a ogni stagione."
+  ],
+  "spiegaTick": [
+    "Si combatte ogni giorno: le guerre si seguono giorno per giorno.",
+    "Si combatte una volta alla settimana, come nel gioco originale."
+  ],
+  "meseFermato": "Tempo fermo per una crisi: {notizia}",
+  "archivioImportanti": "Notizie importanti ({n})",
+  "legendaReazione": "Accanto: probabilità di fermarla, LER perso se fallisce, rischio atomico.",
+  "reazioneSeRiesce": "Se riesce: l'azione è fermata · LER {ler}{pace}",
+  "reazionePace": " · pace mondiale {v}",
+  "reazioneNessuna": "Nessuna reazione: l'azione prosegue, senza costi per noi.",
+  "reazioneVeto": "Veto nel Consiglio di sicurezza: sanzioni impossibili · LER {ler}",
+  "vetoBreve": "veto",
+  "rischioAtomico": "atom. {p}",
+  "seAccetti": "Se accetti, per noi: {effetto}. Se respingi: nessun effetto.",
+  "effettiProposta": {
+    "0": "pace +2%, malcontento -10%",
+    "1": "pace +1–2%",
+    "2": "pace +5% se è bassa",
+    "3": "pace +0,2%",
+    "4": "pace +1%",
+    "5": "pace +1%",
+    "7": "pace +1%, crescita +0,2 punti",
+    "18": "spesa militare -10% (anche nel bilancio), pace +10%",
+    "19": "spesa militare +10%, pace -5%",
+    "22": "spesa nucleare -10%, pace +5%",
+    "23": "spesa nucleare +10%"
+  },
+  "titoloPosta": "Posta diplomatica: {n} proposta|Posta diplomatica: {n} proposte",
+  "testoPosta": "Proposte minori del mese. Respingere non costa nulla.",
+  "aiutoPosta": "↑↓ proposta  ←→ Spazio accetta/respingi  Invio conferma",
+  "titoloAppello": "Richiesta d'aiuto",
+  "testoAppello": "Appello {paese_di} agli Stati Uniti: minaccia d'invasione da parte {attore_di}.",
+  "spiegaAppello": "Le nostre truppe sul posto scoraggiano l'invasione ({p}% dei casi). La condanna costa poco, ma conta poco.",
+  "scelteAppello": [
+    "Nessun impegno",
+    "Condanna pubblica dell'aggressore",
+    "Truppe nel paese minacciato"
+  ],
+  "rapportoAnno": "Rapporto sul {anno}",
+  "consuntivo": "Consuntivo {da}–{a}",
+  "aiutoRapporto": "Invio o Esc chiudi",
+  "annali": {
+    "popolarita": "Popolarità",
+    "causeNomi": {
+      "economy": "economia",
+      "actions": "azioni",
+      "wars": "guerre",
+      "scandals": "scandali",
+      "crises": "crisi"
+    },
+    "pilNostro": "PIL nostro",
+    "pilMondo": "PIL mondiale",
+    "pace": "Pace mondiale",
+    "guerre": "Guerre",
+    "guerreValori": "iniziate {a} · finite {b} · in corso {c}",
+    "perNoi": "Guerre nostre",
+    "perNoiValori": "vinte {a} · perse {b}",
+    "regimi": "Regimi caduti",
+    "altri": "e un altro|e altri {n}",
+    "atomiche": "Atomiche",
+    "crisi": "Crisi",
+    "amici": "Amici",
+    "nemici": "Nemici",
+    "nuoviAmici": "Nuovi amici",
+    "nuoviNemici": "Nuovi nemici",
+    "amiciPerduti": "Amici perduti",
+    "nessuno": "nessuno",
+    "mandati": "Mandati",
+    "agenda": "Agenda",
+    "agendaPunti": "punteggio {v}",
+    "agendaMandato": "mandato {n}: {k}/{m} obiettivi, {p} punti"
+  },
+  "agendaCompiuta": "Agenda presidenziale compiuta: punteggio {v}",
+  "agendaTitolo": "Agenda presidenziale · mandato {n}",
+  "agendaNonAttiva": "Agenda presidenziale non attiva in questa partita.",
+  "agendaFine": "Fine dell'agenda: {data}",
+  "agendaPunteggio": "Punteggio: {v}",
+  "agendaVerifica": "Obiettivi giudicati al voto del {data}",
+  "agendaObiettivi": "Obiettivi del mandato",
+  "agendaValore": "{v}  (obiettivo {s})",
+  "obiettivi": {
+    "growth": "Crescita media del PIL",
+    "popularity": "Popolarità",
+    "peace": "Pace mondiale, nessuna guerra persa",
+    "allies": "Nuovi alleati in squadra",
+    "debt": "Debito in rapporto al PIL",
+    "rival": "Influenza del rivale: {rivale}"
+  },
+  "agendaStorico": "Mandati chiusi",
+  "agendaNessunMandato": "Nessun mandato ancora chiuso.",
+  "aiutoAgenda": "O o Esc chiudi",
+  "guerreTitolo": "Sala della guerra: {n} guerra in corso|Sala della guerra: {n} guerre in corso",
+  "nessunaGuerra": "Nessuna guerra in corso.",
+  "guerraTeatro": "Guerra {teatro_in} · {n} giorno|Guerra {teatro_in} · {n} giorni",
+  "colonneGuerra": [
+    "Truppe",
+    "Forza",
+    "Caduti",
+    "Civili"
+  ],
+  "aiutoGuerre": "↑↓ guerra  Invio avanza fino alla svolta  W o Esc chiudi",
+  "spiegaSvolta": "Svolta: fine della guerra, forza di un lato sotto 75, 50 o 25%, un nuovo paese in guerra, una crisi o una decisione (al più un anno).",
+  "svolta": {
+    "finita": "Guerra finita dopo {n} giorno.|Guerra finita dopo {n} giorni.",
+    "forza": "Dopo {n} giorno: forza {lato} sotto il {s}%|Dopo {n} giorni: forza {lato} sotto il {s}%",
+    "entrata": "Dopo {n} giorno: nuovo paese in guerra, {paese}|Dopo {n} giorni: nuovo paese in guerra, {paese}",
+    "crisi": "Dopo {n} giorno: {notizia}|Dopo {n} giorni: {notizia}",
+    "scelta": "Dopo {n} giorno: serve una decisione|Dopo {n} giorni: serve una decisione",
+    "anno": "Dopo {n} giorno: rapporto di fine anno|Dopo {n} giorni: rapporto di fine anno",
+    "limite": "Nessuna svolta in {n} giorno|Nessuna svolta in {n} giorni",
+    "ferma": "Il tempo è fermo: serve prima una decisione."
+  },
+  "latiGuerra": [
+    "degli attaccanti",
+    "dei difensori"
+  ],
+  "paceBarra": "Pace {v}{d}",
+  "pericoloPopolarita": "Popolarità al {v}%: il Congresso parla di destituzione. Primo esame a fine mese."
 }

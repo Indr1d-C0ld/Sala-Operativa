@@ -90,6 +90,8 @@ export function reportText(r: Report): string {
       : f(t.avvisoCia, { attore: actor, paese: country });
     case "covertExposed": return f(t.scandaloCoperta, { paese: country });
     case "militaryExercises": return f(t.esercitazioni, { attore: actor, paese: country });
+    case "popularityDanger": return fill(t.pericoloPopolarita, { v: S.f.num.format(r.value ?? 0) });
+    case "agendaComplete": return fill(t.agendaCompiuta, { v: S.f.num.format(r.value ?? 0) });
   }
 }
 
@@ -120,8 +122,8 @@ export const SOUND_OF: Partial<Record<Report["key"], SoundName>> = {
   warStarted: "guerra", warJoined: "guerra", troopsApproaching: "allarme",
   electionLost: "sconfitta", playerKilled: "sconfitta", playerOusted: "sconfitta", playerConquered: "sconfitta",
   troopsSurrendered: "sconfitta", warRepelled: "notizia", warWon: "guerra",
-  disaster: "disastro", nuclearFallout: "disastro", electionWon: "vittoria", termsCompleted: "vittoria", peaceNegotiated: "vittoria",
-  ciaWarning: "allarme", nuclearAlert: "allarme", mobilization: "allarme", covertExposed: "fallimento",
+  disaster: "disastro", nuclearFallout: "disastro", electionWon: "vittoria", termsCompleted: "vittoria", agendaComplete: "vittoria", peaceNegotiated: "vittoria",
+  ciaWarning: "allarme", popularityDanger: "allarme", nuclearAlert: "allarme", mobilization: "allarme", covertExposed: "fallimento",
   troopsDeployed: "truppe", troopsIncreased: "truppe", militaryExercises: "truppe", deployRefused: "fallimento",
   socialHappened: "disordini", socialSuppressed: "notizia",
   actionSucceeded: "conferma", actionFailed: "fallimento", reactionPrevented: "conferma", reactionFailed: "fallimento",
