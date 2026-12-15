@@ -391,9 +391,20 @@
   "testoResa2": "Truppe al fronte: {truppe}. Caduti: {morti}.",
   "scelteResa": [
     "Chiedi la resa al nemico",
-    "Manda al fronte le truppe in patria",
+    "Mobilitazione generale",
     "Arrenditi"
   ],
+  "titoloControspionaggio": "CIA: complotto contro il presidente",
+  "testoControspionaggio": "{azione} in preparazione da parte {attore_di}",
+  "giorniControspionaggio": "Giorni all'operazione, secondo la CIA: {n}",
+  "scelteControspionaggio": [
+    "Nessuna misura",
+    "Stretta sulla sicurezza ({p}%, −{costo} pop.)",
+    "Denuncia pubblica ({p}%)"
+  ],
+  "controspionaggioFallito": "Il controspionaggio non è riuscito a fermare il complotto.",
+  "operazioneSventata": "CIA: sventato il complotto {attore_di} contro gli Stati Uniti ({azione})",
+  "crisiPresidente": "Crisi alla Casa Bianca: {azione} {attore_di}, popolarità −{v}",
   "disastri": [
     "Carestia per la siccità",
     "Terremoto",

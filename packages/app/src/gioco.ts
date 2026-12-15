@@ -3,7 +3,7 @@
  * passaggio dei comandi alla schermata in cima alla pila. Dopo ogni comando `sincronizza` apre la
  * finestra di scelta quando la simulazione la chiede e la schermata di fine a partita finita.
  */
-import { REACTIONS, Simulation, initialBudget, tileOwners, worldFromPack, type ScenarioPack } from "@melchior/core";
+import { COUNTER_INTEL_CHOICES, REACTIONS, Simulation, initialBudget, tileOwners, worldFromPack, type ScenarioPack } from "@melchior/core";
 import { classicRules, generationRules } from "@melchior/data";
 import type { Cmd } from "./input.js";
 import { M, loadMap } from "./mappa.js";
@@ -113,7 +113,7 @@ export async function newGame(s0: Setup): Promise<void> {
     S.pack = pack;
     S.sim = new Simulation({
       world, rules: classicRules, seed: s0.seed, start: new Date(Date.UTC(s0.year, 0, 1)), player, interactive: true,
-      elections: s0.elections, disasters: s0.disasters ?? true, ...(budget ? { budget } : {}),
+      counterIntel: true, elections: s0.elections, disasters: s0.disasters ?? true, ...(budget ? { budget } : {}),
     });
     S.setup = { ...s0 };
     dopoIlCaricamento();
@@ -151,6 +151,8 @@ export async function loadSaved(): Promise<void> {
     } catch {
       throw new ErroreGioco("illeggibile");
     }
+    // ◇ anche le partite salvate prima del controspionaggio lo ricevono: l'interfaccia lo sa gestire
+    sim.counterIntel = sim.interactive && classicRules.player.counterIntel.enabled;
     S.pack = pack;
     S.sim = sim;
     S.setup = g.setup;
@@ -207,6 +209,7 @@ function dialogoScelta(): Dialogo {
   const t = S.testi;
   return new Dialogo({
     titolo: () => (p.kind === "reaction" ? t.titoloReazione : p.kind === "surrender" ? t.titoloResa
+      : p.kind === "counterIntel" ? t.titoloControspionaggio
       : fill(S.testi.titoloProposta, { ...np("attore", p.actor) })),
     righe: () => {
       const t = S.testi;
@@ -220,6 +223,12 @@ function dialogoScelta(): Dialogo {
           { t: fill(t.lerConfronto, { ...np("paese", p.actor), valore: pct(them.ler) }), tenue: true },
         ];
       }
+      if (p.kind === "counterIntel") {
+        return [
+          { t: fill(t.testoControspionaggio, { ...np("attore", p.actor), azione: aiActionName(p.code) }), evidenza: true },
+          { t: fill(t.giorniControspionaggio, { n: num(Math.max(0, p.due - sim.day)) }), tenue: true },
+        ];
+      }
       if (p.kind === "surrender") {
         const war = sim.world.wars.find((x) => x.id === p.war);
         return [
@@ -229,16 +238,40 @@ function dialogoScelta(): Dialogo {
       }
       return [{ t: fill(t.testoProposta, { ...np("attore", p.actor), azione: aiActionName(p.code) }), evidenza: true }];
     },
-    scelte: () => (p.kind === "reaction" ? S.testi.reazioni : p.kind === "surrender" ? S.testi.scelteResa : S.testi.scelteProposta),
+    scelte: () => (p.kind === "reaction" ? S.testi.reazioni : p.kind === "surrender" ? S.testi.scelteResa
+      : p.kind === "counterIntel" ? sceltaControspionaggio(p.actor) : S.testi.scelteProposta),
     aiuto: () => S.testi.aiutoScelta,
     conferma: (k) => {
       ui("ordine");
       if (p.kind === "reaction") sim.react(REACTIONS[k]!);
       else if (p.kind === "surrender") sim.decideSurrender((["demand", "troops", "surrender"] as const)[k] ?? "troops");
+      else if (p.kind === "counterIntel") {
+        const out = sim.decideCounterIntel(COUNTER_INTEL_CHOICES[k] ?? "none");
+        if (out && out.threshold !== null && !out.foiled) S.notice = S.testi.controspionaggioFallito;
+      }
       else sim.decide(k === 0);
       sortCountries();
     },
   });
+}
+
+/**
+ * Le tre risposte all'avviso CIA, con la probabilità di sventare l'operazione calcolata come nel
+ * nucleo (`Simulation.decideCounterIntel`, regole ◇ `rules.player.counterIntel`).
+ */
+function sceltaControspionaggio(actor: number): string[] {
+  const sim = S.sim!;
+  const ci = classicRules.player.counterIntel;
+  const P = sim.world.countries[sim.player]!;
+  const A = sim.world.countries[actor]!;
+  const sicurezza = Math.round(Math.min(100, ci.securityBase + ci.securityPerLer * P.ler));
+  const denuncia = Math.round(Math.min(90, Math.max(5, ci.exposeBase + ci.exposePerInfluence * (P.influence - A.influence))));
+  const [nulla, stretta, pubblica] = S.testi.scelteControspionaggio;
+  return [
+    nulla ?? "",
+    fill(stretta ?? "", { p: String(sicurezza), costo: String(ci.securityCost) }),
+    fill(pubblica ?? "", { p: String(denuncia) }),
+  ];
 }
 
 /** Allinea la pila allo stato della simulazione. */

@@ -391,9 +391,20 @@
   "testoResa2": "Troops at the front: {truppe}. Killed: {morti}.",
   "scelteResa": [
     "Demand the enemy's surrender",
-    "Send the troops at home to the front",
+    "General mobilization",
     "Surrender"
   ],
+  "titoloControspionaggio": "CIA: plot against the President",
+  "testoControspionaggio": "{azione} being prepared by {attore_il}",
+  "giorniControspionaggio": "Days to the operation, according to the CIA: {n}",
+  "scelteControspionaggio": [
+    "No measures",
+    "Tighten security ({p}%, −{costo} approval)",
+    "Expose it publicly ({p}%)"
+  ],
+  "controspionaggioFallito": "Counterintelligence failed to stop the plot.",
+  "operazioneSventata": "CIA: {azione} plot by {attore_il} against the United States foiled",
+  "crisiPresidente": "White House crisis: {azione} by {attore_il}, approval −{v}",
   "disastri": [
     "Famine",
     "Earthquake",

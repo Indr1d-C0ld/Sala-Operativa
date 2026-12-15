@@ -44,6 +44,9 @@ export function reportText(r: Report): string {
         { azione: t.azioni[r.action ?? 0] ?? "", paese: country });
     case "aiActionSucceeded":
     case "aiActionFailed":
+      // ◇ contro il presidente: complotto sventato dal controspionaggio, o crisi invece della fine
+      if (r.outcome === "foiled") return f(t.operazioneSventata, { attore: actor, azione: aiActionName(r.action ?? 0) });
+      if (r.outcome === "crisis") return f(t.crisiPresidente, { attore: actor, azione: aiActionName(r.action ?? 0), v: String(r.value ?? 0) });
       return f(r.key === "aiActionSucceeded" ? t.azioneIaRiuscita : t.azioneIaFallita,
         { attore: actor, azione: aiActionName(r.action ?? 0), paese: country });
     case "reactionPrevented":

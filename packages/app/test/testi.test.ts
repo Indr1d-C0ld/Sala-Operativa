@@ -108,10 +108,11 @@ describe("i testi stanno nelle finestre", () => {
         expect(con(c.rapportoTitolo, l, { ruolo: who.ruolo }).length, who.ruolo).toBeLessThanOrEqual(colonneTitolo(F.consiglieri));
         expect(who.breve.length, who.breve).toBeLessThanOrEqual(9);
       }
-      for (const t of [c.titoloReazione, c.titoloResa, c.confermaTitolo, c.nuovaTitolo, c.ricaricaTitolo]) {
+      for (const t of [c.titoloReazione, c.titoloResa, c.titoloControspionaggio, c.confermaTitolo, c.nuovaTitolo, c.ricaricaTitolo]) {
         expect(t.length, t).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
       }
-      for (const s of [...c.reazioni, ...c.scelteResa, ...c.scelteProposta, ...c.scelteConferma]) {
+      const controspionaggio = c.scelteControspionaggio.map((x) => x.replace("{p}", "100").replace("{costo}", "10"));
+      for (const s of [...c.reazioni, ...c.scelteResa, ...c.scelteProposta, ...c.scelteConferma, ...controspionaggio]) {
         expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
       }
     }

@@ -14,10 +14,12 @@ const EXPECTED: Record<string, Record<number, number>> = {
 };
 
 describe.skipIf(!hasOriginal)("soglie delle azioni sullo scenario originale del 1990", () => {
-  const { world } = loadOriginal("0");
-  const idx = (name: string) => world.countries.findIndex((c) => c.key === name);
+  // il mondo originale si legge dentro i test: il corpo di un describe saltato gira lo stesso,
+  // e senza i file dell'originale (re/orig, fuori dal repository) farebbe fallire il file
   for (const [pair, expected] of Object.entries(EXPECTED)) {
     it(pair.replace("|", " → "), () => {
+      const { world } = loadOriginal("0");
+      const idx = (name: string) => world.countries.findIndex((c) => c.key === name);
       const [a, t] = pair.split("|").map(idx) as [number, number];
       for (const [code, s] of Object.entries(expected)) {
         expect(actionThreshold(world, rules, a, t, Number(code)), `azione ${code}`).toBeCloseTo(s, 1);
