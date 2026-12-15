@@ -111,6 +111,12 @@ export class GameAudio {
     this.music = null;
   }
 
+  /** Con la scheda nascosta l'audio si sospende; torna quando la scheda è di nuovo visibile. */
+  sospendi(nascosta: boolean): void {
+    if (!this.ctx) return;
+    void (nascosta ? this.ctx.suspend() : this.ctx.resume()).catch(() => undefined);
+  }
+
   toggleMusic(): void {
     this.musicOn = !this.musicOn;
     if (!this.musicOn) this.stopMusic();

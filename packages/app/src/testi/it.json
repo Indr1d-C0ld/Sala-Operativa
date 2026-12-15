@@ -2,12 +2,6 @@
   "titolo": "SALA OPERATIVA",
   "locale": "it-IT",
   "lingua": "Lingua: italiano  (L: English)",
-  "unitaSoldi": [
-    "T$",
-    "G$",
-    "M$",
-    "$"
-  ],
   "ideologie": {
     "A": "Capitalismo democratico",
     "B": "Comunismo",
@@ -17,16 +11,16 @@
     "F": "Islam fondamentalista",
     "G": "Sionismo",
     "H": "Imperialismo",
-    "J": "Capitalismo in via di sviluppo",
+    "J": "Capitalismo emergente",
     "K": "Nazionalismo democratico",
-    "L": "Centralismo in via di sviluppo",
+    "L": "Centralismo emergente",
     "M": "Islam centralizzato"
   },
   "regioni": [
     "Nord America",
-    "America centrale e Caraibi",
-    "Sud America settentrionale",
-    "Sud America meridionale",
+    "Centroamerica e Caraibi",
+    "Sudamerica del nord",
+    "Sudamerica del sud",
     "Europa occidentale",
     "Europa orientale",
     "Medio Oriente",
@@ -39,7 +33,7 @@
     "Sud-est asiatico",
     "Asia nord-orientale",
     "Oceania",
-    "Regioni polari e oceani"
+    "Poli e oceani"
   ],
   "sottotitolo": "prototipo",
   "anno": "Anno",
@@ -59,19 +53,18 @@
   "altro": "altra entità",
   "amministratoDa": "amministrato da",
   "nd": "n.d.",
-  "aiuto": "↑↓ paese  A azioni  B bilancio  1-7 consiglieri  Tab mappa  Esc menu",
+  "aiuto": "A azioni  B bilancio  1-7 consiglieri  H aiuto",
   "caricamento": "Caricamento dello scenario…",
-  "erroreCaricamento": "Scenario non trovato: esportalo con tools/export_scenario.py",
   "influenza": "Influenza (mondo)",
   "ler": "Leadership (LER)",
   "malcontento": "Malcontento",
-  "ansiaSociale": "Ansia sociale",
-  "notizie": "Ultime notizie",
+  "ansiaSociale": "Tensione sociale",
+  "notizie": "Ultime notizie · N archivio",
   "nessunaNotizia": "Nessuna notizia.",
   "fineMese": "Chiusura del mese: dati aggiornati.",
   "fineAnno": "Chiusura dell'anno: bilanci, aiuti e alleanze ricalcolati.",
   "socialeAvvenuto": "{paese}: {stadio}.",
-  "socialeRepresso": "{paese}: represse {stadio}.",
+  "socialeRepresso": "{paese}: il governo stronca {stadio}.",
   "cambioRegime": "Cambio di regime {paese_in}.",
   "presidenteUcciso": "Il presidente è stato assassinato. Fine della partita.",
   "presidenteDestituito": "Il presidente è stato destituito. Fine della partita.",
@@ -95,18 +88,12 @@
   "guidaSquadra": "guida la squadra {n}",
   "membroSquadra": "squadra {n}",
   "paceEticaAmbizione": "Pace/etica/ambiz.",
-  "aiutoMappa": "A azioni  B bilancio  1-7 consiglieri  C {colori}  V vista  Z zoom  Esc menu",
   "zoom": [
     "Mondo",
     "Regione",
     "Paese"
   ],
   "caricamentoCarta": "Caricamento della carta ingrandita…",
-  "modiColore": [
-    "ideologia",
-    "squadre",
-    "regioni"
-  ],
   "azioni": [
     "Riforma sociale",
     "Pressioni sui diritti umani",
@@ -121,7 +108,7 @@
     "Commercio limitato",
     "Embargo",
     "Armi ai ribelli",
-    "Spionaggio (50 M$)",
+    "Spionaggio (50 mln $)",
     "Sabotaggio",
     "Colpo di stato",
     "Assassinio",
@@ -134,7 +121,7 @@
     "Più spesa nucleare",
     "Attacco nucleare",
     "Schieramento di truppe",
-    "Aiuti d'emergenza (50 M$)"
+    "Aiuti d'emergenza (50 mln $)"
   ],
   "gruppiAzioni": {
     "diplomatic": "DIPLOMAZIA",
@@ -149,7 +136,7 @@
     "notDonor": "Solo i 15 maggiori donatori regolano il commercio.",
     "ethics": "Il bersaglio ha un'etica pari o superiore alla nostra.",
     "noWar": "Azione non ancora disponibile.",
-    "cannotInvade": "Invasione impossibile: serve un confine comune (o una superpotenza) e nessuna guerra in corso.",
+    "cannotInvade": "Invasione impossibile: servono un confine, truppe vicine o una superpotenza.",
     "noConflict": "Il paese non è in guerra.",
     "noNukes": "Non abbiamo armi nucleari.",
     "noTroops": "Non abbiamo truppe da schierare.",
@@ -163,8 +150,8 @@
   "azioneIaRiuscita": "{attore} → {paese}: {azione}, riuscita",
   "azioneIaFallita": "{attore} → {paese}: {azione}, fallita",
   "avvisoCia": "CIA: attacco in preparazione da parte {attore_di} contro {paese_il}",
-  "avvisoCiaOperazione": "CIA: {attore_il} prepara un {azione} contro {paese_il}",
-  "scandaloCoperta": "Scandalo: la stampa rivela un'operazione coperta americana contro {paese_il}",
+  "avvisoCiaOperazione": "CIA: complotto {attore_di} contro {paese_il} ({azione})",
+  "scandaloCoperta": "Scandalo: i giornali svelano un'operazione segreta americana contro {paese_il}",
   "esercitazioni": "Manovre militari {attore_di} ai confini {paese_di}",
   "reazioni": [
     "Nessuna reazione",
@@ -174,7 +161,7 @@
     "Minaccia militare",
     "Minaccia nucleare"
   ],
-  "titoloReazione": "Allarme: aggressione in preparazione",
+  "titoloReazione": "Allarme rosso: un'aggressione è in arrivo",
   "testoReazione": "In preparazione da parte {attore_di}: {azione}",
   "bersaglio": "Bersaglio: {paese}",
   "lerConfronto": "LER {paese}: {valore}",
@@ -198,8 +185,8 @@
   "statoGuerra": "{a}/{b}%",
   "mortiGuerra": "Caduti",
   "attaccoNucleare": "ATTACCO NUCLEARE {attore_di} contro {paese_il}",
-  "ricaduta": "Ricaduta radioattiva: {n} paesi colpiti intorno {paese_a}",
-  "invernoNucleare": "Crollo mondiale: economie, raccolti e governi in ginocchio",
+  "ricaduta": "Ricaduta radioattiva: {n} paese colpito intorno {paese_a}|Ricaduta radioattiva: {n} paesi colpiti intorno {paese_a}",
+  "invernoNucleare": "Inverno nucleare: raccolti perduti, governi al collasso",
   "allertaNucleare": "Allerta nucleare: minacce {attore_di} contro {paese_il}",
   "bilancio": "Bilancio federale: proposta per il prossimo anno",
   "vociBilancio": [
@@ -230,14 +217,14 @@
   "popolarita": "Popolarità {v}",
   "giorniElezioni": "Voto fra {n} g",
   "rielezione": "Rieletti! Inizia il mandato n. {n}",
-  "sconfittaElettorale": "Elezioni perse con il {v}% di popolarità",
-  "mandatiCompleti": "Venticinque mandati completi: la storia è nostra",
+  "sconfittaElettorale": "Elezioni perse: popolarità {v}%",
+  "mandatiCompleti": "Venticinque mandati: la storia è nostra",
   "fineTitolo": "Fine della presidenza",
   "fineMotivo": {
     "electionLost": "Gli elettori hanno scelto un altro presidente.",
     "playerOusted": "Il presidente è stato destituito.",
     "playerKilled": "Il presidente è stato assassinato.",
-    "termsCompleted": "Venticinque mandati completi: una presidenza leggendaria.",
+    "termsCompleted": "Venticinque mandati: una presidenza leggendaria.",
     "playerConquered": "Il nostro paese è stato conquistato."
   },
   "fineDati": "LER {ler}   Popolarità {pop}   Mandati {n}",
@@ -245,39 +232,46 @@
   "consiglieri": {
     "chief": {
       "nome": "Helen Brandt",
-      "ruolo": "Capo di gabinetto"
+      "ruolo": "Capo di gabinetto",
+      "breve": "Gabinetto"
     },
     "security": {
       "nome": "Marcus Hale",
-      "ruolo": "Consigliere per la sicurezza nazionale"
+      "ruolo": "Consigliere per la sicurezza nazionale",
+      "breve": "Sicurezza"
     },
     "state": {
       "nome": "Catherine Moreau",
-      "ruolo": "Segretaria di Stato"
+      "ruolo": "Segretaria di Stato",
+      "breve": "Esteri"
     },
     "defense": {
       "nome": "Walter Kessler",
-      "ruolo": "Segretario alla Difesa"
+      "ruolo": "Segretario alla Difesa",
+      "breve": "Difesa"
     },
     "press": {
       "nome": "Daniel Ortiz",
-      "ruolo": "Portavoce della Casa Bianca"
+      "ruolo": "Portavoce della Casa Bianca",
+      "breve": "Stampa"
     },
     "intelligence": {
       "nome": "Ruth Calloway",
-      "ruolo": "Direttrice della CIA"
+      "ruolo": "Direttrice della CIA",
+      "breve": "CIA"
     },
     "economy": {
       "nome": "Samuel Okafor",
-      "ruolo": "Consigliere economico"
+      "ruolo": "Consigliere economico",
+      "breve": "Economia"
     }
   },
   "rapporti": {
-    "chiefPopularity": "La sua popolarità è al {v0}%.",
-    "chiefElection": "Mancano {v0} giorni alle elezioni.",
+    "chiefPopularity": "Popolarità attuale: {v0}%.",
+    "chiefElection": "Manca {v0} giorno alle elezioni.|Mancano {v0} giorni alle elezioni.",
     "chiefWar": "Guerra in corso: {paese_il} contro {altro_il}.",
     "chiefAllyCrisis": "Crisi interna {paese_in}, paese alleato (malcontento {v0}).",
-    "chiefHotSpot": "Punto caldo: {paese}, malcontento {v0}.",
+    "chiefHotSpot": "Polveriera: {paese}, malcontento {v0}.",
     "securityMood": "Atteggiamento {paese_di} verso di noi: {umore}.",
     "securityAlignment": "{paese}: influenza mondiale {v2}%, {squadra}.",
     "securityThreat": "Minaccia: {paese} (quota militare {v}%).",
@@ -295,11 +289,11 @@
     "stateHunger_nuclear": "Richiesta principale {paese_di}: aiuti nucleari.",
     "stateStrategic": "Valore strategico {paese_di}: {v}.",
     "stateAllyNeeds": "Alleato bisognoso di aiuti: {paese}.",
-    "defenseCompare": "{paese}: {v0} soldati, potenza militare pari al {pv2} della nostra.",
+    "defenseCompare": "{paese}: {v0} soldati; potenza militare: {pv2} della nostra.",
     "defenseNukes": "Arsenale nucleare {paese_di}: {v0} testate.",
     "defenseAtWar": "Guerra: {paese_il} contro {altro_il}, {v0} caduti finora.",
     "defenseTopPower": "Grande potenza militare: {paese} ({v}% del totale).",
-    "pressQuiet": "Nessuna notizia recente {paese_da}.",
+    "pressQuiet": "{paese_da} nessuna notizia: tutto tace.",
     "intelAmbition_1": "Ambizioni {paese_di}: nessuna mira di potenza.",
     "intelAmbition_2": "Ambizioni {paese_di}: pochi interessi oltre i confini.",
     "intelAmbition_3": "Ambizioni {paese_di}: un peso moderato nella regione.",
@@ -312,10 +306,10 @@
     "intelNoPlots": "Nessuna operazione ostile contro di noi in vista.",
     "economyQol": "{paese}: qualità della vita {vp}, reddito pro capite {soldi2}.",
     "economyGrowth": "Crescita del PIL {paese_di}: {vp}.",
-    "economyCompare": "L'economia {paese_di} vale il {vp} della nostra.",
+    "economyCompare": "Economia {paese_di}: {vp} della nostra.",
     "economyTopQol": "Fra i più ricchi di benessere: {paese} ({vp}).",
-    "defenseAbroad": "Soldati {paese_di} all'estero: {v0}, in {v2} paesi.",
-    "defenseForeign": "Truppe straniere {altro_in}: {v0} {paese_di}.",
+    "defenseAbroad": "Soldati {paese_di} all'estero: {v0}, in {v2} paese.|Soldati {paese_di} all'estero: {v0}, in {v2} paesi.",
+    "defenseForeign": "Truppe straniere {altro_in}: {v0} soldati {paese_di}.",
     "chiefDisaster": "Emergenza {paese_in}: {tipo}, {v0} morti. Possiamo mandare aiuti."
   },
   "umori": [
@@ -344,7 +338,7 @@
     "opinionWeCanWin": "Le nostre forze sono nettamente superiori.",
     "opinionTooStrong": "Il nemico è troppo forte per un'operazione del genere.",
     "opinionExposure": "La nostra rete è debole: rischiamo di essere scoperti.",
-    "opinionDanger": "Con questa popolarità è un rischio che non possiamo correre.",
+    "opinionDanger": "Con questa popolarità non possiamo permetterci un passo falso.",
     "opinionSummary": "Ascoltati tutti, il gabinetto è {sintesi}."
   },
   "sintesi": [
@@ -353,7 +347,7 @@
     "favorevole"
   ],
   "riunione": "Riunione di gabinetto: {azione} · {paese}",
-  "rapportoTitolo": "{ruolo}: rapporto {paese_su}",
+  "rapportoTitolo": "{ruolo} · {paese}",
   "aiutoConsiglieri": "1-7 altro consigliere  Esc chiudi",
   "sottotitoloGioco": "una simulazione geopolitica, 1990–2026",
   "notaSalvataggio": "La partita si salva in questo browser",
@@ -380,21 +374,19 @@
   "no": "no",
   "inizia": "Inizia la presidenza",
   "continua": "Continua la partita salvata ({data})",
-  "aiutoTitolo": "↑↓ voce  ←→ cambia  R nuovo seme  Invio conferma  M musica  U suoni",
+  "aiutoTitolo": "↑↓ voce  ←→ cambia  R nuovo seme  Invio conferma  H aiuto  M musica",
   "salvato": "Partita salvata.",
-  "nessunSalvataggio": "Nessuna partita salvata.",
-  "salvataggioFallito": "Impossibile salvare: spazio del browser esaurito.",
+  "salvataggioFallito": "Impossibile salvare: lo spazio del browser è pieno o bloccato.",
   "paeseConquistato": "Gli Stati Uniti sono stati conquistati. Fine della partita.",
-  "confermaNuova": "C'è una partita salvata: Invio di nuovo per sostituirla, Esc per annullare.",
   "truppeAlConfine": "Forze {attore_di} si ammassano al confine {paese_di}",
   "truppeSchierate": "Truppe {attore_di} schierate {paese_in}",
   "truppeAumentate": "Rinforzi {attore_di} {paese_in}",
   "schieramentoRifiutato": "Nessun paese vicino {paese_a} accetta le truppe {attore_di}",
   "entraInGuerra": "Entrata in guerra {attore_di} in difesa {paese_di}",
   "truppeArrese": "Le truppe {attore_di} {paese_in} si sono arrese",
-  "mobilitazione": "Gli Stati Uniti mandano al fronte {n} soldati rimasti in patria",
-  "resaRifiutata": "{attore_il} respinge la richiesta di resa degli Stati Uniti",
-  "titoloResa": "La difesa sta cedendo",
+  "mobilitazione": "Mobilitazione generale: {n} soldati partono per il fronte",
+  "resaRifiutata": "Richiesta di resa degli Stati Uniti: rifiuto {attore_di}",
+  "titoloResa": "Il fronte sta crollando",
   "testoResa": "Il nemico ({attore}) sta vincendo la guerra sul nostro suolo.",
   "testoResa2": "Truppe al fronte: {truppe}. Caduti: {morti}.",
   "scelteResa": [
@@ -420,5 +412,193 @@
   "colpevole": " (la CIA accusa {colpevole_il})",
   "voceDisastri": "Disastri e incidenti",
   "musicaOnOff": "Musica: {v}",
-  "suoniOnOff": "Effetti sonori: {v}"
+  "suoniOnOff": "Effetti sonori: {v}",
+  "reazioniInFrase": [
+    "nessuna reazione",
+    "protesta formale",
+    "sanzioni ONU",
+    "tagli commerciali",
+    "minaccia militare",
+    "minaccia nucleare"
+  ],
+  "titoloPagina": "Sala Operativa · simulazione geopolitica",
+  "errori": {
+    "nessuno": "Nessuna partita salvata.",
+    "illeggibile": "Il salvataggio è rovinato e non si può leggere.",
+    "scenario": "Scenario del {anno} non trovato sul server.",
+    "rete": "Rete non disponibile: riprova fra poco.",
+    "incompatibile": "Il salvataggio è di una versione precedente e non si può caricare.",
+    "interno": "Errore inatteso nel preparare la partita."
+  },
+  "nonSalvata": "NON SALVATA",
+  "barraGiorno": "Spazio giorno",
+  "barraMese": "Invio mese",
+  "zoomEtichetta": "Zoom: {z}",
+  "tornaPartita": "Torna alla partita in corso ({data})",
+  "nuovaTitolo": "Sostituire la partita salvata?",
+  "nuovaTesto": "La partita salvata (al {data}) verrà cancellata.",
+  "scelteNuova": [
+    "Nuova partita",
+    "Annulla"
+  ],
+  "ricaricaTitolo": "Ricaricare la partita salvata?",
+  "ricaricaTesto": "Si torna al salvataggio del {data}: quello che è successo dopo va perso.",
+  "scelteRicarica": [
+    "Ricarica",
+    "Annulla"
+  ],
+  "aiutoDialogo": "↑↓ scelta  Invio conferma  Esc annulla",
+  "toccaDiNuovo": "Clic o tocco su un'azione per sceglierla, di nuovo per ordinarla.",
+  "confermaTitolo": "Conferma l'ordine",
+  "confermaAzione": "{azione} contro {paese_il}",
+  "confermaProb": "Probabilità di successo: {p}",
+  "confermaCerta": "Esito certo: se lo ordina, sarà fatto.",
+  "confermaCosto": "Costo: {soldi}",
+  "confermaPopolarita": "Effetto sulla popolarità: {v} punti",
+  "confermaScandalo": "Rischio che la stampa la scopra: {p} (scandalo e popolarità in calo)",
+  "confermaGuerra": "È una guerra: si combatte ogni giorno finché un lato non cede.",
+  "confermaNucleare": "Ricaduta radioattiva sui vicini e reazioni del mondo intero.",
+  "scelteConferma": [
+    "Conferma l'ordine",
+    "Annulla"
+  ],
+  "bottoni": {
+    "esegui": "Esegui",
+    "gabinetto": "Gabinetto",
+    "chiudi": "Chiudi",
+    "indietro": "Indietro",
+    "avanti": "Avanti",
+    "salta": "Salta",
+    "fine": "Al lavoro!",
+    "notizie": "Notizie",
+    "menuIniziale": "Menu iniziale"
+  },
+  "aiutoTitoloFinestra": "Comandi",
+  "aiutoAiuto": "Clic o tocco su un comando per eseguirlo  Esc chiudi",
+  "comandi": {
+    "giorno": [
+      "Spazio",
+      "Avanza di un giorno"
+    ],
+    "mese": [
+      "Invio",
+      "Avanza fino alla fine del mese"
+    ],
+    "scorri": [
+      "↑↓ PagSu/Giù",
+      "Paese precedente o successivo (o clic sulla carta)"
+    ],
+    "azioni": [
+      "A",
+      "Azioni contro il paese scelto"
+    ],
+    "bilancio": [
+      "B",
+      "Bilancio federale: tasse e spese"
+    ],
+    "consiglieri": [
+      "1-7",
+      "Rapporti dei consiglieri sul paese scelto"
+    ],
+    "notizie": [
+      "N",
+      "Archivio delle notizie"
+    ],
+    "vista": [
+      "Tab",
+      "Carta o elenco dei paesi"
+    ],
+    "colori": [
+      "C",
+      "Colori della carta: ideologia, squadre, regioni"
+    ],
+    "rilievo": [
+      "V",
+      "Carta politica o fisica"
+    ],
+    "zoom": [
+      "Z, rotella",
+      "Ingrandisci la carta (trascina per spostarla)"
+    ],
+    "salva": [
+      "F5",
+      "Salva (la partita si salva anche a ogni mese)"
+    ],
+    "carica": [
+      "F9",
+      "Ricarica la partita salvata"
+    ],
+    "musica": [
+      "M",
+      "Musica sì o no"
+    ],
+    "suoni": [
+      "U",
+      "Effetti sonori sì o no"
+    ],
+    "lingua": [
+      "L",
+      "Play in English"
+    ],
+    "guida": [
+      "",
+      "Guida della prima partita"
+    ],
+    "indietro": [
+      "Esc",
+      "Torna al menu iniziale"
+    ]
+  },
+  "spiegaLer": "LER (leadership) misura quanto un governo tiene in pugno il suo paese: se scende arrivano disordini, golpe e rivolte. La popolarità è il consenso degli elettori americani: sotto il 30% le elezioni, ogni quattro anni, sono a rischio.",
+  "aiutoArchivio": "↑↓ PagSu PagGiù scorri  Esc chiudi",
+  "archivioTitolo": "Archivio delle notizie ({n})",
+  "guidaTitolo": "Guida",
+  "aiutoGuida": "Invio avanti  ← indietro  Esc chiudi",
+  "guida": [
+    {
+      "titolo": "Benvenuto nella Sala Operativa",
+      "testo": "È il 1° gennaio {anno}. Sei il presidente degli Stati Uniti. Il tuo compito è restare in carica: tenere alta la popolarità e il paese al sicuro, mentre il resto del mondo agisce per conto suo."
+    },
+    {
+      "titolo": "Il tempo",
+      "testo": "Il tempo resta fermo finché non lo fai avanzare: Spazio per un giorno, Invio fino alla fine del mese. Quando qualcuno chiede una tua decisione il tempo si ferma e una finestra aspetta la scelta. Ogni mese la partita si salva da sola, in questo browser."
+    },
+    {
+      "titolo": "Il mondo",
+      "testo": "Scegli un paese sulla carta, con un clic, un tocco o le frecce. La scheda in basso mostra i suoi dati e le notizie scorrono a destra (N apre l'archivio). A apre le azioni contro il paese scelto: diplomazia, commercio, operazioni coperte, forza militare e nucleare, ognuna con la sua probabilità di riuscita."
+    },
+    {
+      "titolo": "Consiglieri e bilancio",
+      "testo": "I tasti da 1 a 7 chiamano i consiglieri, ognuno con un rapporto sul paese scelto. Nel menu delle azioni, G riunisce il gabinetto sull'azione evidenziata. B apre il bilancio federale: tasse e spese decidono crescita e popolarità."
+    },
+    {
+      "titolo": "LER e popolarità",
+      "testo": "LER (leadership) misura quanto un governo tiene in pugno il suo paese: se scende arrivano disordini e golpe. La popolarità è il consenso degli elettori: sotto il 30% le elezioni sono a rischio. H mostra tutti i comandi; dal telefono c'è la barra dei comandi."
+    }
+  ],
+  "barra": {
+    "giorno": "Giorno",
+    "mese": "Mese",
+    "azioni": "Azioni",
+    "bilancio": "Bilancio",
+    "consiglieri": "Consiglieri",
+    "ok": "Conferma",
+    "indietro": "Indietro",
+    "aiuto": "Aiuto",
+    "schermoIntero": "Schermo intero"
+  },
+  "barraAria": {
+    "giorno": "Avanza di un giorno",
+    "mese": "Avanza fino alla fine del mese",
+    "azioni": "Azioni contro il paese scelto",
+    "bilancio": "Bilancio federale",
+    "consiglieri": "Consiglieri",
+    "ok": "Conferma",
+    "indietro": "Indietro",
+    "aiuto": "Aiuto e comandi",
+    "schermoIntero": "Schermo intero"
+  },
+  "ariaBarra": "Comandi di gioco",
+  "ariaSchermo": "Schermo di Sala Operativa, 640×480: si gioca con la tastiera (H per l'aiuto), il mouse o il tocco.",
+  "ruota": "Ruota il telefono in orizzontale: si gioca meglio."
 }

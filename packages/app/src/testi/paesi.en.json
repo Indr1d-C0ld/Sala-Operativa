@@ -49,7 +49,8 @@
  },
  "AT": {
   "nome": "Ashmore and Cartier Islands",
-  "the": true
+  "the": true,
+  "breve": "Ashmore & Cartier Is."
  },
  "AS": {
   "nome": "Australia",
@@ -133,7 +134,8 @@
  },
  "IO": {
   "nome": "British Indian Ocean Territory",
-  "the": true
+  "the": true,
+  "breve": "Brit. Indian Ocean Terr."
  },
  "VI": {
   "nome": "British Virgin Islands",
@@ -248,7 +250,7 @@
   "the": false
  },
  "CG": {
-  "nome": "Democratic Republic of the Congo",
+  "nome": "DR Congo",
   "the": true
  },
  "DA": {
@@ -340,8 +342,9 @@
   "the": false
  },
  "FS": {
-  "nome": "French Southern Lands",
-  "the": true
+  "nome": "French Southern and Antarctic Lands",
+  "the": true,
+  "breve": "French Southern Lands"
  },
  "GB": {
   "nome": "Gabon",
@@ -420,8 +423,9 @@
   "the": false
  },
  "HM": {
-  "nome": "Heard and McDonald Islands",
-  "the": true
+  "nome": "Heard Island and McDonald Islands",
+  "the": false,
+  "breve": "Heard & McDonald Is."
  },
  "HO": {
   "nome": "Honduras",
@@ -692,7 +696,7 @@
   "the": true
  },
  "NTHH": {
-  "nome": "Neutral Zone",
+  "nome": "Saudi–Iraqi Neutral Zone",
   "the": true
  },
  "NC": {
@@ -748,8 +752,9 @@
   "the": false
  },
  "PCHH": {
-  "nome": "Pacific Islands Trust Territory",
-  "the": true
+  "nome": "Trust Territory of the Pacific Islands",
+  "the": true,
+  "breve": "Pacific Trust Territory"
  },
  "PK": {
   "nome": "Pakistan",
@@ -849,11 +854,13 @@
  },
  "SB": {
   "nome": "Saint Pierre and Miquelon",
-  "the": false
+  "the": false,
+  "breve": "St Pierre & Miquelon"
  },
  "VC": {
   "nome": "Saint Vincent and the Grenadines",
-  "the": false
+  "the": false,
+  "breve": "St Vincent & Grenadines"
  },
  "WS": {
   "nome": "Samoa",
@@ -917,7 +924,8 @@
  },
  "SX": {
   "nome": "South Georgia and the South Sandwich Islands",
-  "the": true
+  "the": false,
+  "breve": "South Georgia"
  },
  "KS": {
   "nome": "South Korea",
@@ -1036,8 +1044,9 @@
   "the": false
  },
  "UM": {
-  "nome": "US Pacific Islands",
-  "the": true
+  "nome": "US Minor Outlying Islands",
+  "the": true,
+  "breve": "US Minor Islands"
  },
  "VQ": {
   "nome": "US Virgin Islands",

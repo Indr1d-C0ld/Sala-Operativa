@@ -382,7 +382,8 @@
  "SX": {
   "nome": "Georgia del Sud e Sandwich Australi",
   "art": "la",
-  "in": "art"
+  "in": "art",
+  "breve": "Georgia del Sud"
  },
  "GM": {
   "nome": "Germania",
@@ -637,7 +638,8 @@
  "CQ": {
   "nome": "Isole Marianne Settentrionali",
   "art": "le",
-  "in": "art"
+  "in": "art",
+  "breve": "Isole Marianne Sett."
  },
  "RM": {
   "nome": "Isole Marshall",
@@ -682,22 +684,26 @@
  "VI": {
   "nome": "Isole Vergini Britanniche",
   "art": "le",
-  "in": "art"
+  "in": "art",
+  "breve": "Isole Vergini Brit."
  },
  "CR": {
   "nome": "Isole del Mar dei Coralli",
   "art": "le",
-  "in": "art"
+  "in": "art",
+  "breve": "Isole Mar dei Coralli"
  },
  "PCHH": {
-  "nome": "Isole del Pacifico",
-  "art": "le",
-  "in": "art"
+  "nome": "Territorio fiduciario delle Isole del Pacifico",
+  "art": "il",
+  "in": "art",
+  "breve": "Terr. fiduciario Pacifico"
  },
  "UM": {
-  "nome": "Isole del Pacifico statunitensi",
+  "nome": "Isole minori esterne degli Stati Uniti",
   "art": "le",
-  "in": "art"
+  "in": "art",
+  "breve": "Isole minori USA"
  },
  "IS": {
   "nome": "Israele",
@@ -811,7 +817,7 @@
  },
  "MA": {
   "nome": "Madagascar",
-  "art": "",
+  "art": "il",
   "in": "in"
  },
  "MI": {
@@ -1025,7 +1031,7 @@
   "in": "in"
  },
  "KQ": {
-  "nome": "Reef Kingman",
+  "nome": "Kingman Reef",
   "art": "il",
   "in": "art"
  },
@@ -1045,7 +1051,7 @@
   "in": "art"
  },
  "CG": {
-  "nome": "Repubblica Democratica del Congo",
+  "nome": "RD del Congo",
   "art": "la",
   "in": "art"
  },
@@ -1097,7 +1103,8 @@
  "VC": {
   "nome": "Saint Vincent e Grenadine",
   "art": "",
-  "in": "a"
+  "in": "a",
+  "breve": "Saint Vincent"
  },
  "TB": {
   "nome": "Saint-Barthélemy",
@@ -1267,7 +1274,8 @@
  "IO": {
   "nome": "Territorio Britannico dell’Oceano Indiano",
   "art": "il",
-  "in": "art"
+  "in": "art",
+  "breve": "Terr. Oceano Indiano"
  },
  "TH": {
   "nome": "Thailandia",
@@ -1395,8 +1403,9 @@
   "in": "in"
  },
  "NTHH": {
-  "nome": "Zona neutrale",
+  "nome": "Zona neutrale saudita-irachena",
   "art": "la",
-  "in": "art"
+  "in": "art",
+  "breve": "Zona neutrale Arabia-Iraq"
  }
 }
