@@ -50,7 +50,7 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 - **Armi nucleari** con ricaduta regionale, crollo mondiale e ritorsioni.
 - **Disordini sociali** in dieci stadi, dalle riunioni di protesta alla guerra civile, con cambi di regime.
 - **Disastri**: carestie, terremoti, alluvioni, incidenti; quelli provocati dall'uomo hanno un colpevole, che la CIA scopre.
-- **Il presidente**: bilancio federale con quattro imposte e quattro spese, popolarità, elezioni ogni quattro anni, impeachment e assassinio sotto il 15%, vittoria dopo venticinque mandati.
+- **Il presidente**: bilancio federale con quattro imposte e quattro spese, popolarità, elezioni ogni quattro anni, rischio di destituzione sotto il 15% (con un mese di preavviso), vittoria dopo venticinque mandati o, con l'agenda, alle seconde elezioni. Golpe e attentati stranieri contro il presidente aprono una crisi invece di chiudere la partita, e la CIA permette di sventarli.
 - **Sette consiglieri** con ritratti pixel-art e rapporti propri; la riunione di gabinetto prima di ogni decisione.
 - **Mondo persistente**: salvataggio automatico ogni mese nel browser, ripresa dalla schermata iniziale.
 - **Musica e suoni** originali in stile scheda audio anni '90 (sintesi FM e General MIDI).
@@ -116,8 +116,8 @@ npm run typecheck
 
 | percorso | contenuto |
 |---|---|
-| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, mandato, consiglieri), salvataggi; oltre 150 test |
-| `packages/data` | le regole: profilo "classico" ricavato dall'originale e regole di generazione del mondo |
+| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; circa 200 test (oltre 230 con l'interfaccia) |
+| `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo e sceneggiature storiche (1990, 2008, 2026) |
 | `packages/ui` | lo schermo 640×480 a palette: framebuffer, dithering, font bitmap, finestre, carta |
 | `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`), audio, mappa, ritratti, scenari |
 | `data/` | `worldbook.sqlite`: il CIA World Factbook 1990–2026 normalizzato ([data/README.md](data/README.md)) |

@@ -37,7 +37,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 - **Readable choices**: every reaction shows its odds of stopping the aggressor, vetoes, cost and nuclear risk; every proposal its effect; minor proposals arrive together in the monthly diplomatic mail. News is split into crisis, world and noise, and a month stops at the first crisis.
 - **Year-end report and final summary**: approval and its causes, GDP, world peace, wars, fallen regimes, friends and enemies, with ▲▼. On the map, icons for wars, troops at borders and CIA warnings, plus a world peace gauge.
 - **A world that acts on its own**: every week AI countries pick targets and actions, answer what is done to them, and prepare covert operations the CIA may warn you about. Before an aggression time stops and you choose how to react.
-- **Wars, nuclear weapons, unrest and disasters**, the federal budget, popularity, elections every four years, seven advisors and the cabinet meeting.
+- **Wars, nuclear weapons, unrest and disasters**, the federal budget, approval, elections every four years, seven advisors and the cabinet meeting. Below 15% approval you risk removal, with a month's warning; foreign coups and assassination attempts against the president open a crisis instead of ending the game, and the CIA lets you foil them.
 - **Saves stay in your browser**: one game per browser, saved every month and resumed from the start screen.
 
 ## How to play
