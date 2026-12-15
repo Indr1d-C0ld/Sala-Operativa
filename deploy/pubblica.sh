@@ -30,8 +30,10 @@ npx vite build packages/app --base "$BASE" --logLevel warn
 VERSION=$(node -p "require('./packages/app/package.json').version")
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "?")
 SPORCO=$([[ -n $(git status --porcelain 2>/dev/null) ]] && echo true || echo false)
+# anni con una sceneggiatura storica e scenari pubblicati: li legge il bot Telegram (/salaoperativa)
+STORIE=$(node --input-type=module -e "const m = await import('./packages/data/src/sceneggiature.ts'); console.log(JSON.stringify(Object.keys(m.sceneggiature).map(Number)))" 2>/dev/null || echo "[]")
 cat > "$DIST/version.json" <<JSON
-{"name":"Sala Operativa","version":"$VERSION","commit":"$COMMIT","dirty":$SPORCO,"built":"$(date -Iseconds)"}
+{"name":"Sala Operativa","version":"$VERSION","commit":"$COMMIT","dirty":$SPORCO,"built":"$(date -Iseconds)","scenari":$n,"sceneggiature":$STORIE}
 JSON
 echo "   versione $VERSION ($COMMIT$([[ $SPORCO == true ]] && echo ', modifiche non committate'))"
 
