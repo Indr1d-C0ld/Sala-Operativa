@@ -226,7 +226,7 @@ Un attacco nucleare apre una sequenza di tre fasi:
 
 **La popolarità.** Scende con le crisi, la crescita bassa e le guerre perse; sale con i successi.
 
-**La fine della partita.** Arriva con l'assassinio del presidente, la destituzione (colpo di stato o insurrezione) o la guerra civile negli USA.
+**La fine della partita.** Arriva con l'assassinio del presidente, la destituzione (colpo di stato o insurrezione) o la guerra civile negli USA. ◇ Nel nuovo gioco il colpo di stato e l'assassinio riusciti di un paese IA aprono una crisi invece di chiudere la partita (vedi "Correzioni dell'audit di dicembre 2026" nella sezione 6).
 
 ## 4. Difetti e stranezze dell'originale
 
@@ -330,7 +330,7 @@ Dopo un sabotaggio o un colpo di stato riuscito si aggiunge una condanna, dopo u
   - Sabotaggio: malcontento ×1,05, crescita ×0,97, economia ×0,95 (o −5000 se grande), pace ×0,99, ambizione e repressione del bersaglio ×(1 + L70/10).
   - Colpo di stato: pace ×0,95; con probabilità LER di chi agisce fino a 10·LER tentativi di un regime amico, altrimenti un regime a caso; il paese esce dalla sua squadra (malcontento 100) ed entra in quella di chi agisce se ne prende l'ideologia. ◇ Mancano l'inviato di pace del nuovo regime e le contromosse del vecchio leader della squadra.
   - Assassinio: LER del bersaglio ×0,67, pace ×0,8, pace di chi agisce ×0,99; con probabilità LER di chi agisce il successore prende la media delle due etiche.
-  - Contro gli Stati Uniti un colpo di stato o un assassinio riuscito chiude la partita.
+  - Contro gli Stati Uniti un colpo di stato o un assassinio riuscito chiude la partita. ◇ Con `rules.player.coupCrisis` apre invece una crisi, e nella difesa la repressione degli Stati Uniti vale almeno 0,5 (`minDefenseRepression`): vedi le correzioni dell'audit più sotto.
 - Armi ai ribelli, con k = 7 − pace mondiale: etica di chi agisce ×0,95; riuscita: malcontento ×(1 + k/100), LER di chi agisce ×(1 + k/200), del bersaglio ×(1 − k/100); fallimento: LER del bersaglio ×(1 + k/300), di chi agisce ×(1 − k/300).
 - Il giocatore rischia lo scandalo, con qualsiasi esito: se `rand(1,100) > min(100·LER + 25, 90)` la stampa scopre l'operazione. La pace degli Stati Uniti scende, il malcontento sale, la popolarità cambia tre volte (subito, dopo 3–10 giorni e dopo 15–20) secondo affinità e influenza del bersaglio, e il bersaglio esce dalla squadra guidata dagli Stati Uniti. Senza scandalo la popolarità non cambia. ◇ Per le armi ai ribelli la formula della popolarità non è decifrata: vale quella delle altre azioni ostili.
 
@@ -393,26 +393,26 @@ Composizione dei lati (`FUN_5178_3c7c`), sulla zona del bersaglio e dei suoi con
 - se chi attacca guida la squadra del bersaglio, il bersaglio ne esce e chi attacca diventa spietato (etica 1, ambizione +2).
 
 Scelte nostre (◇), dove l'originale non è decifrato:
-- **fattibilità dell'invasione:** confine comune, truppe schierate presso il bersaglio, oppure una quota militare ≥ 15 (oggi solo gli Stati Uniti);
+- **fattibilità dell'invasione:** confine comune, truppe schierate presso il bersaglio, oppure una quota militare ≥ 15 (oggi solo gli Stati Uniti), che porta il 20% dell'esercito in patria (`projectionCommitment`); senza soldati da portare l'invasione è rifiutata (`noTroops`);
 - **ingresso dei terzi:** senza i tiri dell'originale; i contingenti senza squadra già nel paese invaso lo difendono;
 - **negoziato di pace:** soglia `min(100·LER, 10 + 10·relazione + (100 − forza minore)/2)`.
 
-Un'invasione IA oltre i confini senza truppe vicine non parte: l'IA schiera prima le truppe e ritenta l'invasione dopo 14 giorni (`FUN_854f_246c`); se ancora non ha truppe sul posto, restano le manovre militari.
+Un'invasione IA oltre i confini senza truppe vicine non parte: l'IA schiera prima le truppe e ritenta l'invasione dopo 14 giorni (`FUN_854f_246c`); se ancora non ha truppe sul posto, restano le manovre militari. Il giocatore reagisce una volta sola, all'inizio: lo schieramento che prepara l'invasione e il nuovo tentativo non glielo chiedono più.
 
-Annessione: PIL, spesa militare e popolazione passano al conquistatore, che il paese conquistato riconosce come governo (`controlledBy`). Sulla carta il territorio prende il colore del conquistatore.
+Annessione (`annex`): PIL, spesa militare e popolazione passano al conquistatore, che il paese conquistato riconosce come governo (`controlledBy`). Sulla carta il territorio prende il colore del conquistatore. ◇ Il paese annesso si azzera del tutto (esercito, potere militare e nucleare, testate, quote, influenza, squadra); i suoi contingenti all'estero si arrendono, quelli stranieri sul suo suolo tornano a casa, ed esce dalle altre guerre: quelle rimaste senza attaccanti finiscono come invasioni respinte. Un attaccante già annesso non vince più una guerra (prima "rinasceva" prendendo il PIL del vinto).
 
 In tre anni del 2026 l'IA apre qualche guerra l'anno fra vicini; finiscono in vittorie, invasioni respinte e paci negoziate, e durano da pochi giorni a più di un anno. Restano fuori l'escalation nucleare (`rand(1,6) < ambizione` e `rand(1,6) > pace` per chi ha livello nucleare ≥ 4 e forza < 50%), gli alleati che entrano in guerra, lo schieramento di truppe (codice 25) e la decisione del giocatore quando il teatro sono gli Stati Uniti.
 
 Il Factbook scriveva le truppe a volte come intervalli ("1.1-1.2 million", "40-50,000"). Il parser ora prende l'estremo inferiore con l'unità del secondo, come faceva il gioco originale con la forza lavoro; prima la Russia del 2026 risultava con 1,1 soldati. Nel 1990 e nel 2008 il Factbook non dà le truppe e resta la stima dello 0,3% della popolazione.
 
 Le armi nucleari (3.15) sono in `systems/nuclear.ts`. Servono livello nucleare ≥ 1 e almeno una testata. Un attacco lancia n testate: il turno IA 0 (come l'originale), l'escalation in guerra l'ambizione, la risposta atomica di una ritorsione l'ambizione al cubo, il giocatore quante ne indica (◇ almeno una; l'interfaccia per ora ne lancia una). Gli effetti:
-- **diretto, subito:** pace 1 per il mondo e per i due paesi, malcontento e ansie militare e nucleare al massimo; il bersaglio perde `min(1,5 M·n + 3% della popolazione, 95%)` abitanti e `min(60.000·n, 90% dell'esercito)` soldati. Chi lancia spende n testate, il bersaglio ne perde n; se n ≥ 3·livello nucleare (livello 1–4) il bersaglio scende di un livello, e di un altro se è ≤ 3;
+- **diretto, subito:** pace 1 per il mondo e per i due paesi, malcontento e ansie militare e nucleare al massimo; il bersaglio perde `min(1,5 M·n + 3% della popolazione, 95%)` abitanti e `min(60.000·n, 90% dell'esercito)` soldati. Chi lancia spende n testate, il bersaglio ne perde n; se n ≥ 3·livello nucleare (livello 1–4) il bersaglio scende di un livello, e dopo questo calo di un altro se è ≤ 3 (prima il secondo calo scattava a ogni attacco);
 - **ricaduta sulla regione del bersaglio, dopo 4–18 ore:** economia ×0,75, pace ×0,5, popolazione ×0,95, militare ×0,8 e il resto della tabella;
 - **reazioni dei donatori, dopo un'ora:** ciascun donatore, con probabilità 15·influenza %, reagisce contro chi ha colpito. I compagni di squadra del bersaglio con livello nucleare ≥ 5 possono rispondere con l'atomica (`rand(1,5) < ambizione`); gli altri compagni di squadra con una condanna o un inviato se etici, un colpo di stato o un assassinio se no (◇ la soglia d'etica 3,5), poi con un'azione tirata contro etica, ambizione e pace mondiale; i donatori di altre squadre con condanna, colpo di stato, spionaggio, inviato o embargo;
 - **effetti su tutto il mondo, dopo 7–14 giorni, solo con più di 8 testate e `rand(1,20) < n`:** economia ×0,85, pace ×0,5, popolazione ×0,95.
 
 Poi il bersaglio mette in coda condanna, sabotaggio e assassinio contro l'attaccante, e si arriva all'atomica anche in altri due modi:
-- **escalation in guerra:** il lato sotto il 50% di forza, se ha livello nucleare ≥ 4, colpisce quando `rand(1,6) < ambizione` e `rand(1,6) > pace`;
+- **escalation in guerra:** il lato sotto il 50% di forza, se ha livello nucleare ≥ 4, colpisce quando `rand(1,6) < ambizione` e `rand(1,6) > pace`. Il giocatore è escluso: l'atomica parte solo per suo ordine;
 - **risposta a una minaccia:** dopo una minaccia militare o nucleare del giocatore, l'aggressore lo colpisce se `rand(1,100) ≤ ambizione`.
 
 Scelte nostre (◇):
@@ -434,7 +434,31 @@ L'originale punisce i tagli molto più degli aumenti: tagliare del 10% la spesa 
 
 Il mandato è in `systems/term.ts`:
 - **elezioni:** ogni quattro anni dal 1988, il primo martedì dopo il primo lunedì di novembre (l'originale cerca il primo martedì dal 1° novembre: differisce solo quando il 1° novembre è un martedì). Con popolarità ≥ 50 si vince, sotto 40 si perde, in mezzo si vince con probabilità `(popolarità − 40)·10` %. Dopo 25 mandati la partita è vinta. Le elezioni si possono disattivare (`elections: false`), come nel menu della simulazione dell'originale;
-- **impopolarità:** sotto il 15% di popolarità, ogni giorno (`FUN_5000_11cd`), il presidente cade con probabilità `100 − 3·popolarità` %: assassinato se `rand(1,50) > 15·etica + popolarità + 5`, altrimenti destituito. L'etica è quella degli Stati Uniti, quindi con etica ≥ 3 il presidente è sempre destituito.
+- **impopolarità:** sotto il 15% di popolarità (`FUN_5000_11cd`) il presidente cade con probabilità `100 − 3·popolarità` %: assassinato se `rand(1,50) > 15·etica + popolarità + 5`, altrimenti destituito. L'etica è quella degli Stati Uniti, quindi con etica ≥ 3 il presidente è sempre destituito. ◇ Il controllo scatta quando la popolarità scende sotto il 15% (il messaggio dell'originale è "has just fallen below") e poi una volta al mese finché ci resta (`rules.player.unpopularityCheck` = "falling"); con "daily" torna ogni giorno, e al 10% si cade al 70% al giorno.
+
+**Correzioni dell'audit di dicembre 2026 (◇).** L'audit ([AUDIT-2026-12.md](AUDIT-2026-12.md)) ha trovato che nel 1990 un golpe o un assassinio sovietico chiudeva la presidenza in 10 partite su 12, senza preavviso, più altri errori di guerra, annessione e coda. Le regole nuove stanno in `rules.player` e `rules.war`, con un'opzione per spegnerle:
+- **difesa minima** (`player.minDefenseRepression` 0,5): nella difesa contro sabotaggio, golpe e assassinio la repressione degli Stati Uniti vale almeno 0,5. Con etica 6 la repressione è 0, la difesa dell'originale valeva 0 (`|| 1e-13`) e la soglia saliva al tetto: 29% per il golpe, 20,5% per l'assassinio. Con il minimo scende sotto il 5%;
+- **crisi invece della fine** (`player.coupCrisis`, `player.crisis`): un golpe riuscito costa 15 punti di popolarità, LER ×0,7 e +20 di malcontento; un assassinio riuscito (il presidente sopravvive all'attentato) 10 punti, LER ×0,85 e +10 di malcontento. Il regime non cambia. La notizia è `aiActionSucceeded` con `outcome: "crisis"` e i punti persi in `value`. Con `coupCrisis: false` la partita finisce come nell'originale;
+- **avviso CIA più frequente** (`player.ciaWarningChance` 75): nelle campagne coperte contro il giocatore l'avviso arriva al 75% invece che al 40%;
+- **controspionaggio** (`player.counterIntel`): l'avviso CIA apre la scelta `counterIntel` (solo se l'interfaccia la dichiara con l'opzione `counterIntel` della simulazione). Con una stretta sulla sicurezza l'operazione è sventata se `rand(1,100) ≤ 30 + 50·LER` e costa un punto di popolarità; con una denuncia pubblica chi trama rinuncia se `rand(1,100) ≤ 35 + 2·(influenza nostra − sua)`, fra 5 e 90, e perde LER, altrimenti lo perde il giocatore. L'operazione sventata esce dalla coda con la notizia `aiActionFailed` e `outcome: "foiled"`;
+- **invasioni oltremare del giocatore** (`war.projectionCommitment` 0,2): prima partivano con 0 soldati e venivano respinte il giorno dopo; ora portano il 20% dell'esercito in patria, e con 0 sono rifiutate (`noTroops`) finché non si schierano truppe vicine;
+- **resa sul suolo USA** (`war.mobilization`, `war.autoSurrenderAfter`): la mobilitazione generale chiama ogni volta l'1% della popolazione (3% in tre ordini), con metà della spesa per soldato del lato; prima mandava al fronte le truppe "rimaste in patria", che erano già al fronte, e la richiesta tornava ogni giorno (163 richieste in 163 giorni). Dopo 10 cedimenti senza resa il paese si arrende da solo. Mentre il giocatore decide, le altre guerre continuano;
+- **atomica:** l'escalation in guerra non lancia mai per il giocatore, e il nucleo non esegue azioni in coda che abbiano il giocatore come autore;
+- **annessione:** vedi `annex` nella guerra, sopra;
+- **reazione una volta sola** e solo dopo i controlli (deterrenza, fattibilità, truppe): un'invasione impossibile non disturba il giocatore e non gli costa nulla. Prima una sola invasione Cina→Giappone faceva tre richieste e finiva in esercitazioni;
+- **contingenti:** un paese che ospita già un contingente se lo vede crescere, invece di riceverne un secondo (125 doppioni su 300 schieramenti);
+- **coda degli eventi:** gli eventi nati oggi con un ritardo di qualche ora si eseguono oggi stesso; elezioni e disastri aspettano la risposta a una scelta in sospeso, e `act()` non agisce con una scelta in attesa.
+
+Il banco di taratura conta ora anche le notizie significative (le guerre, le atomiche, i regimi, gli avvisi CIA, gli scandali e le notizie sul presidente; i disordini dal quinto stadio; i disastri con almeno mille vittime; le altre solo se toccano gli Stati Uniti; mai il calendario, i disordini repressi e le risposte alle proposte), i mesi con almeno una, gli attentati e le crisi del presidente, e le fini della partita per causa. Misura del 15 dicembre 2026, 12 partite di 10 anni per anno, deriva 0, giocatore passivo; "spente" sono le regole di `rules.player` riportate all'originale (le altre correzioni restano):
+
+| partenza | regole del presidente | fini: golpe / assassinio | fini: elezioni | anni giocati | crisi (con avviso CIA) | notizie significative l'anno | mesi con almeno una | allarmi / controspionaggio l'anno |
+|---|---|---|---|---|---|---|---|---|
+| 1990 | spente | 6 / 1 | 0 | 6,1 | — | 27,6 | 87% | 1,3 / — |
+| 1990 | nuove | 0 / 0 | 3 | 8,5 | 5 (5) | 38,6 | 87% | 1,6 / 1,0 |
+| 2008 | nuove | 0 / 0 | 8 | 7,2 | 0 | 7,2 | 45% | 0,04 / 0 |
+| 2026 | nuove | 0 / 0 | 0 | 10,0 | 0 | 8,4 | 50% | 0,08 / 0,03 |
+
+Nel 2008 e nel 2026 le regole nuove non cambiano nulla: lì nessuno trama contro gli Stati Uniti. Nel 1990 le 82 operazioni contro il presidente (golpe e assassinii tentati) ne fanno riuscire 5, tutte annunciate dalla CIA; nessuna partita finisce per golpe o assassinio. Il giocatore passivo del 2008 perde le elezioni in 8 partite su 12: è il bilancio, non le regole nuove.
 
 I consiglieri sono in `systems/advisors.ts`. Ruoli e argomenti seguono il manuale dell'originale (sette consiglieri, ciascuno con il suo rapporto, più il parere sulle azioni del "Cabinet Briefing"), ma nomi, testi e criteri dei giudizi sono nostri:
 - **rapporti:** il nucleo produce righe con chiave e numeri, e l'interfaccia le traduce dal catalogo italiano. Un test verifica che ogni chiave abbia il suo testo;

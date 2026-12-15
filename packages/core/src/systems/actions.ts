@@ -4,7 +4,7 @@ import { AID_TYPES, type Country, type WorldState } from "../types.js";
 import { relationLevel } from "./relation.js";
 import { changeRegime } from "./social.js";
 import { hasNukes } from "./nuclear.js";
-import { canInvade, peaceThreshold, warOf } from "./war.js";
+import { canInvade, invasionTroops, peaceThreshold, warOf } from "./war.js";
 import { homeTroops } from "./troops.js";
 
 /**
@@ -72,9 +72,10 @@ const teamBonus = (A: Country, T: Country, same: number, none: number) =>
 /**
  * Soglia S di successo (in punti su 100) del codice `code` di `a` contro `t`, o null se
  * l'azione non tira dadi (commercio, invasione, attacco nucleare) o non è ammessa.
- * `roll` è il tiro rand(0,3) del livello di relazione fra paesi minori.
+ * `roll` è il tiro rand(0,3) del livello di relazione fra paesi minori; `player` è il paese del
+ * giocatore, che ha una difesa minima contro le operazioni coperte (◇ `rules.player`).
  */
-export function actionThreshold(w: WorldState, rules: Rules, a: number, t: number, code: number, roll = 0): number | null {
+export function actionThreshold(w: WorldState, rules: Rules, a: number, t: number, code: number, roll = 0, player = -1): number | null {
   const k = common(w, rules, a, t, code);
   const { A, T } = k;
   const clamp = (x: number, min: number, max: number) => Math.min(Math.max(x, min), max);
@@ -119,7 +120,10 @@ export function actionThreshold(w: WorldState, rules: Rules, a: number, t: numbe
     case 16: {
       const D = Math.trunc((code - 12) ** 2 / 2);
       const spy = k.slot >= 0 ? T.spiesReceived[k.slot] ?? 0 : 0;
-      const defense = ((T.budget.espSelf / 10) * T.ler * T.repression * D) || 1e-13;
+      // ◇ nel paese del giocatore la repressione conta almeno minDefenseRepression: con etica 6
+      // varrebbe 0, e con lei la difesa (l'originale ripiega su 1e-13 e la soglia va al tetto)
+      const repression = t === player ? Math.max(T.repression, rules.player.minDefenseRepression) : T.repression;
+      const defense = ((T.budget.espSelf / 10) * T.ler * repression * D) || 1e-13;
       const force = ((spy * 5e5 * A.ler) / defense / 2) * 100;
       const s = A.milShare / (T.milShare + 1) + (10 * force) / ((100 - k.L28) / 2.5) - T.milShare + (T.outcry / (T.repression + 10) - 2);
       return clamp(s, 1, 100 / D + D);
@@ -159,6 +163,8 @@ export function actionRefusal(w: WorldState, rules: Rules, a: number, t: number,
   if (def.group === "trade" && !w.donors.includes(a)) return "notDonor";
   if (code === 1 && w.countries[t]!.ethic >= w.countries[a]!.ethic) return "ethics";
   if (code === 21 && !canInvade(w, rules, a, t, day)) return "cannotInvade";
+  // ◇ senza soldati da portare (né confine, né contingenti vicini, né quota di proiezione) non si invade
+  if (code === 21 && invasionTroops(w, rules, a, t, day) < 1) return "noTroops";
   if (code === 25 && homeTroops(w, a) < 1000) return "noTroops";
   if (code === 26 && !w.disasters.some((d) => d.country === t && day - d.day <= 60)) return "noDisaster";
   if (code === 17 && !warOf(w, t)) return "noConflict";
@@ -185,13 +191,16 @@ const clampScales = (c: Country) => {
 
 /**
  * Tenta l'azione `code` di `a` contro `t` e ne applica gli effetti. `funding` è l'importo in M$
- * per lo spionaggio; `forced` impone l'esito (quando decide il giocatore bersaglio). Il
+ * per lo spionaggio; `forced` impone l'esito (quando decide il giocatore bersaglio); `player` è il
+ * paese del giocatore (difesa minima e crisi invece del cambio di regime, ◇ `rules.player`). Il
  * chiamante deve aver controllato `actionRefusal`.
  */
-export function performAction(w: WorldState, rules: Rules, rng: Rng, a: number, t: number, code: number, funding = 0, forced?: boolean): ActionOutcome {
+export function performAction(w: WorldState, rules: Rules, rng: Rng, a: number, t: number, code: number, funding = 0, forced?: boolean, player = -1): ActionOutcome {
   const A = w.countries[a]!;
   const T = w.countries[t]!;
-  const threshold = actionThreshold(w, rules, a, t, code, rng.int(0, 3));
+  const threshold = actionThreshold(w, rules, a, t, code, rng.int(0, 3), player);
+  // ◇ un golpe o un assassinio riuscito contro il giocatore è una crisi: il regime resta (la simulazione ne applica gli effetti)
+  const crisis = t === player && rules.player.coupCrisis;
   let roll: number | null = null;
   let success: boolean;
   if (forced !== undefined) success = forced;                  // decide il giocatore (S = 101 o 0)
@@ -260,6 +269,7 @@ export function performAction(w: WorldState, rules: Rules, rng: Rng, a: number, 
         T.repression = Math.min(4, T.repression * (1 + L70 / 10));
       } else if (code === 15) {
         T.peace *= 0.95;
+        if (crisis) break;
         // con probabilità LER di chi agisce fino a 10·LER tentativi di un regime amico
         const friendly = (x: string) => x === A.ideology || (rules.friends[A.ideology] ?? "").includes(x);
         if (rng.next() < A.ler) {
@@ -278,7 +288,7 @@ export function performAction(w: WorldState, rules: Rules, rng: Rng, a: number, 
         T.ler *= 0.67;
         T.peace *= 0.8;
         A.peace *= 0.99;
-        if (rng.next() < A.ler) T.ethic = (A.ethic + T.ethic) / 2;          // il successore somiglia a chi agisce
+        if (!crisis && rng.next() < A.ler) T.ethic = (A.ethic + T.ethic) / 2;   // il successore somiglia a chi agisce
       }
       break;
     }

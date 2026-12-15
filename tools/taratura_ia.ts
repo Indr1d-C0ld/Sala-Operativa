@@ -4,7 +4,12 @@
  * mondiale, PIL mondiale, paesi rimasti). Serve a tarare `rules.ai` e i parametri vicini.
  *
  * Le partite sono "interattive" come quelle vere, con un giocatore automatico che non reagisce
- * alle aggressioni, respinge le proposte e alla resa ordina la mobilitazione.
+ * alle aggressioni né agli avvisi CIA, respinge le proposte e alla resa ordina la mobilitazione.
+ *
+ * Misure del giocatore (audit del dicembre 2026, sezioni 3.20 e 7): notizie significative per
+ * anno e quota dei mesi con almeno una (vedi `significativa`), crisi del presidente (golpe e
+ * assassinii riusciti contro di lui, e quanti avevano avuto un avviso CIA nei 30 giorni prima),
+ * fini della partita per causa.
  *
  * Uso (servono gli scenari: npm run scenari):
  *   npm run taratura
@@ -18,7 +23,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { it } from "vitest";
 import { classicRules, generationRules } from "@melchior/data";
-import { relationLevel, Simulation, worldFromPack, type Rules, type ScenarioPack } from "@melchior/core";
+import { relationLevel, Simulation, worldFromPack, type Report, type Rules, type ScenarioPack } from "@melchior/core";
 
 interface Opzioni {
   anni: number[];
@@ -47,6 +52,37 @@ const NOMI_AZIONI = [
   "riduz. nucleare", "comm. nucleare", "attacco nucleare", "truppe", "aiuti emergenza",
 ];
 
+/**
+ * Notizie di contorno: il calendario, i disordini repressi (42–51% di tutte le notizie nel 1990) e
+ * la risposta del giocatore alle proposte di routine (15 l'anno, senza conseguenze spiegate).
+ */
+const RUMORE = new Set<Report["key"]>(["endOfMonth", "endOfYear", "socialSuppressed", "proposalAccepted", "proposalRefused"]);
+/** Notizie sempre significative: guerre, atomiche, regimi, avvisi, scandali, il presidente. */
+const MAGGIORI = new Set<Report["key"]>([
+  "warStarted", "warWon", "warRepelled", "peaceNegotiated", "warJoined", "troopsSurrendered", "troopsApproaching",
+  "nuclearStrike", "nuclearAlert", "nuclearWinter", "nuclearFallout", "regimeChange", "ciaWarning", "covertExposed",
+  "mobilization", "surrenderDemandRefused", "electionWon", "electionLost", "termsCompleted",
+  "playerKilled", "playerOusted", "playerConquered",
+]);
+
+/**
+ * Notizia significativa per il giocatore: le maggiori; i disordini dal quinto stadio in su
+ * (rivolte violente, attentati, insurrezioni, golpe, guerra civile); i disastri con almeno mille
+ * vittime; e le altre solo se toccano il suo paese (le azioni IA fra terzi sono il 26–42% delle
+ * notizie).
+ */
+function significativa(r: Report, player: number): boolean {
+  if (RUMORE.has(r.key)) return false;
+  if (MAGGIORI.has(r.key)) return true;
+  if (r.key === "socialHappened") return (r.stage ?? 0) >= 5;
+  if (r.key === "disaster") return (r.value ?? 0) >= 1000;
+  return r.actor === player || r.country === player;
+}
+
+/** Cause della fine della partita, nell'ordine della tabella ("nessuna": arrivata alla fine). */
+const CAUSE = ["golpe IA", "assassinio IA", "disordini", "impopolarità", "elezioni", "conquista", "mandati", "nessuna"] as const;
+type Causa = (typeof CAUSE)[number];
+
 /** Conteggi di una partita, per anno di gioco. */
 interface Misura {
   azioni: number[];            // azioni IA eseguite per codice
@@ -70,18 +106,31 @@ interface Misura {
   conquiste: Map<string, number>;
   lanci: Map<string, number>;  // attacchi nucleari "chi→contro chi"
   scelte: Record<string, number>; // pause per una scelta del giocatore, per tipo
+  significative: number;       // notizie significative (vedi `significativa`)
+  perTipo: Map<string, number>; // notizie significative per chiave
+  mesi: number;                // mesi giocati
+  mesiVivi: number;            // mesi con almeno una notizia significativa
+  crisi: number;               // golpe e assassinii riusciti contro il giocatore senza fine della partita
+  crisiAvvisate: number;       // di cui preceduti da un avviso CIA nei 30 giorni prima
+  attentati: number;           // golpe e assassinii tentati contro il giocatore
+  causa: Causa;
+  anniGiocati: number;
 }
 
 function partita(anno: number, seme: number): Misura {
   const pack = JSON.parse(readFileSync(resolve(import.meta.dirname, `../packages/app/public/scenarios/${anno}.json`), "utf8")) as ScenarioPack;
   const world = worldFromPack(pack, rules, generationRules, seme, { drift: opz.deriva, protect: ["US"] });
   const player = world.countries.findIndex((c) => c.key === "US");
-  const sim = new Simulation({ world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true });
+  const sim = new Simulation({ world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true, counterIntel: true });
   const m: Misura = {
     azioni: Array(27).fill(0), riuscite: Array(27).fill(0), guerre: 0, vittorie: 0, respinte: 0, paci: 0,
     atomiche: 0, allerte: 0, esercitazioni: 0, regimi: 0, disordini: 0, truppe: 0, pace: 0, pil: 0, paesi: 0,
-    usaAnnessi: 0, escalation: 0, etica: Array(7).fill(0), conquiste: new Map(), lanci: new Map(), scelte: { reaction: 0, decision: 0, surrender: 0 },
+    usaAnnessi: 0, escalation: 0, etica: Array(7).fill(0), conquiste: new Map(), lanci: new Map(), scelte: { reaction: 0, decision: 0, surrender: 0, counterIntel: 0 },
+    significative: 0, perTipo: new Map(), mesi: 0, mesiVivi: 0, crisi: 0, crisiAvvisate: 0, attentati: 0, causa: "nessuna", anniGiocati: 0,
   };
+  const avvisi = new Map<number, number>();   // ultimo avviso CIA contro il giocatore, per paese
+  let mese = -1;
+  let meseVivo = false;
   for (const c of world.countries) if (c.econPower > 0) m.etica[Math.round(c.ethic)]!++;
   // l'escalation passa da queueAction (privato) con il codice 24: la contiamo a parte
   const s = sim as unknown as { queueAction: (a: number, t: number, code: number, d: number, h?: number, amount?: number) => void };
@@ -96,7 +145,8 @@ function partita(anno: number, seme: number): Misura {
   const paesi0 = attivi();
   const giorni = Math.round(opz.durata * 365.25);
   let campioni = 0;
-  for (let g = 0; g < giorni && !sim.gameOver; g++) {
+  let g = 0;
+  for (; g < giorni && !sim.gameOver; g++) {
     sim.advanceDay();
     // giocatore automatico: nessuna reazione, proposte respinte, truppe al fronte quando cede la difesa
     for (let k = 0; k < 20 && sim.pending; k++) {
@@ -105,12 +155,36 @@ function partita(anno: number, seme: number): Misura {
       if (p.kind === "reaction") sim.react("none");
       else if (p.kind === "decision") sim.decide(false);
       else if (p.kind === "surrender") sim.decideSurrender("troops");
+      else if (p.kind === "counterIntel") sim.decideCounterIntel("none");
+    }
+    const ora = sim.date.getUTCFullYear() * 12 + sim.date.getUTCMonth();
+    if (ora !== mese) {
+      if (mese >= 0) { m.mesi++; if (meseVivo) m.mesiVivi++; }
+      mese = ora;
+      meseVivo = false;
     }
     if (g % 7 === 0) {
       m.pace += sim.world.worldPeace;
       campioni++;
     }
+    let colpo: Causa | null = null;
+    let sociale = false;
     for (const r of sim.reports) {
+      if (significativa(r, player)) {
+        m.significative++;
+        m.perTipo.set(r.key, (m.perTipo.get(r.key) ?? 0) + 1);
+        meseVivo = true;
+      }
+      if (r.key === "ciaWarning" && r.country === player) avvisi.set(r.actor!, sim.day);
+      const controUsa = r.country === player && (r.action === 15 || r.action === 16);
+      if (controUsa && (r.key === "aiActionSucceeded" || r.key === "aiActionFailed")) m.attentati++;
+      if (controUsa && r.key === "aiActionSucceeded") {
+        if (r.outcome === "crisis") {
+          m.crisi++;
+          if (sim.day - (avvisi.get(r.actor!) ?? -1e9) <= 30) m.crisiAvvisate++;
+        } else colpo = r.action === 15 ? "golpe IA" : "assassinio IA";
+      }
+      if (r.key === "socialHappened" && r.country === player) sociale = true;
       switch (r.key) {
         case "aiActionSucceeded":
         case "aiActionFailed":
@@ -147,9 +221,19 @@ function partita(anno: number, seme: number): Misura {
         case "deployRefused": m.azioni[25]!++; break;
       }
     }
+    // fine nel giorno di un golpe, di un assassinio o di disordini: è la causa
+    if (sim.gameOver === "playerKilled" || sim.gameOver === "playerOusted") m.causa = colpo ?? (sociale ? "disordini" : "nessuna");
     sim.reports.length = 0;
   }
   if (sim.gameOver === "playerConquered") m.usaAnnessi = 1;
+  if (meseVivo) { m.mesi++; m.mesiVivi++; } else if (mese >= 0) m.mesi++;
+  m.anniGiocati = g / 365.25;
+  // la causa: già vista nelle notizie (golpe, assassinio, disordini dello stesso giorno), o dalla fine
+  if (!sim.gameOver) m.causa = "nessuna";
+  else if (sim.gameOver === "electionLost") m.causa = "elezioni";
+  else if (sim.gameOver === "playerConquered") m.causa = "conquista";
+  else if (sim.gameOver === "termsCompleted") m.causa = "mandati";
+  else if (m.causa === "nessuna") m.causa = "impopolarità";
   m.pace /= Math.max(campioni, 1);
   m.pil = pil() / pil0;
   m.paesi = attivi() / paesi0;
@@ -182,7 +266,15 @@ it("taratura dell'IA", { timeout: 3_600_000 }, () => {
       usaAnnessi: somma((m) => m.usaAnnessi), escalation: perAnno((m) => m.escalation),
       etica: [1, 2, 3, 4, 5, 6].map((e) => somma((m) => m.etica[e]!) / ms.length),
       perPartita: ms.map((m) => [m.vittorie, m.atomiche, Number(m.pil.toFixed(2))]),
-      scelte: ["reaction", "decision", "surrender"].map((k) => perAnno((m) => m.scelte[k] ?? 0)),
+      scelte: ["reaction", "decision", "surrender", "counterIntel"].map((k) => perAnno((m) => m.scelte[k] ?? 0)),
+      // le misure del giocatore si dividono per gli anni giocati davvero (le partite possono finire prima)
+      significative: somma((m) => m.significative) / Math.max(somma((m) => m.anniGiocati), 1e-9),
+      mesiVivi: somma((m) => m.mesiVivi) / Math.max(somma((m) => m.mesi), 1),
+      crisi: somma((m) => m.crisi), crisiAvvisate: somma((m) => m.crisiAvvisate), attentati: somma((m) => m.attentati),
+      anniGiocati: media((m) => m.anniGiocati),
+      perTipo: [...ms.reduce((t, m) => { for (const [k, v] of m.perTipo) t.set(k, (t.get(k) ?? 0) + v); return t; }, new Map<string, number>())]
+        .sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, Number((v / Math.max(somma((m) => m.anniGiocati), 1e-9)).toFixed(2))] as const),
+      fini: Object.fromEntries(CAUSE.map((c) => [c, ms.filter((m) => m.causa === c).length])),
       lanci: [...lanci].sort((a, b) => b[1] - a[1]).slice(0, 8),
       conquistatori: [...conquiste].sort((a, b) => b[1] - a[1]).slice(0, 25),
       perAzione: NOMI_AZIONI.map((nome, c) => ({ nome, anno: perAnno((m) => m.azioni[c]!), riuscita: somma((m) => m.azioni[c]!) ? somma((m) => m.riuscite[c]!) / somma((m) => m.azioni[c]!) : 0 })),
@@ -196,7 +288,11 @@ it("taratura dell'IA", { timeout: 3_600_000 }, () => {
     righe.push(`per partita [annessioni, atomiche, PIL]: ${r.perPartita.map((x) => `[${x.join(" ")}]`).join(" ")}`);
     const quota = (codici: number[]) => (codici.reduce((t, c) => t + r.perAzione[c]!.anno, 0) / r.azioniAnno * 100).toFixed(0).padStart(3);
     righe.push(`composizione %: diplomazia ${quota([0, 1, 2, 3, 4, 5, 6, 26])}  economia ${quota([7, 8, 9, 10, 11])}  coperte ${quota([12, 13, 14, 15, 16])}  militari ${quota([17, 18, 19, 20, 21, 25])}  nucleari ${quota([22, 23, 24])}`);
-    righe.push(`pause per il giocatore/anno: allarmi ${fmt(r.scelte[0]!, 2)}  proposte ${fmt(r.scelte[1]!, 2)}  rese ${fmt(r.scelte[2]!, 2)}`);
+    righe.push(`pause per il giocatore/anno: allarmi ${fmt(r.scelte[0]!, 2)}  proposte ${fmt(r.scelte[1]!, 2)}  rese ${fmt(r.scelte[2]!, 2)}  controspionaggio ${fmt(r.scelte[3]!, 2)}`);
+    righe.push(`notizie significative/anno ${fmt(r.significative, 1)}   mesi con almeno una ${(r.mesiVivi * 100).toFixed(0).padStart(3)}%   anni giocati in media ${r.anniGiocati.toFixed(1)}`);
+    righe.push(`  di cui per anno: ${r.perTipo.slice(0, 10).map(([k, v]) => `${k} ${v}`).join(", ")}`);
+    righe.push(`contro il presidente: attentati ${r.attentati}, crisi ${r.crisi} (con avviso CIA ${r.crisiAvvisate})`);
+    righe.push(`fini della partita: ${CAUSE.map((c) => `${c} ${r.fini[c]}`).join(", ")}`);
     righe.push(`attacchi nucleari: ${r.lanci.map(([k, v]) => `${k} ${v}`).join(", ") || "nessuno"}`);
     righe.push(`conquistatori: ${r.conquistatori.map(([k, v]) => `${k} ${v}`).join(", ") || "nessuno"}`);
     righe.push(r.perAzione.filter((a) => a.anno > 0).map((a) => `  ${a.nome.padEnd(18)}${fmt(a.anno, 2)}/anno  riuscita ${(a.riuscita * 100).toFixed(0).padStart(3)}%`).join("\n"));

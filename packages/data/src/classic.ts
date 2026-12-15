@@ -96,6 +96,21 @@ export const classicRules: Rules = {
     attackerLosses: [0.08, 0.05, 0.04, 0.03, 0.02, 0.015, 0.012, 0.009, 0.007, 0.004, 0.003, 0.002, 0.001, 0.0009,
       0.0008, 0.0007, 0.0006, 0.0005, 0.0004, 0.0003, 0.0001],
     projectionShare: 15,
+    projectionCommitment: 0.2,
+    mobilization: { populationShare: 0.03, times: 3, equipment: 0.5 },
+    autoSurrenderAfter: 10,
+  },
+  // ◇ regole nostre per il presidente (audit del dicembre 2026): vedi Rules.player
+  player: {
+    minDefenseRepression: 0.5,
+    coupCrisis: true,
+    crisis: {
+      15: { popularity: 15, ler: 0.7, outcry: 20 },
+      16: { popularity: 10, ler: 0.85, outcry: 10 },
+    },
+    ciaWarningChance: 75,
+    counterIntel: { enabled: true, securityBase: 30, securityPerLer: 50, securityCost: 1, exposeBase: 35, exposePerInfluence: 2 },
+    unpopularityCheck: "falling",
   },
   // APPACT.FIL: per codice d'azione subita, tre righe (gravità della risposta) di cinque risposte
   retaliation: {

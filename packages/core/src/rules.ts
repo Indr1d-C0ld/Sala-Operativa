@@ -89,6 +89,77 @@ export interface Rules {
     attackerLosses: number[];
     /** ◇ Quota militare oltre la quale si invade anche senza confine comune. */
     projectionShare: number;
+    /**
+     * ◇ Quota dell'esercito in patria che porta chi invade oltremare grazie a `projectionShare`,
+     * senza contingenti schierati presso il bersaglio. Prima l'invasione partiva con 0 soldati e
+     * veniva respinta il giorno dopo. 0: l'invasione è rifiutata (`noTroops`) finché non si
+     * schierano truppe vicine (azione 25).
+     */
+    projectionCommitment: number;
+    /**
+     * ◇ Mobilitazione generale del giocatore quando cede la difesa del suo paese: a ogni ordine
+     * entrano nell'esercito `populationShare / times` abitanti, al più `times` volte per guerra.
+     * Le reclute portano con sé `equipment` della spesa per soldato del loro lato. Prima la
+     * scelta mandava al fronte le truppe "rimaste in patria", che erano già al fronte: 0 soldati.
+     */
+    mobilization: { populationShare: number; times: number; equipment: number };
+    /**
+     * ◇ Dopo quante volte la difesa del paese del giocatore cede senza che lui si arrenda (resa
+     * chiesta e respinta, o mobilitazione) il paese si arrende da solo. 0: mai (la richiesta
+     * tornerebbe ogni giorno, come prima).
+     */
+    autoSurrenderAfter: number;
+  };
+
+  /** Il presidente e il suo paese: regole nostre (◇) dall'audit del dicembre 2026, ognuna disattivabile. */
+  player: {
+    /**
+     * ◇ Nella difesa contro sabotaggio, colpo di stato e assassinio (azioni 14–16) la
+     * repressione del paese del giocatore vale almeno questo. Con etica 6 la repressione degli
+     * Stati Uniti è 0, la difesa dell'originale vale 0 (`|| 1e-13`) e la soglia sale al tetto:
+     * 29% per il golpe, 20,5% per l'assassinio. 0: regola spenta.
+     */
+    minDefenseRepression: number;
+    /**
+     * ◇ Un colpo di stato o un assassinio riuscito contro il giocatore apre una crisi invece di
+     * chiudere la partita: il regime non cambia, e popolarità e LER calano mentre il malcontento
+     * sale (`crisis`). false: regola classica, la partita finisce.
+     */
+    coupCrisis: boolean;
+    /** Effetti della crisi per codice (15 golpe, 16 assassinio): punti di popolarità persi, fattore del LER, punti di malcontento. */
+    crisis: Record<number, { popularity: number; ler: number; outcry: number }>;
+    /**
+     * ◇ Probabilità % dell'avviso CIA quando una campagna coperta (sabotaggio, golpe,
+     * assassinio) prende di mira il giocatore. Fra paesi IA resta il 40% dell'originale.
+     */
+    ciaWarningChance: number;
+    /**
+     * ◇ Controspionaggio: all'avviso CIA di un'operazione contro di lui il giocatore sceglie
+     * (`PendingChoice` "counterIntel", solo se l'interfaccia lo dichiara con l'opzione
+     * `counterIntel` della simulazione):
+     *  - "security", stretta sulla sicurezza: l'operazione è sventata se rand(1,100) ≤
+     *    securityBase + securityPerLer·LER; costa `securityCost` punti di popolarità;
+     *  - "expose", denuncia pubblica: chi prepara l'operazione rinuncia se rand(1,100) ≤
+     *    exposeBase + exposePerInfluence·(influenza nostra − sua), fra 5 e 90; se rinuncia perde
+     *    LER, altrimenti lo perde il giocatore;
+     *  - "none": nulla.
+     * enabled false: nessuna scelta.
+     */
+    counterIntel: {
+      enabled: boolean;
+      securityBase: number;
+      securityPerLer: number;
+      securityCost: number;
+      exposeBase: number;
+      exposePerInfluence: number;
+    };
+    /**
+     * ◇ Controllo dell'impopolarità (sotto il 15%): "daily" ogni giorno, come lo si leggeva
+     * prima (con il 10% si cade al 70% al giorno); "falling" quando la popolarità scende sotto
+     * il 15%, come il messaggio dell'originale "has just fallen below", e poi una volta al mese
+     * finché ci resta.
+     */
+    unpopularityCheck: "daily" | "falling";
   };
 
   /**

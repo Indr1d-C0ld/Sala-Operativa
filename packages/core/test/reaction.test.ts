@@ -59,10 +59,11 @@ describe.skipIf(!existsSync(PACK))("reazione del giocatore", () => {
       const copy = Simulation.load(sim.save(), rules);
       expect(copy.pending).toEqual(p);                                  // la scelta in attesa si salva
       if (p.kind === "reaction") {
-        const from = sim.reports.length;
+        const before = sim.reports.at(-1);
         const out = sim.react("protest");
         expect(out).not.toBeNull();
-        const keys = sim.reports.slice(from).map((r) => r.key);
+        // le notizie dopo la scelta (l'archivio tiene le ultime 5000: si cerca dall'ultima di prima)
+        const keys = sim.reports.slice(sim.reports.lastIndexOf(before!) + 1).map((r) => r.key);
         expect(keys.some((k) => k === "reactionPrevented" || k === "reactionFailed")).toBe(true);
       } else if (p.kind === "decision") {
         expect(p.code).toBeGreaterThanOrEqual(0);

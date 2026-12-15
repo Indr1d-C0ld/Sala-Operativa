@@ -143,9 +143,12 @@ describe.skipIf(!existsSync(PACK))("turno IA su un mondo generato", () => {
     const sim = new Simulation({ world: x, rules, seed: 2, start: new Date(Date.UTC(2026, 0, 1)), player: us });
     sim.queue.push({ kind: "action", actor: ch, target: br, code: 21, day: sim.day + 1, hour: 0 });
     sim.advanceDay();
-    expect(sim.reports.map((r) => r.key)).not.toContain("warStarted");
+    const keys = sim.reports.map((r) => r.key);
+    expect(keys).not.toContain("warStarted");
+    // lo schieramento parte entro poche ore, quindi oggi stesso; il nuovo tentativo resta in coda
+    expect(keys.some((k) => k === "troopsDeployed" || k === "deployRefused" || k === "troopsIncreased")).toBe(true);
     const queued = sim.queue.filter((e) => e.kind === "action" && e.actor === ch && e.target === br);
-    expect(queued.map((e) => (e.kind === "action" ? e.code : -1)).sort()).toEqual([21, 25]);
+    expect(queued.map((e) => (e.kind === "action" ? e.code : -1))).toEqual([21]);
     const retry = queued.find((e) => e.kind === "action" && e.code === 21)!;
     expect(retry.day - sim.day).toBe(14);
   });

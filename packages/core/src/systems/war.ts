@@ -21,7 +21,13 @@ import { deploymentsIn, hasForwardTroops, homeTroops, releaseDeployments } from 
  *    25), oppure una quota militare ≥ projectionShare (nei fatti solo gli Stati Uniti);
  *  - i terzi entrano senza il tiro dell'originale; i contingenti senza squadra già nel paese
  *    invaso lo difendono;
- *  - negoziato di pace: soglia min(100·LER, 10 + 10·relazione + (100 − forza minore)/2).
+ *  - negoziato di pace: soglia min(100·LER, 10 + 10·relazione + (100 − forza minore)/2);
+ *  - chi invade oltremare per proiezione, senza contingenti vicini, porta una quota
+ *    (`projectionCommitment`) dell'esercito in patria; senza soldati l'invasione è rifiutata;
+ *  - mobilitazione generale del giocatore difensore (`mobilization`) e resa automatica dopo
+ *    `autoSurrenderAfter` cedimenti;
+ *  - l'annessione (`annex`) azzera del tutto il paese annesso: forze, testate, contingenti e
+ *    guerre in cui combatteva.
  */
 const ROW_LIMITS = [0.86, 0.72, 0.58, 0.44, 0.3, 0.16, 0.02, 0.01, 0.005, 0.0025, 0.0012, 0.0006, 0.0003,
   0.00015, 8e-5, 4e-5, 2e-5, 1e-5, 5e-6, 2.5e-6];
@@ -80,10 +86,15 @@ function forwardOf(w: WorldState, a: number, t: number, day: number): Deployment
   return w.deployments.filter((d) => d.owner === a && near.has(d.location) && d.arrive <= day);
 }
 
-/** Truppe che `a` porta contro `t`: l'esercito in patria se confina, più i contingenti nella zona. */
-function commitment(w: WorldState, a: number, t: number, day: number): number {
+/**
+ * Truppe che `a` porta contro `t`: l'esercito in patria se confina, più i contingenti nella zona;
+ * oltremare senza contingenti, con la quota di proiezione, una parte dell'esercito in patria (◇).
+ */
+export function invasionTroops(w: WorldState, rules: Rules, a: number, t: number, day: number): number {
   const forward = forwardOf(w, a, t, day).reduce((s, d) => s + d.troops, 0);
-  return ((w.neighbours[a] ?? []).includes(t) ? homeTroops(w, a) : 0) + forward;
+  if ((w.neighbours[a] ?? []).includes(t)) return homeTroops(w, a) + forward;
+  if (forward >= 1) return forward;
+  return w.countries[a]!.milShare >= rules.war.projectionShare ? homeTroops(w, a) * rules.war.projectionCommitment : 0;
 }
 
 /** Aggiunge un paese a un lato già formato. */
@@ -106,7 +117,7 @@ export function startWar(w: WorldState, rules: Rules, a: number, t: number, day 
   const T = w.countries[t]!;
   const existing = w.wars.find((x) => x.theater === t);
   if (existing) {
-    if (!existing.sides[0].countries.includes(a)) join(w, existing.sides[0], a, commitment(w, a, t, day));
+    if (!existing.sides[0].countries.includes(a)) join(w, existing.sides[0], a, invasionTroops(w, rules, a, t, day));
     return existing;
   }
   // chi invade un paese della squadra che guida: il paese ne esce, e chi attacca si incattivisce
@@ -117,7 +128,7 @@ export function startWar(w: WorldState, rules: Rules, a: number, t: number, day 
   }
   const id = w.wars.reduce((m, x) => Math.max(m, x.id), 0) + 1;
   const attackers = [a];
-  const attackTroops = [commitment(w, a, t, day)];
+  const attackTroops = [invasionTroops(w, rules, a, t, day)];
   const defenders = [t];
   const defendTroops = [homeTroops(w, t)];
   const zone = new Set([t, ...(w.neighbours[t] ?? [])]);
@@ -263,28 +274,19 @@ export function warTick(w: WorldState, rules: Rules, rng: Rng, war: War): 0 | 1 
 
 /**
  * Chiude una guerra. `loser` = lato sconfitto, o null per una pace negoziata. Se perdono i
- * difensori il teatro è annesso dal primo attaccante.
+ * difensori il teatro è annesso dal primo attaccante (`annex`), a meno che questi non sia
+ * stato a sua volta annesso: allora (◇) è una pace. Le altre guerre che l'annessione chiude
+ * finiscono in `ended`.
  */
-export function endWar(w: WorldState, war: War, loser: 0 | 1 | null): Deployment[] {
+export function endWar(w: WorldState, war: War, loser: 0 | 1 | null, ended: War[] = []): Deployment[] {
+  if (loser === 1 && !w.countries[war.sides[0].countries[0]!]?.econPower) loser = null;
   const winners = loser === null ? [] : war.sides[1 - loser]!.countries;
   const losers = loser === null ? [] : war.sides[loser]!.countries;
   // contingenti del fronte: chi ha perso si arrende, gli altri tornano a casa
   const surrendered = releaseDeployments(w, [war.theater, ...(w.neighbours[war.theater] ?? [])],
     [...war.sides[0].countries, ...war.sides[1].countries], losers);
-  if (loser === 1) {
-    const conqueror = w.countries[war.sides[0].countries[0]!]!;
-    const T = w.countries[war.theater]!;
-    conqueror.econPower += T.econPower;
-    conqueror.milSpend += T.milSpend;
-    conqueror.population += T.population;
-    T.ambition = conqueror.ambition;
-    T.ethic = conqueror.ethic;
-    T.econPower = 0;
-    T.milSpend = 0;
-    T.population = 0;
-    T.troops = 0;
-    T.controlledBy = war.sides[0].countries[0]!;
-  }
+  w.wars = w.wars.filter((x) => x !== war);
+  if (loser === 1) surrendered.push(...annex(w, war.sides[0].countries[0]!, war.theater, ended));
   for (const i of [...war.sides[0].countries, ...war.sides[1].countries]) {
     const c = w.countries[i]!;
     if (losers.includes(i)) c.ler = Math.max(0, c.ler - 0.1);
@@ -295,8 +297,73 @@ export function endWar(w: WorldState, war: War, loser: 0 | 1 | null): Deployment
     w.worldPeace += (c.peace * c.influence) / 100;
   }
   w.worldPeace = clamp(w.worldPeace, 1, 6);
-  w.wars = w.wars.filter((x) => x !== war);
   return surrendered;
+}
+
+/**
+ * Annessione (FUN_5db5_2ef9, ◇ completata): chi conquista prende PIL, spesa militare e
+ * popolazione del paese `t`, che si azzera del tutto: esercito, potere militare e nucleare,
+ * testate, quote e influenza. I suoi contingenti all'estero si arrendono, quelli stranieri sul
+ * suo suolo tornano a casa; esce da ogni altra guerra, e quelle rimaste senza attaccanti
+ * finiscono in pace (in `ended`). Restituisce i contingenti arresi.
+ */
+export function annex(w: WorldState, conqueror: number, t: number, ended: War[] = []): Deployment[] {
+  const C = w.countries[conqueror]!;
+  const T = w.countries[t]!;
+  C.econPower += T.econPower;
+  C.milSpend += T.milSpend;
+  C.population += T.population;
+  T.ambition = C.ambition;
+  T.ethic = C.ethic;
+  for (const k of ["econPower", "milSpend", "population", "troops", "milPower", "nucSpend", "nucPower", "nucLevel", "warheads",
+    "milShare", "econShare", "nucShare", "influence", "regInfluence", "regMilShare", "regEconShare", "socialSpending"] as const) T[k] = 0;
+  T.team = 0;
+  T.controlledBy = conqueror;
+  const surrendered = w.deployments.filter((d) => d.owner === t);
+  w.deployments = w.deployments.filter((d) => d.owner !== t && d.location !== t);
+  for (const other of [...w.wars]) {
+    if (other.theater === t) {
+      w.wars = w.wars.filter((x) => x !== other);
+      ended.push(other);
+      continue;
+    }
+    for (const side of other.sides) {
+      const k = side.countries.indexOf(t);
+      if (k < 0) continue;
+      side.troops = Math.max(0, side.troops - side.contributions[k]!);
+      side.countries.splice(k, 1);
+      side.contributions.splice(k, 1);
+    }
+    if (!other.sides[0].countries.length) {
+      endWar(w, other, null, ended);
+      ended.push(other);
+    }
+  }
+  return surrendered;
+}
+
+/**
+ * Mobilitazione generale (◇ `rules.war.mobilization`) del paese `i` in guerra: nuove reclute
+ * dalla popolazione entrano nell'esercito e al fronte. Restituisce quante, 0 se gli ordini
+ * possibili sono finiti.
+ */
+export function mobilize(w: WorldState, rules: Rules, war: War, i: number): number {
+  const m = rules.war.mobilization;
+  const done = war.mobilized ?? 0;
+  const side = war.sides.find((s) => s.countries.includes(i));
+  if (!side || done >= m.times || m.times <= 0) return 0;
+  const C = w.countries[i]!;
+  const extra = Math.round((C.population * m.populationShare) / m.times);
+  war.mobilized = done + 1;
+  if (extra < 1) return 0;
+  const perSoldier = side.force ? side.spending / side.force : 0;
+  C.troops += extra;
+  side.contributions[side.countries.indexOf(i)]! += extra;
+  side.troops += extra;
+  side.force += extra;
+  side.spending += extra * perSoldier * m.equipment;
+  side.reserves = Math.max(side.force - side.troops, 0);
+  return extra;
 }
 
 /** Soglia del negoziato di pace (◇ l'originale, FUN_6318_278b, non è decifrato). */

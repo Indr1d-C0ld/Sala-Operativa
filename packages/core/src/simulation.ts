@@ -3,8 +3,8 @@ import type { Rules } from "./rules.js";
 import type { WorldState } from "./types.js";
 import { ACTIONS, actionRefusal, performAction, type ActionOutcome, type ActionRefusal } from "./systems/actions.js";
 import { planAiTurn } from "./systems/ai.js";
-import { endWar, peaceThreshold, reinforce, startWar, warOf, warTick } from "./systems/war.js";
-import { defaultContingent, deployTroops, growDeployments, hasForwardTroops, homeTroops } from "./systems/troops.js";
+import { endWar, mobilize, peaceThreshold, reinforce, startWar, warOf, warTick } from "./systems/war.js";
+import { defaultContingent, deployTroops, growDeployments, hasForwardTroops } from "./systems/troops.js";
 import { relationLevel } from "./systems/relation.js";
 import { DISASTER_TYPES, strikeDisaster } from "./systems/disasters.js";
 import { deterrent, donorReactions, globalEffects, hasNukes, nuclearStrike, regionalFallout, warEscalation } from "./systems/nuclear.js";
@@ -76,6 +76,12 @@ export interface Report {
   stage?: number;
   /** Codice dell'azione, per actionSucceeded/actionFailed (country è il bersaglio). */
   action?: number;
+  /**
+   * Esito particolare, per le notizie che riguardano il giocatore: "crisis" su un golpe o un
+   * assassinio riuscito contro di lui che non chiude la partita (◇ `rules.player.coupCrisis`;
+   * `value` = punti di popolarità persi); "foiled" su un'operazione sventata dal controspionaggio.
+   */
+  outcome?: "crisis" | "foiled";
   /** Valori numerici della notizia (disastri: vittime, danni in $, magnitudo). */
   value?: number;
   value2?: number;
@@ -89,13 +95,34 @@ export type PendingChoice =
   | { kind: "reaction"; actor: number; target: number; code: number; amount?: number }
   | { kind: "decision"; actor: number; code: number }
   /** La difesa degli Stati Uniti cede: chiedere la resa, rinforzare o arrendersi (decide il giocatore). */
-  | { kind: "surrender"; war: number; actor: number };
+  | { kind: "surrender"; war: number; actor: number }
+  /**
+   * ◇ Avviso CIA: `actor` prepara contro il giocatore l'operazione `code` (14 sabotaggio, 15
+   * colpo di stato, 16 assassinio), prevista per il giorno `due`. Si risponde con
+   * `decideCounterIntel`. Compare solo con l'opzione `counterIntel` della simulazione.
+   */
+  | { kind: "counterIntel"; actor: number; code: number; due: number };
 
 /** Scelte quando cede la difesa degli Stati Uniti: chiedere la resa, rinforzare, arrendersi. */
 export type SurrenderChoice = "demand" | "troops" | "surrender";
 
-/** Passi del giorno corrente ancora da eseguire dopo una scelta del giocatore. */
-interface DayRest { aiTurn: boolean; month: boolean; year: boolean }
+/** ◇ Risposte all'avviso CIA: nulla, stretta sulla sicurezza interna, denuncia pubblica. */
+export const COUNTER_INTEL_CHOICES = ["none", "security", "expose"] as const;
+export type CounterIntelChoice = (typeof COUNTER_INTEL_CHOICES)[number];
+
+/** Esito del controspionaggio: soglia e tiro (null per "none"), operazione sventata. */
+export interface CounterIntelOutcome {
+  choice: CounterIntelChoice;
+  foiled: boolean;
+  threshold: number | null;
+  roll: number | null;
+}
+
+/**
+ * Passi del giorno corrente ancora da eseguire dopo una scelta del giocatore. `election` e
+ * `disaster` mancano nei salvataggi più vecchi, dove quei passi venivano già fatti.
+ */
+interface DayRest { aiTurn: boolean; month: boolean; year: boolean; election?: boolean; disaster?: boolean }
 
 export interface SimulationOptions {
   world: WorldState;
@@ -116,6 +143,11 @@ export interface SimulationOptions {
   elections?: boolean;
   /** Disastri naturali e incidenti (disattivabili come nell'originale). Predefinito: sì. */
   disasters?: boolean;
+  /**
+   * L'interfaccia sa rispondere alla scelta di controspionaggio (`PendingChoice` "counterIntel"):
+   * solo allora l'avviso CIA di un'operazione contro il giocatore ferma il tempo. Predefinito: no.
+   */
+  counterIntel?: boolean;
 }
 
 /** Stato completo serializzabile: salvataggi e replay. */
@@ -134,6 +166,8 @@ export interface SimulationSnapshot {
   elections?: boolean;
   terms?: number;
   disasters?: boolean;
+  counterIntel?: boolean;
+  lastPopularity?: number;
 }
 
 /**
@@ -161,6 +195,10 @@ export class Simulation {
   elections = true;
   terms = 1;
   disasters = true;
+  /** L'avviso CIA contro il giocatore apre la scelta di controspionaggio (vedi le opzioni). */
+  counterIntel = false;
+  /** Popolarità al controllo di ieri: il calo sotto il 15% fa scattare quello dell'impopolarità. */
+  private lastPopularity = 100;
 
   constructor(o: SimulationOptions) {
     this.world = o.world;
@@ -172,6 +210,8 @@ export class Simulation {
     if (o.player >= 0) this.budget = o.budget ?? initialBudget(o.world.countries[o.player]!);
     this.elections = (o.elections ?? true) && o.player >= 0;
     this.disasters = o.disasters ?? true;
+    this.counterIntel = (o.counterIntel ?? false) && this.interactive && this.rules.player.counterIntel.enabled;
+    this.lastPopularity = this.budget?.popularity ?? 100;
   }
 
   /** Quello che i consiglieri sanno della partita (vedi systems/advisors.ts). */
@@ -246,61 +286,76 @@ export class Simulation {
     const before = this.date;
     this.day += 1;
     const after = this.date;
-    const rest = {
+    // elezioni e disastri stanno nel resto della giornata: se una guerra chiede una scelta al
+    // giocatore, aspettano la sua risposta
+    this.rest = {
       aiTurn: this.day % this.rules.ai.turnEveryDays === 0,
       month: after.getUTCMonth() !== before.getUTCMonth(),
       year: after.getUTCFullYear() !== before.getUTCFullYear(),
+      election: true,
+      disaster: true,
     };
-    this.rest = rest;
     if (this.day % this.rules.war.tickEveryDays === 0) this.warTicks();
     if (this.gameOver) return;
-    this.electionCheck();
-    if (this.gameOver) return;
-    this.disasterCheck();
     this.continueDay();
   }
 
-  /** Un tick per ogni guerra in corso; le rese chiudono la guerra (annessione se perde chi difende). */
+  /**
+   * Un tick per ogni guerra in corso; le rese chiudono la guerra (annessione se perde chi
+   * difende). Se cede la difesa del giocatore decide lui, ma le altre guerre continuano.
+   */
   private warTicks(): void {
     for (const war of [...this.world.wars]) {
+      if (!this.world.wars.includes(war)) continue;          // chiusa da un'annessione in questo giro
       for (const j of reinforce(this.world, war, this.day)) this.report({ key: "warJoined", actor: j, country: war.theater });
       const loser = warTick(this.world, this.rules, this.rng, war);
       if (loser === null) {
-        // chi sta perdendo e ha l'atomica può usarla, entro poche ore
-        const esc = warEscalation(this.world, this.rng, war);
+        // chi sta perdendo e ha l'atomica può usarla, entro poche ore (mai il giocatore da solo)
+        const esc = warEscalation(this.world, this.rng, war, this.player);
         if (esc) this.queueAction(esc.actor, esc.target, 24, 0, this.rng.int(1, 5), Math.trunc(this.world.countries[esc.actor]!.ambition));
         continue;
       }
-      const attacker = war.sides[0].countries[0]!;
-      // se cede la difesa degli Stati Uniti decide il giocatore (resa o mobilitazione)
+      // se cede la difesa degli Stati Uniti decide il giocatore (resa o mobilitazione), finché
+      // (◇) non si arrende da solo dopo troppi cedimenti
       if (loser === 1 && war.theater === this.player && this.interactive) {
-        this.pending = { kind: "surrender", war: war.id, actor: attacker };
-        return;
+        const limit = this.rules.war.autoSurrenderAfter;
+        if (!(limit > 0 && (war.refusals ?? 0) >= limit)) {
+          this.pending ??= { kind: "surrender", war: war.id, actor: war.sides[0].countries[0]! };
+          continue;
+        }
       }
       this.finishWar(war, loser);
       if (this.gameOver) return;
     }
   }
 
-  /** Chiude una guerra con le sue notizie: vittoria o difesa riuscita, contingenti arresi, annessione. */
+  /**
+   * Chiude una guerra con le sue notizie: vittoria o difesa riuscita, contingenti arresi,
+   * annessione, e le guerre che l'annessione chiude (chi le aveva aperte non c'è più).
+   */
   private finishWar(war: import("./types.js").War, loser: 0 | 1): void {
-    {
-      const attacker = war.sides[0].countries[0]!;
-      this.report({ key: loser === 1 ? "warWon" : "warRepelled", actor: attacker, country: war.theater });
-      // la vittoria porta 10 punti di popolarità (FUN_5db5_3cd2); la sconfitta li toglie (◇)
-      const playerSide = war.sides.findIndex((side) => side.countries.includes(this.player));
-      if (playerSide >= 0) this.popularity(playerSide === loser ? -10 : 10);
-      for (const d of endWar(this.world, war, loser)) this.report({ key: "troopsSurrendered", actor: d.owner, country: d.location });
-      // il paese del giocatore annesso: fine della presidenza
-      if (this.player >= 0 && !this.world.countries[this.player]!.econPower) this.endGame("playerConquered");
+    const attacker = war.sides[0].countries[0]!;
+    // un attaccante già annesso non vince: la guerra finisce senza annessione (◇)
+    const won = loser === 1 && this.world.countries[attacker]!.econPower > 0;
+    this.report({ key: won ? "warWon" : "warRepelled", actor: attacker, country: war.theater });
+    // la vittoria porta 10 punti di popolarità (FUN_5db5_3cd2); la sconfitta li toglie (◇)
+    const playerSide = war.sides.findIndex((side) => side.countries.includes(this.player));
+    if (playerSide >= 0 && (won || loser === 0)) this.popularity(playerSide === loser ? -10 : 10);
+    const ended: import("./types.js").War[] = [];
+    for (const d of endWar(this.world, war, won ? 1 : loser === 1 ? null : loser, ended)) {
+      this.report({ key: "troopsSurrendered", actor: d.owner, country: d.location });
     }
+    for (const x of ended) this.report({ key: "warRepelled", actor: war.theater, country: x.theater });
+    // il paese del giocatore annesso: fine della presidenza
+    if (this.player >= 0 && !this.world.countries[this.player]!.econPower) this.endGame("playerConquered");
   }
 
   /**
    * La difesa degli Stati Uniti cede (5825:433e e seguenti): la guerra non finisce e il gioco si
    * ferma. Il giocatore può chiedere la resa all'avversario (◇ con la soglia del negoziato di
-   * pace), mandare al fronte le truppe rimaste in patria, o arrendersi (annessione, fine della
-   * partita). Nell'originale non c'è una mobilitazione generale.
+   * pace), ordinare la mobilitazione generale (◇ `rules.war.mobilization`: nuove reclute dalla
+   * popolazione, poche volte per guerra), o arrendersi (annessione, fine della partita). Ogni
+   * risposta che non chiude la guerra conta per la resa automatica (`autoSurrenderAfter`).
    */
   decideSurrender(choice: SurrenderChoice): void {
     const p = this.pending;
@@ -314,14 +369,13 @@ export class Simulation {
         if (this.rng.int(1, 100) < peaceThreshold(w, this.rules, this.player, war, this.rng.int(0, 3))) {
           this.report({ key: "peaceNegotiated", actor: this.player, country: war.theater });
           endWar(w, war, null);
-        } else this.report({ key: "surrenderDemandRefused", actor: p.actor, country: this.player });
+        } else {
+          war.refusals = (war.refusals ?? 0) + 1;
+          this.report({ key: "surrenderDemandRefused", actor: p.actor, country: this.player });
+        }
       } else {
-        const def = war.sides[1];
-        const k = def.countries.indexOf(this.player);
-        const extra = Math.max(0, homeTroops(w, this.player) - (k >= 0 ? def.contributions[k]! : 0));
-        if (k >= 0) def.contributions[k] = def.contributions[k]! + extra;
-        def.troops += extra;
-        this.report({ key: "mobilization", country: this.player, value: Math.round(extra) });
+        war.refusals = (war.refusals ?? 0) + 1;
+        this.report({ key: "mobilization", country: this.player, value: mobilize(w, this.rules, war, this.player) });
       }
     }
     if (!this.gameOver) this.continueDay();
@@ -397,7 +451,7 @@ export class Simulation {
       if (target !== this.player) for (const [c, d] of strike.retaliation) this.queueAction(target, actor, c, d);
       return { code, actor, target, threshold: null, roll: null, success: true };
     }
-    const out = performAction(w, this.rules, this.rng, actor, target, code, funding);
+    const out = performAction(w, this.rules, this.rng, actor, target, code, funding, undefined, this.player);
     if (code === 17 && out.success) {
       const war = warOf(w, target);
       if (war) {
@@ -409,18 +463,35 @@ export class Simulation {
     return out;
   }
 
-  /** Esegue il resto del giorno; si ferma se un evento chiede una scelta al giocatore. */
+  /**
+   * Esegue il resto del giorno (elezioni, disastri, eventi in coda, impopolarità, turno IA, fine
+   * mese e anno); si ferma se un evento chiede una scelta al giocatore.
+   */
   private continueDay(): void {
-    if (this.pending) return;
+    // a partita finita il resto della giornata non avviene
+    if (this.pending || this.gameOver) return;
+    const day = this.rest;
+    if (day?.election) {
+      day.election = false;
+      this.electionCheck();
+      if (this.gameOver) return;
+    }
+    if (day?.disaster) {
+      day.disaster = false;
+      this.disasterCheck();
+    }
     this.processEvents();
     if (this.pending || !this.rest) return;
     const r = this.rest;
     this.rest = null;
-    // a partita finita il resto della giornata non avviene
     if (this.gameOver) return;
-    // ogni giorno, sotto il 15% di popolarità, il presidente rischia la destituzione o l'assassinio
+    // sotto il 15% di popolarità il presidente rischia la destituzione o l'assassinio: ogni giorno,
+    // o (◇ "falling") quando la popolarità scende sotto il 15% e poi una volta al mese
     if (this.budget) {
-      const fall = unpopularityCheck(this.rng, this.budget.popularity, this.world.countries[this.player]!.ethic);
+      const pop = this.budget.popularity;
+      const due = pop < 15 && (this.rules.player.unpopularityCheck === "daily" || this.lastPopularity >= 15 || r.month);
+      this.lastPopularity = pop;
+      const fall = due ? unpopularityCheck(this.rng, pop, this.world.countries[this.player]!.ethic) : null;
       if (fall) return this.endGame(fall === "killed" ? "playerKilled" : "playerOusted");
     }
     if (r.aiTurn) {
@@ -484,7 +555,8 @@ export class Simulation {
    * nell'originale). Se non è ammessa restituisce il motivo e non tira dadi.
    */
   act(code: number, target: number, funding = 0): ActionOutcome | ActionRefusal {
-    if (this.gameOver) return "inactive";
+    // a partita finita, o mentre una scelta aspetta risposta, il giocatore non agisce
+    if (this.gameOver || this.pending) return "inactive";
     const refusal = actionRefusal(this.world, this.rules, this.player, target, code, this.day);
     if (refusal) return refusal;
     const before = { aff: affinity(this.rules, this.world.countries[this.player]!, this.world.countries[target]!)[1], infl: this.world.countries[target]!.influence };
@@ -570,56 +642,111 @@ export class Simulation {
   /**
    * Sabotaggio, colpo di stato e assassinio dell'IA sono una campagna (b442:21f6 e seguenti):
    * spionaggio (49%, solo i donatori), armi ai ribelli entro 4 giorni (40%), una condanna fra 3 e
-   * 6 giorni (80%), un avviso CIA fra 7 e 14 giorni (40%), e l'operazione fra 15 e 25 giorni.
+   * 6 giorni (80%), un avviso CIA fra 7 e 14 giorni (40%; ◇ `rules.player.ciaWarningChance`
+   * contro il giocatore), e l'operazione fra 15 e 25 giorni.
    * ◇ Per colpo di stato e assassinio l'originale segue lo stesso schema con piccole differenze
    * non trascritte.
    */
   private covertCampaign(actor: number, target: number, code: number): void {
     const rng = this.rng;
     const hour = () => rng.int(0, 23);
+    const warning = target === this.player ? this.rules.player.ciaWarningChance : 40;
     if (this.world.donors.includes(actor) && rng.int(1, 100) <= 49) this.queueAction(actor, target, 13, 0, hour());
     if (rng.int(1, 100) <= 40) this.queueAction(actor, target, 12, rng.int(0, 4), hour());
     if (rng.int(1, 100) <= 80) this.queueAction(actor, target, 6, rng.int(3, 6), hour());
-    if (rng.int(1, 100) <= 40) this.queue.push({ kind: "cia", actor, target, code, day: this.day + rng.int(7, 14), hour: hour() });
+    if (rng.int(1, 100) <= warning) this.queue.push({ kind: "cia", actor, target, code, day: this.day + rng.int(7, 14), hour: hour() });
     this.queueAction(actor, target, code, rng.int(15, 25), hour());
   }
 
-  /** Esegue un'azione IA in coda. Quelle del modulo guerra non ancora portato non hanno effetto. */
+  /** L'operazione coperta `code` di `actor` contro il giocatore ancora in coda (la prima), o -1. */
+  private queuedOperation(actor: number, code: number): number {
+    let best = -1;
+    this.queue.forEach((e, k) => {
+      if (e.kind !== "action" || e.actor !== actor || e.target !== this.player || e.code !== code) return;
+      const b = this.queue[best];
+      if (!b || e.day < b.day || (e.day === b.day && e.hour < b.hour)) best = k;
+    });
+    return best;
+  }
+
+  /**
+   * ◇ Risposta del giocatore all'avviso CIA di un'operazione contro di lui (`rules.player.
+   * counterIntel`): con "security" o "expose" l'operazione in coda può essere sventata, e allora
+   * esce dalla coda con la notizia `aiActionFailed` (outcome "foiled").
+   */
+  decideCounterIntel(choice: CounterIntelChoice): CounterIntelOutcome | null {
+    const p = this.pending;
+    if (!p || p.kind !== "counterIntel") return null;
+    this.pending = null;
+    const ci = this.rules.player.counterIntel;
+    const P = this.world.countries[this.player]!;
+    const A = this.world.countries[p.actor]!;
+    const out: CounterIntelOutcome = { choice, foiled: false, threshold: null, roll: null };
+    if (choice === "security") {
+      out.threshold = ci.securityBase + ci.securityPerLer * P.ler;
+      this.popularity(-ci.securityCost);
+    } else if (choice === "expose") {
+      out.threshold = Math.min(90, Math.max(5, ci.exposeBase + ci.exposePerInfluence * (P.influence - A.influence)));
+    }
+    if (out.threshold !== null) {
+      out.roll = this.rng.int(1, 100);
+      out.foiled = out.roll <= out.threshold;
+      if (choice === "expose") {
+        // la denuncia smaschera chi trama, o se cade nel vuoto indebolisce chi l'ha fatta
+        if (out.foiled) A.ler = Math.max(0.01, A.ler * 0.95);
+        else P.ler = Math.max(0.01, P.ler * 0.98);
+      }
+    }
+    const k = out.foiled ? this.queuedOperation(p.actor, p.code) : -1;
+    if (k >= 0) {
+      this.queue.splice(k, 1);
+      this.report({ key: "aiActionFailed", actor: p.actor, country: this.player, action: p.code, outcome: "foiled" });
+    } else out.foiled = false;
+    this.continueDay();
+    return out;
+  }
+
+  /**
+   * Esegue un'azione IA in coda. Quelle del modulo guerra non ancora portato non hanno effetto.
+   * Prima i controlli, poi (una volta sola per aggressione) la reazione del giocatore: un'azione
+   * che non può avvenire non lo disturba e non gli costa nulla. Un'invasione oltremare senza
+   * truppe vicine chiede la reazione all'inizio; lo schieramento che la prepara e il nuovo
+   * tentativo dopo 14 giorni (`amount` = RETRY) non la chiedono più.
+   */
   private runAiAction(actor: number, target: number, code: number, reacted = false, amount?: number): void {
     const w = this.world;
+    // il giocatore non agisce mai da solo: le sue azioni passano da act()
+    if (actor === this.player) return;
     if (!w.countries[actor]!.econPower || !w.countries[target]!.econPower) return;
-    const hostileDeployment = code !== 25 || relationLevel(w, this.rules, actor, target, 0) < 5;
-    if (this.interactive && !reacted && REACTION_CODES.has(code) && hostileDeployment) {
-      this.pending = { kind: "reaction", actor, target, code, ...(amount !== undefined ? { amount } : {}) };
-      return;
-    }
     if (this.interactive && target === this.player && DECISION_CODES.has(code)) {
       this.pending = { kind: "decision", actor, code };
       return;
     }
     if (!ACTIONS.some((a) => a.code === code && !a.needsWar)) return;
-    if (code === 21 && actor !== this.player && amount !== RETRY
-      && !(w.neighbours[actor] ?? []).includes(target) && !hasForwardTroops(w, actor, target, this.day)) {
-      // senza truppe vicine l'IA prima le schiera, poi ritenta l'invasione dopo 14 giorni (854f_246c)
-      this.queueAction(actor, target, 25, 0, this.rng.int(0, 23));
-      this.queueAction(actor, target, 21, 14, 0, RETRY);
-      return;
-    }
-    const refusal = actionRefusal(w, this.rules, actor, target, code, this.day);
-    if (refusal === "cannotInvade") {
-      // invasione non fattibile: "%-s conducted military exercises near %-s."
-      this.report({ key: "militaryExercises", actor, country: target });
-      return;
-    }
-    if (refusal) return;
-    // oltre i confini l'IA invade solo dove ha truppe schierate (◇ regola della taratura)
-    const overseas = code === 21 && this.rules.ai.projectionNeedsTroops && actor !== this.player
-      && !(w.neighbours[actor] ?? []).includes(target) && !hasForwardTroops(w, actor, target, this.day);
-    if (overseas || (code === 21 && this.rules.ai.nuclearDeterrence && deterrent(w.countries[target]!))) {
-      // nessuno invade una potenza nucleare: restano le manovre al confine (◇)
-      this.report({ key: "militaryExercises", actor, country: target });
-      return;
-    }
+    const internal = amount === RETRY;
+    const ask = this.interactive && !reacted && !internal && REACTION_CODES.has(code)
+      && (code !== 25 || relationLevel(w, this.rules, actor, target, 0) < 5);
+    const askReaction = () => { this.pending = { kind: "reaction", actor, target, code, ...(amount !== undefined ? { amount } : {}) }; };
+    if (code === 21) {
+      const neighbour = (w.neighbours[actor] ?? []).includes(target);
+      const near = neighbour || hasForwardTroops(w, actor, target, this.day);
+      // invasione non fattibile: "%-s conducted military exercises near %-s."; nessuno invade
+      // una potenza nucleare (◇), restano le manovre al confine
+      const exercises = () => this.report({ key: "militaryExercises", actor, country: target });
+      if (this.rules.ai.nuclearDeterrence && deterrent(w.countries[target]!)) return exercises();
+      if (!internal && !near) {
+        // senza truppe vicine l'IA prima le schiera, poi ritenta l'invasione dopo 14 giorni (854f_246c)
+        if (ask) return askReaction();
+        this.queueAction(actor, target, 25, 0, this.rng.int(0, 23), RETRY);
+        this.queueAction(actor, target, 21, 14, 0, RETRY);
+        return;
+      }
+      const refusal = actionRefusal(w, this.rules, actor, target, code, this.day);
+      // oltre i confini l'IA invade solo dove ha truppe schierate (◇ regola della taratura)
+      const overseas = this.rules.ai.projectionNeedsTroops && !near;
+      if (refusal === "cannotInvade" || refusal === "noTroops" || overseas) return exercises();
+      if (refusal) return;
+    } else if (actionRefusal(w, this.rules, actor, target, code, this.day)) return;
     const firstUse = this.rules.ai.nuclearOnlyWhenLosing && !this.losing(actor, target);
     if (code === 24 && ((this.rules.ai.nuclearOnlyAtWar && !this.atWarWith(actor, target)) || firstUse)) {
       // allerta nucleare: la minaccia scuote i due paesi ma nessuna testata parte; ◇ solo fra nemici
@@ -628,19 +755,46 @@ export class Simulation {
       this.report({ key: "nuclearAlert", actor, country: target });
       return;
     }
-    const out = this.execute(actor, target, code, amount ?? (code === 24 ? 0 : 10));
-    if (code !== 21 && code !== 24 && code !== 25) this.report({ key: out.success ? "aiActionSucceeded" : "aiActionFailed", actor, country: target, action: code });
-    // un colpo di stato o un assassinio riuscito contro gli Stati Uniti chiude la partita
-    if (out.success && target === this.player && (code === 15 || code === 16)) {
+    if (ask) return askReaction();
+    const out = this.execute(actor, target, code, internal ? 10 : amount ?? (code === 24 ? 0 : 10));
+    // un colpo di stato o un assassinio riuscito contro gli Stati Uniti chiude la partita, o
+    // (◇ rules.player.coupCrisis) apre una crisi: popolarità e LER giù, malcontento su
+    const hit = out.success && target === this.player && (code === 15 || code === 16);
+    const crisis = hit && this.rules.player.coupCrisis ? this.rules.player.crisis[code] : undefined;
+    if (code !== 21 && code !== 24 && code !== 25) {
+      this.report({
+        key: out.success ? "aiActionSucceeded" : "aiActionFailed", actor, country: target, action: code,
+        ...(crisis ? { outcome: "crisis" as const, value: crisis.popularity } : {}),
+      });
+    }
+    if (hit && !this.rules.player.coupCrisis) {
       this.endGame(code === 16 ? "playerKilled" : "playerOusted");
       return;
+    }
+    if (crisis) {
+      const P = w.countries[this.player]!;
+      this.popularity(-crisis.popularity);
+      P.ler = Math.min(1, Math.max(0.01, P.ler * crisis.ler));
+      P.outcry = Math.min(100, P.outcry + crisis.outcry);
     }
     this.retaliate(actor, target, code, out.success);
   }
 
+  /**
+   * Esegue gli eventi scaduti, in ordine di giorno e ora. Gli eventi che nascono oggi con un
+   * ritardo di qualche ora (le conseguenze nucleari, le campagne coperte) si eseguono oggi
+   * stesso: si ripete finché ne restano (al più 100 giri, contro le catene infinite).
+   */
   private processEvents(): void {
+    for (let round = 0; round < 100 && !this.gameOver && !this.pending; round++) {
+      if (!this.processDueEvents()) return;
+    }
+  }
+
+  /** Un giro di `processEvents`; false se non c'era nulla da fare. */
+  private processDueEvents(): boolean {
     const due = this.queue.filter((e) => e.day <= this.day).sort((a, b) => a.day - b.day || a.hour - b.hour);
-    if (!due.length) return;
+    if (!due.length) return false;
     this.queue = this.queue.filter((e) => e.day > this.day);
     for (let k = 0; k < due.length; k++) {
       const e = due[k]!;
@@ -654,12 +808,20 @@ export class Simulation {
         if (this.pending) {
           // il resto degli eventi di oggi aspetta la scelta del giocatore
           this.queue.push(...due.slice(k + 1));
-          return;
+          return true;
         }
         continue;
       }
       if (e.kind === "cia") {
-        if (this.world.countries[e.actor]!.econPower) this.report({ key: "ciaWarning", actor: e.actor, country: e.target, action: e.code });
+        if (!this.world.countries[e.actor]!.econPower) continue;
+        this.report({ key: "ciaWarning", actor: e.actor, country: e.target, action: e.code });
+        // ◇ contro il giocatore l'avviso apre la scelta di controspionaggio, se l'operazione è ancora in coda
+        const op = this.counterIntel && e.target === this.player ? this.queue[this.queuedOperation(e.actor, e.code)] : undefined;
+        if (op) {
+          this.pending = { kind: "counterIntel", actor: e.actor, code: e.code, due: op.day };
+          this.queue.push(...due.slice(k + 1));
+          return true;
+        }
         continue;
       }
       if (e.kind === "popularity") {
@@ -678,6 +840,7 @@ export class Simulation {
         else if (out.playerOusted) this.endGame("playerOusted");
       }
     }
+    return true;
   }
 
   private endGame(reason: Exclude<GameOver, null>): void {
@@ -734,6 +897,7 @@ export class Simulation {
       queue: this.queue, reports: this.reports, gameOver: this.gameOver,
       interactive: this.interactive, pending: this.pending, rest: this.rest, budget: this.budget,
       elections: this.elections, terms: this.terms, disasters: this.disasters,
+      counterIntel: this.counterIntel, lastPopularity: this.lastPopularity,
     });
   }
 
@@ -764,6 +928,8 @@ export class Simulation {
     sim.elections = s.elections ?? sim.elections;
     sim.terms = s.terms ?? 1;
     sim.disasters = s.disasters ?? true;
+    sim.counterIntel = (s.counterIntel ?? false) && sim.interactive && rules.player.counterIntel.enabled;
+    sim.lastPopularity = s.lastPopularity ?? sim.budget?.popularity ?? 100;
     sim.rest = clone(s.rest ?? null);
     sim.rng.restore(s.rng);
     sim.queue = clone(s.queue);

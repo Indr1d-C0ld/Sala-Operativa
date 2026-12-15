@@ -7,7 +7,8 @@ import { relationLevel } from "./relation.js";
  * Truppe schierate fuori dai confini (TROOPS nell'originale) e azione 25 (FUN_5db5_0000).
  *
  * Se chi schiera ha già un contingente nel bersaglio ne alza il livello ordinato. Altrimenti
- * chiede prima al bersaglio stesso, poi ai suoi confinanti (FUN_5db5_0be3): accetta il primo
+ * chiede prima al bersaglio stesso, poi ai suoi confinanti (FUN_5db5_0be3; ◇ un confinante che
+ * ospita già un suo contingente se lo vede crescere, invece di riceverne un secondo): accetta il primo
  * paese H per cui chi schiera è etico (> 3) o della stessa squadra, e
  * rand(1,100) ≤ ansia militare − 0,6·(8 − rel)²·pace − 15·(8 − rel) + 15·rel (FUN_5db5_1b0d);
  * chi rifiuta diventa più ansioso (×1,05) e meno pacifico (×0,98). Il contingente nasce subito
@@ -50,13 +51,19 @@ export function hostChance(w: WorldState, rules: Rules, a: number, h: number): n
 export function deployTroops(w: WorldState, rules: Rules, rng: Rng, a: number, t: number, amount: number, day: number, player = -1): DeployOutcome {
   const ordered = Math.min(Math.max(0, amount), homeTroops(w, a));
   if (ordered < 1) return { kind: "refused" };
-  const existing = w.deployments.find((d) => d.owner === a && d.location === t);
-  if (existing) {
-    existing.ordered = (existing.ordered ?? existing.troops) + ordered;
-    return { kind: "adjusted", host: t, troops: ordered };
-  }
+  // un contingente già presente nel paese che lo ospiterebbe cresce invece di raddoppiarsi: chi
+  // l'ha accolto una volta non viene richiesto di nuovo (◇; prima se ne apriva un secondo)
+  const adjust = (d: Deployment): DeployOutcome => {
+    d.ordered = (d.ordered ?? d.troops) + ordered;
+    return { kind: "adjusted", host: d.location, troops: ordered };
+  };
+  const mine = (l: number) => w.deployments.find((d) => d.owner === a && d.location === l);
+  const existing = mine(t);
+  if (existing) return adjust(existing);
   for (const h of [t, ...(w.neighbours[t] ?? [])]) {
     if (h === a || h === player || !w.countries[h]!.econPower) continue;
+    const there = mine(h);
+    if (there) return adjust(there);
     if (rng.int(1, 100) <= hostChance(w, rules, a, h)) {
       w.deployments.push({ owner: a, location: h, troops: 0, initial: ordered, ordered, sent: day, arrive: day });
       return { kind: h === t ? "stationed" : "staged", host: h, troops: ordered };

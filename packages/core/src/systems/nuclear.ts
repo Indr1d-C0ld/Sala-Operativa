@@ -52,8 +52,11 @@ function strikeEffects(w: WorldState, a: number, t: number, n: number): void {
   const T = w.countries[t]!;
   A.warheads = Math.max(0, A.warheads - n);
   T.warheads = Math.max(0, T.warheads - n);
-  if (n >= 3 * T.nucLevel && T.nucLevel >= 1 && T.nucLevel <= 4) T.nucLevel -= 1;
-  if (T.nucLevel <= 3) T.nucLevel = Math.max(0, T.nucLevel - 1);
+  // il secondo calo vale solo dopo il primo (prima scattava a ogni attacco sotto il livello 4)
+  if (n >= 3 * T.nucLevel && T.nucLevel >= 1 && T.nucLevel <= 4) {
+    T.nucLevel -= 1;
+    if (T.nucLevel <= 3) T.nucLevel = Math.max(0, T.nucLevel - 1);
+  }
   T.population -= Math.min(1.5e6 * n + 0.03 * T.population, 0.95 * T.population);
   T.troops -= Math.min(60000 * n, 0.9 * T.troops);
   w.worldPeace = 1;
@@ -175,14 +178,16 @@ export function donorReactions(w: WorldState, rng: Rng, a: number, t: number, pl
 
 /**
  * Escalation in guerra (FUN_5825_0000): un partecipante con livello nucleare ≥ 4 il cui lato
- * ha forza < 50% colpisce il nemico se rand(1,6) < ambizione e rand(1,6) > pace.
+ * ha forza < 50% colpisce il nemico se rand(1,6) < ambizione e rand(1,6) > pace. Il giocatore
+ * (`player`) non lancia mai da solo: l'atomica è solo un suo ordine.
  */
-export function warEscalation(w: WorldState, rng: Rng, war: War): { actor: number; target: number } | undefined {
+export function warEscalation(w: WorldState, rng: Rng, war: War, player = -1): { actor: number; target: number } | undefined {
   for (const side of [0, 1] as const) {
     const s = war.sides[side];
     if (s.strength >= 50) continue;
     const enemy = side === 0 ? war.theater : war.sides[0].countries[0]!;
     for (const i of s.countries) {
+      if (i === player) continue;
       const c = w.countries[i]!;
       if (c.nucLevel < 4 || !hasNukes(c)) continue;
       if (rng.int(1, 6) < c.ambition && rng.int(1, 6) > c.peace) return { actor: i, target: enemy };

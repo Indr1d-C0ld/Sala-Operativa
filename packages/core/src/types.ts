@@ -205,4 +205,6 @@ export interface War {
   sides: [WarSide, WarSide];
   /** Mobilitazioni generali già ordinate dal giocatore difensore. */
   mobilized?: number;
+  /** Volte in cui la difesa del giocatore ha ceduto senza che si arrendesse (◇ resa automatica). */
+  refusals?: number;
 }
