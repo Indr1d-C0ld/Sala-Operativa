@@ -37,17 +37,23 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | key | action |
 |---|---|
 | click on the map, ↑ ↓ | select a country |
-| **A** | actions against the selected country (Enter to execute, **G** for the cabinet meeting) |
+| **A** | actions against the selected country (Enter to execute, **G** for the cabinet meeting); covert operations, strikes, invasions and nuclear attacks ask for a second confirmation with odds and cost |
 | **B** | federal budget (takes effect on January 1) |
 | **1 – 7** | advisors' reports |
 | **Space** / **Enter** | advance one day / one month |
+| **N** | news archive |
+| **H** or **?** | every command (tap one to run it) and the first-game guide |
 | **Tab** | map or country list |
 | **C** / **V** | map colors (ideology, teams, regions) / political or physical view |
 | **Z**, mouse wheel | zoom the map: world, region, country (drag to move) |
 | **M** / **U** | music / sound effects |
-| **F5** / **F9** | save / load |
+| **F5** / **F9** | save / reload the saved game (with confirmation) |
 | **Esc** | back to the start menu |
-| **L** (start screen) | English or Italian; also `?lang=en` or `?lang=it` in the address |
+| **L** | English or Italian; also `?lang=en` or `?lang=it` in the address |
+
+When an alert, a proposal or a surrender request arrives, time stops until you choose; for a moment the window ignores confirmations, so a held Enter key never chooses for you.
+
+**On a phone** you play by touch: menus, choices, the budget and the help entries are tappable, the map is picked and dragged with a finger, and a command bar (Day, Month, Actions, Budget, Advisors, Confirm, Back, Help, Full screen) replaces the keyboard. It plays best with the phone sideways. The screen fits the window: whole multiples from 2× up, free scaling below.
 
 The first time, the game speaks Italian if your browser is set to Italian and English otherwise; the choice made with L is remembered, and a saved game continues in either language.
 

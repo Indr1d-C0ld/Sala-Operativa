@@ -2,12 +2,6 @@
   "titolo": "SALA OPERATIVA",
   "locale": "en-US",
   "lingua": "Language: English  (L: italiano)",
-  "unitaSoldi": [
-    "T$",
-    "B$",
-    "M$",
-    "$"
-  ],
   "ideologie": {
     "A": "Democratic Capitalism",
     "B": "Communism",
@@ -24,7 +18,7 @@
   },
   "regioni": [
     "North America",
-    "Central America and the Caribbean",
+    "C. America & Caribbean",
     "Northern South America",
     "Southern South America",
     "Western Europe",
@@ -39,7 +33,7 @@
     "Southeast Asia",
     "Northeast Asia",
     "Oceania",
-    "Polar Regions and Oceans"
+    "Polar regions & oceans"
   ],
   "sottotitolo": "prototype",
   "anno": "Year",
@@ -59,19 +53,18 @@
   "altro": "other entity",
   "amministratoDa": "administered by",
   "nd": "n/a",
-  "aiuto": "↑↓ country  A actions  B budget  1-7 advisors  Tab map  Esc menu",
+  "aiuto": "A actions  B budget  1-7 advisors  H help",
   "caricamento": "Loading the scenario…",
-  "erroreCaricamento": "Scenario not found: export it with tools/export_scenario.py",
   "influenza": "Influence (world)",
   "ler": "Leadership (LER)",
   "malcontento": "Unrest",
-  "ansiaSociale": "Social anxiety",
-  "notizie": "Latest news",
+  "ansiaSociale": "Social tension",
+  "notizie": "Latest news · N archive",
   "nessunaNotizia": "No news.",
   "fineMese": "End of month: figures updated.",
   "fineAnno": "End of year: budgets, aid and alliances recalculated.",
   "socialeAvvenuto": "{paese}: {stadio}.",
-  "socialeRepresso": "{paese}: {stadio} suppressed.",
+  "socialeRepresso": "{paese}: the government crushes {stadio}.",
   "cambioRegime": "Regime change {paese_in}.",
   "presidenteUcciso": "The President has been assassinated. Game over.",
   "presidenteDestituito": "The President has been removed from office. Game over.",
@@ -94,19 +87,13 @@
   "nessuna": "none",
   "guidaSquadra": "leads team {n}",
   "membroSquadra": "team {n}",
-  "paceEticaAmbizione": "Peace/ethics/ambit.",
-  "aiutoMappa": "A actions  B budget  1-7 advisors  C {colori}  V view  Z zoom  Esc menu",
+  "paceEticaAmbizione": "Peace/ethics/amb.",
   "zoom": [
     "World",
     "Region",
     "Country"
   ],
   "caricamentoCarta": "Loading the detailed map…",
-  "modiColore": [
-    "ideology",
-    "teams",
-    "regions"
-  ],
   "azioni": [
     "Social reform",
     "Human rights pressure",
@@ -149,7 +136,7 @@
     "notDonor": "Only the 15 largest donors set trade levels.",
     "ethics": "The target's ethics are equal to or higher than ours.",
     "noWar": "Action not available yet.",
-    "cannotInvade": "Invasion impossible: it needs a shared border, troops nearby or a superpower.",
+    "cannotInvade": "Invasion impossible: it takes a border, nearby troops or a superpower.",
     "noConflict": "That country is not at war.",
     "noNukes": "We have no nuclear weapons.",
     "noTroops": "We have no troops to deploy.",
@@ -163,8 +150,8 @@
   "azioneIaRiuscita": "{attore} → {paese}: {azione}, succeeded",
   "azioneIaFallita": "{attore} → {paese}: {azione}, failed",
   "avvisoCia": "CIA: {attore_il} is preparing an attack on {paese_il}",
-  "avvisoCiaOperazione": "CIA: {attore_il} is preparing an operation against {paese_il}: {azione}",
-  "scandaloCoperta": "Scandal: the press exposes an American covert operation against {paese_il}",
+  "avvisoCiaOperazione": "CIA: {attore_il} is plotting against {paese_il} ({azione})",
+  "scandaloCoperta": "Scandal: the press uncovers a secret American operation against {paese_il}",
   "esercitazioni": "Military maneuvers by {attore_il} on the border {paese_di}",
   "reazioni": [
     "No reaction",
@@ -174,7 +161,7 @@
     "Military threat",
     "Nuclear threat"
   ],
-  "titoloReazione": "Alert: aggression in preparation",
+  "titoloReazione": "Red alert: an attack is coming",
   "testoReazione": "Being prepared by {attore_il}: {azione}",
   "bersaglio": "Target: {paese}",
   "lerConfronto": "LER {paese}: {valore}",
@@ -185,8 +172,8 @@
     "Refuse"
   ],
   "aiutoScelta": "↑↓ choice  Enter confirm  (time is stopped)",
-  "reazioneRiuscita": "Reaction succeeded ({reazione}): {attore_il} stopped · {paese}",
-  "reazioneFallita": "Reaction failed ({reazione}): {attore_il} goes ahead · {paese}",
+  "reazioneRiuscita": "Reaction succeeded ({reazione}): {attore_il} backs down · {paese}",
+  "reazioneFallita": "Reaction failed ({reazione}): {attore_il} presses on · {paese}",
   "vetoSanzioni": "UN: sanctions against {attore_il} vetoed",
   "propostaAccettata": "Yes {attore_a}: {azione}",
   "propostaRespinta": "No {attore_a}: {azione}",
@@ -198,8 +185,8 @@
   "statoGuerra": "{a}/{b}%",
   "mortiGuerra": "Killed",
   "attaccoNucleare": "NUCLEAR STRIKE by {attore_il} on {paese_il}",
-  "ricaduta": "Radioactive fallout: {n} countries hit around {paese_il}",
-  "invernoNucleare": "Global collapse: economies, harvests and governments brought to their knees",
+  "ricaduta": "Radioactive fallout: {n} country hit around {paese_il}|Radioactive fallout: {n} countries hit around {paese_il}",
+  "invernoNucleare": "Nuclear winter: harvests lost, governments collapsing",
   "allertaNucleare": "Nuclear alert: threats from {attore_il} against {paese_il}",
   "bilancio": "Federal budget: proposal for next year",
   "vociBilancio": [
@@ -222,62 +209,69 @@
   "saldo": "Balance",
   "debito": "Debt",
   "crescitaAttesa": "Expected growth",
-  "popolaritaAttesa": "Expected popularity",
+  "popolaritaAttesa": "Expected approval",
   "profitti": "Profits / GDP",
   "importazioni": "Imports / GDP",
   "notaBilancio": "Changes take effect on January 1.",
   "aiutoBilancio": "↑↓ item  ←→ change  Esc close",
-  "popolarita": "Popularity {v}",
+  "popolarita": "Approval {v}",
   "giorniElezioni": "Vote in {n} d",
   "rielezione": "Re-elected! Term no. {n} begins",
-  "sconfittaElettorale": "Election lost with {v}% popularity",
+  "sconfittaElettorale": "Election lost with {v}% approval",
   "mandatiCompleti": "Twenty-five full terms: history is ours",
   "fineTitolo": "End of the presidency",
   "fineMotivo": {
     "electionLost": "The voters chose another president.",
     "playerOusted": "The President has been removed from office.",
     "playerKilled": "The President has been assassinated.",
-    "termsCompleted": "Twenty-five full terms: a legendary presidency.",
+    "termsCompleted": "Twenty-five terms: a legendary presidency.",
     "playerConquered": "Our country has been conquered."
   },
-  "fineDati": "LER {ler}   Popularity {pop}   Terms {n}",
+  "fineDati": "LER {ler}   Approval {pop}   Terms {n}",
   "fineAiuto": "Esc to return to the start menu",
   "consiglieri": {
     "chief": {
       "nome": "Helen Brandt",
-      "ruolo": "Chief of Staff"
+      "ruolo": "Chief of Staff",
+      "breve": "Staff"
     },
     "security": {
       "nome": "Marcus Hale",
-      "ruolo": "National Security Advisor"
+      "ruolo": "National Security Advisor",
+      "breve": "Security"
     },
     "state": {
       "nome": "Catherine Moreau",
-      "ruolo": "Secretary of State"
+      "ruolo": "Secretary of State",
+      "breve": "State"
     },
     "defense": {
       "nome": "Walter Kessler",
-      "ruolo": "Secretary of Defense"
+      "ruolo": "Secretary of Defense",
+      "breve": "Defense"
     },
     "press": {
       "nome": "Daniel Ortiz",
-      "ruolo": "White House Press Secretary"
+      "ruolo": "White House Press Secretary",
+      "breve": "Press"
     },
     "intelligence": {
       "nome": "Ruth Calloway",
-      "ruolo": "Director of the CIA"
+      "ruolo": "Director of the CIA",
+      "breve": "CIA"
     },
     "economy": {
       "nome": "Samuel Okafor",
-      "ruolo": "Economic Advisor"
+      "ruolo": "Economic Advisor",
+      "breve": "Economy"
     }
   },
   "rapporti": {
-    "chiefPopularity": "Your popularity stands at {v0}%.",
-    "chiefElection": "{v0} days to the election.",
+    "chiefPopularity": "Current approval: {v0}%.",
+    "chiefElection": "{v0} day to the election.|{v0} days to the election.",
     "chiefWar": "War under way: {paese_il} against {altro_il}.",
     "chiefAllyCrisis": "Internal crisis {paese_in}, an allied country (unrest {v0}).",
-    "chiefHotSpot": "Hot spot: {paese}, unrest {v0}.",
+    "chiefHotSpot": "Powder keg: {paese}, unrest {v0}.",
     "securityMood": "Attitude {paese_di} toward us: {umore}.",
     "securityAlignment": "{paese}: world influence {v2}%, {squadra}.",
     "securityThreat": "Threat: {paese} (military share {v}%).",
@@ -299,7 +293,7 @@
     "defenseNukes": "Nuclear arsenal {paese_di}: {v0} warheads.",
     "defenseAtWar": "War: {paese_il} against {altro_il}, {v0} killed so far.",
     "defenseTopPower": "Major military power: {paese} ({v}% of the total).",
-    "pressQuiet": "No recent news {paese_da}.",
+    "pressQuiet": "All quiet: no recent news {paese_da}.",
     "intelAmbition_1": "Ambitions {paese_di}: no designs on power.",
     "intelAmbition_2": "Ambitions {paese_di}: few interests beyond its borders.",
     "intelAmbition_3": "Ambitions {paese_di}: a moderate weight in the region.",
@@ -314,8 +308,8 @@
     "economyGrowth": "GDP growth {paese_di}: {vp}.",
     "economyCompare": "The economy {paese_di} is worth {vp} of ours.",
     "economyTopQol": "Among the best off: {paese} ({vp}).",
-    "defenseAbroad": "Soldiers {paese_di} abroad: {v0}, in {v2} countries.",
-    "defenseForeign": "Foreign troops {altro_in}: {v0} {paese_di}.",
+    "defenseAbroad": "Soldiers {paese_di} abroad: {v0}, in {v2} country.|Soldiers {paese_di} abroad: {v0}, in {v2} countries.",
+    "defenseForeign": "Foreign troops {altro_in}: {v0} from {paese_il}.",
     "chiefDisaster": "Emergency {paese_in}: {tipo}, {v0} dead. We can send aid."
   },
   "umori": [
@@ -334,7 +328,7 @@
     "opinionConsistent": "It is consistent with our policy. I approve.",
     "opinionRival": "Against a rival it may make sense, but expect protests.",
     "opinionOpening": "It could open a useful channel. I am in favor.",
-    "opinionUnpopular": "It will not go down well at home: it will cost popularity.",
+    "opinionUnpopular": "It will not go down well at home: it will cost approval.",
     "opinionPopular": "Public opinion will approve.",
     "opinionNeutral": "At home it will go almost unnoticed.",
     "opinionCertain": "The outcome is certain: if you order it, it will be done.",
@@ -344,7 +338,7 @@
     "opinionWeCanWin": "Our forces are clearly superior.",
     "opinionTooStrong": "The enemy is too strong for an operation like this.",
     "opinionExposure": "Our network is weak: we risk being exposed.",
-    "opinionDanger": "With this popularity it is a risk we cannot take.",
+    "opinionDanger": "With approval this low, we cannot afford a misstep.",
     "opinionSummary": "Having heard everyone, the cabinet is {sintesi}."
   },
   "sintesi": [
@@ -353,7 +347,7 @@
     "in favor"
   ],
   "riunione": "Cabinet meeting: {azione} · {paese}",
-  "rapportoTitolo": "{ruolo}: report {paese_su}",
+  "rapportoTitolo": "{ruolo} · {paese}",
   "aiutoConsiglieri": "1-7 another advisor  Esc close",
   "sottotitoloGioco": "a geopolitical simulation, 1990–2026",
   "notaSalvataggio": "Your game is saved in this browser",
@@ -380,21 +374,19 @@
   "no": "no",
   "inizia": "Begin the presidency",
   "continua": "Continue the saved game ({data})",
-  "aiutoTitolo": "↑↓ item  ←→ change  R new seed  Enter confirm  M music  U sounds",
+  "aiutoTitolo": "↑↓ item  ←→ change  R new seed  Enter confirm  H help  M music",
   "salvato": "Game saved.",
-  "nessunSalvataggio": "No saved game.",
-  "salvataggioFallito": "Cannot save: browser storage is full.",
+  "salvataggioFallito": "Cannot save: browser storage is full or blocked.",
   "paeseConquistato": "The United States has been conquered. Game over.",
-  "confermaNuova": "There is a saved game: press Enter again to replace it, Esc to cancel.",
   "truppeAlConfine": "Forces of {attore_il} massing on the border {paese_di}",
   "truppeSchierate": "Troops of {attore_il} deployed {paese_in}",
   "truppeAumentate": "Reinforcements of {attore_il} {paese_in}",
   "schieramentoRifiutato": "No country near {paese_il} accepts the troops of {attore_il}",
   "entraInGuerra": "{attore_il} enters the war in defense {paese_di}",
   "truppeArrese": "The troops of {attore_il} {paese_in} have surrendered",
-  "mobilitazione": "The United States sends {n} soldiers left at home to the front",
+  "mobilitazione": "General mobilization: {n} soldiers head for the front",
   "resaRifiutata": "{attore_il} rejects the United States' demand for surrender",
-  "titoloResa": "Our defense is giving way",
+  "titoloResa": "The front is collapsing",
   "testoResa": "The enemy ({attore}) is winning the war on our soil.",
   "testoResa2": "Troops at the front: {truppe}. Killed: {morti}.",
   "scelteResa": [
@@ -403,10 +395,10 @@
     "Surrender"
   ],
   "disastri": [
-    "Drought famine",
+    "Famine",
     "Earthquake",
     "Flood",
-    "Air disaster",
+    "Plane crash",
     "Chemical plant explosion"
   ],
   "direzioni": [
@@ -420,5 +412,193 @@
   "colpevole": " (the CIA blames {colpevole_il})",
   "voceDisastri": "Disasters and accidents",
   "musicaOnOff": "Music: {v}",
-  "suoniOnOff": "Sound effects: {v}"
+  "suoniOnOff": "Sound effects: {v}",
+  "reazioniInFrase": [
+    "no reaction",
+    "formal protest",
+    "UN sanctions",
+    "trade cuts",
+    "military threat",
+    "nuclear threat"
+  ],
+  "titoloPagina": "Sala Operativa · geopolitical simulation",
+  "errori": {
+    "nessuno": "No saved game.",
+    "illeggibile": "The saved game is damaged and cannot be read.",
+    "scenario": "The {anno} scenario was not found on the server.",
+    "rete": "Network unavailable: try again shortly.",
+    "incompatibile": "The saved game is from an older version and cannot be loaded.",
+    "interno": "Unexpected error while preparing the game."
+  },
+  "nonSalvata": "NOT SAVED",
+  "barraGiorno": "Space day",
+  "barraMese": "Enter month",
+  "zoomEtichetta": "Zoom: {z}",
+  "tornaPartita": "Back to the current game ({data})",
+  "nuovaTitolo": "Replace the saved game?",
+  "nuovaTesto": "The saved game (at {data}) will be deleted.",
+  "scelteNuova": [
+    "New game",
+    "Cancel"
+  ],
+  "ricaricaTitolo": "Reload the saved game?",
+  "ricaricaTesto": "You go back to the save of {data}: everything since is lost.",
+  "scelteRicarica": [
+    "Reload",
+    "Cancel"
+  ],
+  "aiutoDialogo": "↑↓ choice  Enter confirm  Esc cancel",
+  "toccaDiNuovo": "Click or tap an action to select it, again to order it.",
+  "confermaTitolo": "Confirm the order",
+  "confermaAzione": "{azione} against {paese_il}",
+  "confermaProb": "Chance of success: {p}",
+  "confermaCerta": "Certain outcome: if you order it, it will be done.",
+  "confermaCosto": "Cost: {soldi}",
+  "confermaPopolarita": "Effect on approval: {v} points",
+  "confermaScandalo": "Risk of press exposure: {p} (scandal and falling approval)",
+  "confermaGuerra": "This is war: the fighting goes on daily until one side gives way.",
+  "confermaNucleare": "Fallout on the neighbors and a response from the whole world.",
+  "scelteConferma": [
+    "Confirm the order",
+    "Cancel"
+  ],
+  "bottoni": {
+    "esegui": "Order",
+    "gabinetto": "Cabinet",
+    "chiudi": "Close",
+    "indietro": "Back",
+    "avanti": "Next",
+    "salta": "Skip",
+    "fine": "To work!",
+    "notizie": "News",
+    "menuIniziale": "Start menu"
+  },
+  "aiutoTitoloFinestra": "Commands",
+  "aiutoAiuto": "Click or tap a command to run it  Esc close",
+  "comandi": {
+    "giorno": [
+      "Space",
+      "Advance one day"
+    ],
+    "mese": [
+      "Enter",
+      "Advance to the end of the month"
+    ],
+    "scorri": [
+      "↑↓ PgUp/PgDn",
+      "Previous or next country (or click the map)"
+    ],
+    "azioni": [
+      "A",
+      "Actions against the selected country"
+    ],
+    "bilancio": [
+      "B",
+      "Federal budget: taxes and spending"
+    ],
+    "consiglieri": [
+      "1-7",
+      "Advisors' reports on the selected country"
+    ],
+    "notizie": [
+      "N",
+      "News archive"
+    ],
+    "vista": [
+      "Tab",
+      "Map or list of countries"
+    ],
+    "colori": [
+      "C",
+      "Map colors: ideology, teams, regions"
+    ],
+    "rilievo": [
+      "V",
+      "Political or physical map"
+    ],
+    "zoom": [
+      "Z, wheel",
+      "Zoom the map (drag to move it)"
+    ],
+    "salva": [
+      "F5",
+      "Save (the game also saves every month)"
+    ],
+    "carica": [
+      "F9",
+      "Reload the saved game"
+    ],
+    "musica": [
+      "M",
+      "Music on or off"
+    ],
+    "suoni": [
+      "U",
+      "Sound effects on or off"
+    ],
+    "lingua": [
+      "L",
+      "Gioca in italiano"
+    ],
+    "guida": [
+      "",
+      "First-game guide"
+    ],
+    "indietro": [
+      "Esc",
+      "Back to the start menu"
+    ]
+  },
+  "spiegaLer": "LER (leadership) measures how firmly a government holds its country: when it falls, unrest, coups and revolts follow. Approval is the support of American voters: below 30% the elections, every four years, are at risk.",
+  "aiutoArchivio": "↑↓ PgUp PgDn scroll  Esc close",
+  "archivioTitolo": "News archive ({n})",
+  "guidaTitolo": "Guide",
+  "aiutoGuida": "Enter next  ← back  Esc close",
+  "guida": [
+    {
+      "titolo": "Welcome to the Situation Room",
+      "testo": "It is January 1, {anno}. You are the President of the United States. Your task is to stay in office: keep your approval high and the country safe, while the rest of the world acts on its own."
+    },
+    {
+      "titolo": "Time",
+      "testo": "Time stands still until you move it forward: Space for one day, Enter to the end of the month. When someone needs your decision, time stops and a window waits for your choice. The game saves itself every month, in this browser."
+    },
+    {
+      "titolo": "The world",
+      "testo": "Pick a country on the map with a click, a tap or the arrow keys. The card below shows its figures and the news scrolls on the right (N opens the archive). A opens the actions against the selected country: diplomacy, trade, covert operations, military and nuclear force, each with its own chance of success."
+    },
+    {
+      "titolo": "Advisors and budget",
+      "testo": "Keys 1 to 7 call your advisors, each with a report on the selected country. In the actions menu, G convenes the cabinet on the highlighted action. B opens the federal budget: taxes and spending drive growth and approval."
+    },
+    {
+      "titolo": "LER and approval",
+      "testo": "LER (leadership) measures how firmly a government holds its country: when it falls, unrest and coups follow. Approval is the support of the voters: below 30% the elections are at risk. H shows every command; on a phone there is the command bar."
+    }
+  ],
+  "barra": {
+    "giorno": "Day",
+    "mese": "Month",
+    "azioni": "Actions",
+    "bilancio": "Budget",
+    "consiglieri": "Advisors",
+    "ok": "Confirm",
+    "indietro": "Back",
+    "aiuto": "Help",
+    "schermoIntero": "Full screen"
+  },
+  "barraAria": {
+    "giorno": "Advance one day",
+    "mese": "Advance to the end of the month",
+    "azioni": "Actions against the selected country",
+    "bilancio": "Federal budget",
+    "consiglieri": "Advisors",
+    "ok": "Confirm",
+    "indietro": "Back",
+    "aiuto": "Help and commands",
+    "schermoIntero": "Full screen"
+  },
+  "ariaBarra": "Game commands",
+  "ariaSchermo": "Sala Operativa game screen, 640×480: play with the keyboard (H for help), the mouse or touch.",
+  "ruota": "Turn your phone sideways: it plays better."
 }

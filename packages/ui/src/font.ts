@@ -54,4 +54,6 @@ export class BitmapFont {
 
 /** Caratteri da generare: ASCII stampabile, lettere accentate e simboli usati dai testi italiani. */
 export const ITALIAN_CHARSET =
-  Array.from({ length: 95 }, (_, k) => String.fromCharCode(32 + k)).join("") + "àèéìíòóùúÀÈÉÌÒÙçãõñüöäâêôÅåæØøÇ«»°€·—–’…█▒░▲▼◄►↑↓←→";
+  Array.from({ length: 95 }, (_, k) => String.fromCharCode(32 + k)).join("") + "àèéìíòóùúÀÈÉÌÒÙçãõñüöäâêôÅåæØøÇ«»°€·—–’…█▒░▲▼◄►↑↓←→" +
+  // maiuscole accentate dei nomi stranieri scritti in maiuscolo (SÃO TOMÉ, FÆR ØER, ÍSLAND)
+  "ÁÂÃÄÆÊËÍÎÏÑÓÔÕÖÚÛÜáîïëû";

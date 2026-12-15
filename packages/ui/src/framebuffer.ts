@@ -1,6 +1,6 @@
 /**
  * Framebuffer indicizzato 640×480: ogni pixel è un indice di palette (0–255), come una scheda
- * SVGA a 256 colori. Si disegna qui e si presenta su un canvas ingrandito per multipli interi.
+ * SVGA a 256 colori. Si disegna qui e si presenta su un canvas in scala (intera da 2× in su).
  */
 export const WIDTH = 640;
 export const HEIGHT = 480;
@@ -96,11 +96,16 @@ export class Screen {
     this.ctx.putImageData(this.image, 0, 0);
   }
 
-  /** Ingrandisce il canvas al massimo multiplo intero che entra nel contenitore. */
-  fitInteger(availableWidth: number, availableHeight: number): number {
-    const scale = Math.max(1, Math.floor(Math.min(availableWidth / WIDTH, availableHeight / HEIGHT)));
-    this.canvas.style.width = `${WIDTH * scale}px`;
-    this.canvas.style.height = `${HEIGHT * scale}px`;
+  /**
+   * Adatta il canvas allo spazio disponibile: da 2× in su per multipli interi (pixel tutti uguali),
+   * sotto il 2× in scala frazionaria, anche sotto 1× (telefoni), perché il gioco stia tutto sullo
+   * schermo. Restituisce la scala scelta.
+   */
+  fit(availableWidth: number, availableHeight: number): number {
+    const s = Math.max(0.1, Math.min(availableWidth / WIDTH, availableHeight / HEIGHT));
+    const scale = s >= 2 ? Math.floor(s) : s;
+    this.canvas.style.width = `${Math.floor(WIDTH * scale)}px`;
+    this.canvas.style.height = `${Math.floor(HEIGHT * scale)}px`;
     return scale;
   }
 }

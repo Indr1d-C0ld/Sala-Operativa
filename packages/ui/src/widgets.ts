@@ -1,6 +1,7 @@
 import { CELL_H, CELL_W, type BitmapFont } from "./font.js";
 import type { Framebuffer } from "./framebuffer.js";
 import { RAMP } from "./palette.js";
+import { colsIn, ellipsize } from "./text.js";
 
 /** Tema dei colori d'interfaccia: testo verde terminale su fondo nero, finestre grigio-blu. */
 export interface Theme {
@@ -37,7 +38,7 @@ export function drawWindow(
   fb.fillRect(x, y, w, h, theme.windowFace);
   fb.bevel(x, y, w, h, theme.windowLight, theme.windowDark);
   fb.fillRect(x + 2, y + 2, w - 4, CELL_H + 2, theme.titleBar);
-  font.draw(fb, title, x + 6, y + 3, theme.titleText);
+  font.draw(fb, ellipsize(title, colsIn(w - 12)), x + 6, y + 3, theme.titleText);
   const inner = { x: x + 4, y: y + CELL_H + 6, w: w - 8, h: h - CELL_H - 10 };
   fb.fillRect(inner.x, inner.y, inner.w, inner.h, theme.background);
   fb.bevel(inner.x - 1, inner.y - 1, inner.w + 2, inner.h + 2, theme.windowLight, theme.windowDark, true);
@@ -56,7 +57,7 @@ export function drawList(
     const i = top + r;
     const y = area.y + r * CELL_H;
     if (i === selected) fb.fillRect(area.x, y, area.w, CELL_H, theme.selection);
-    font.draw(fb, rows[i]!.slice(0, cols), area.x, y, i === selected ? theme.textHighlight : theme.text);
+    font.draw(fb, ellipsize(rows[i]!, cols), area.x, y, i === selected ? theme.textHighlight : theme.text);
   }
   fb.resetClip();
 }

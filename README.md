@@ -50,19 +50,23 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | tasto | azione |
 |---|---|
 | clic sulla mappa, ↑ ↓ | scegli un paese |
-| **A** | azioni contro il paese scelto (Invio per eseguire, **G** per la riunione di gabinetto) |
+| **A** | azioni contro il paese scelto (Invio per eseguire, **G** per la riunione di gabinetto); operazioni coperte, attacchi, invasioni e atomica chiedono una seconda conferma con probabilità e costo |
 | **B** | bilancio federale (vale dal 1° gennaio) |
 | **1 – 7** | rapporti dei consiglieri |
 | **Spazio** / **Invio** | avanza di un giorno / di un mese |
+| **N** | archivio delle notizie |
+| **H** o **?** | tutti i comandi (si toccano per eseguirli) e la guida della prima partita |
 | **Tab** | mappa o elenco dei paesi |
 | **C** / **V** | colori della mappa (ideologia, squadre, regioni) / vista politica o fisica |
 | **Z**, rotella | ingrandisci la mappa: mondo, regione, paese (trascinala per spostarti) |
 | **M** / **U** | musica / effetti sonori |
-| **F5** / **F9** | salva / carica la partita |
+| **F5** / **F9** | salva / ricarica la partita salvata (con conferma) |
 | **Esc** | torna al menu iniziale |
-| **L** (schermata iniziale) | italiano o inglese; anche con `?lang=it` o `?lang=en` nell'indirizzo |
+| **L** | italiano o inglese; anche con `?lang=it` o `?lang=en` nell'indirizzo |
 
-Quando arriva un allarme, una proposta o la resa, il tempo si ferma finché non scegli. La prima volta il gioco parla italiano se il browser è in italiano, altrimenti inglese; la scelta fatta con L resta nel browser, e la partita salvata continua in tutte e due le lingue.
+Quando arriva un allarme, una proposta o la resa, il tempo si ferma finché non scegli: per un attimo la finestra non accetta conferme, così un Invio tenuto premuto non sceglie al posto tuo.
+
+**Dal telefono** si gioca col tocco: menu, scelte, bilancio e voci dell'aiuto si toccano, la carta si sceglie e si sposta col dito, e una barra di comandi (Giorno, Mese, Azioni, Bilancio, Consiglieri, Conferma, Indietro, Aiuto, Schermo intero) prende il posto della tastiera. Si gioca meglio col telefono in orizzontale. Lo schermo si adatta alla finestra: in multipli interi da 2× in su, in scala libera sotto. La prima volta il gioco parla italiano se il browser è in italiano, altrimenti inglese; la scelta fatta con L resta nel browser, e la partita salvata continua in tutte e due le lingue.
 
 ## Avvio rapido
 
