@@ -15,9 +15,13 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | | |
 |---|---|
 | ![Start screen](docs/immagini/en/titolo.png) | ![World map with the latest news](docs/immagini/en/mappa.png) |
-| **New game**: starting year, world seed, historical drift, elections and disasters; L switches language | **The situation room**: political map by ideology and news from the world |
+| **New game**: starting year, world seed, historical drift, elections and disasters; L switches language (older screenshot: difficulty, scripted history, agenda and war pace are new) | **The situation room**: political map by ideology and news from the world |
 | ![Region view](docs/immagini/en/regione.png) | ![Cabinet meeting](docs/immagini/en/gabinetto.png) |
 | **Region view**: the zoomed pixel-art relief of Europe, with Germany selected | **Cabinet meeting**: the advisors' opinions before sending a peace envoy to Moscow |
+| ![Year-end report](docs/immagini/en/rapporto-anno.png) | ![War room](docs/immagini/en/sala-guerra.png) |
+| **Year-end report**: approval and its causes, GDP, world peace, wars, fallen regimes, friends and enemies | **War room**: Iraq's wars in Kuwait and Saudi Arabia, with troops, strength and casualties; Enter advances to the next turning point |
+| ![Presidential agenda](docs/immagini/en/agenda.png) | |
+| **Presidential agenda**: three goals per term, judged at the election, and a historical score | |
 
 ![A diplomatic proposal](docs/immagini/en/proposta.png)
 

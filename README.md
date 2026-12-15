@@ -18,10 +18,16 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 |---|---|
 | ![Schermata iniziale](docs/immagini/titolo.png) | ![Mappa con le notizie del giorno](docs/immagini/mappa-notizie.png) |
 | **Nuova partita**: anno, seme, difficoltà, storia scritta, deriva, elezioni, disastri, agenda, ritmo delle guerre | **La sala operativa**: carta politica per ideologia e notizie dal mondo |
-| ![Allarme: invasione in preparazione](docs/immagini/reazione.png) | ![Riunione di gabinetto](docs/immagini/gabinetto.png) |
-| **Allarme**: l'URSS si prepara a invadere la Turchia; il tempo si ferma e si sceglie la reazione | **Riunione di gabinetto**: il parere dei consiglieri sull'azione scelta |
-| ![Menu delle azioni](docs/immagini/azioni.png) | ![Bilancio federale](docs/immagini/bilancio.png) |
-| **Azioni**: diplomazia, commercio, operazioni coperte, forza militare e nucleare, con le probabilità di riuscita | **Bilancio federale**: imposte e spese, con la proiezione di crescita, saldo e popolarità |
+| ![Allarme rosso: l'Iraq sta per invadere il Kuwait](docs/immagini/reazione-probabilita.png) | ![Riunione di gabinetto](docs/immagini/gabinetto.png) |
+| **Allarme rosso**: 3 agosto 1990, l'Iraq sta per invadere il Kuwait; ogni reazione con la probabilità di fermarlo, il veto e il costo | **Riunione di gabinetto**: il parere dei consiglieri sull'azione scelta |
+| ![La crisi del Golfo sulla carta](docs/immagini/mappa-tensione.png) | ![Sala della guerra](docs/immagini/sala-guerra.png) |
+| **Tensione sulla carta**: avviso CIA e truppe irachene al confine del Kuwait; in alto la spia della pace mondiale | **Sala della guerra**: lati, truppe, forza, caduti e civili; Invio avanza fino alla svolta |
+| ![Rapporto sul 1990](docs/immagini/rapporto-anno.png) | ![Agenda presidenziale](docs/immagini/agenda.png) |
+| **Rapporto di fine anno**: popolarità e cause, PIL, pace, guerre, regimi caduti, amici e nemici | **Agenda presidenziale**: tre obiettivi per mandato, giudicati al voto, e un punteggio storico |
+| ![Posta diplomatica](docs/immagini/posta.png) | ![Menu delle azioni](docs/immagini/azioni.png) |
+| **Posta diplomatica**: le proposte minori del mese, tutte insieme, con il loro effetto | **Azioni**: diplomazia, commercio, operazioni coperte, forza militare e nucleare, con le probabilità di riuscita |
+| ![Bilancio federale](docs/immagini/bilancio.png) | ![Allarme: invasione in preparazione](docs/immagini/reazione.png) |
+| **Bilancio federale**: imposte e spese, con la proiezione di crescita, saldo e popolarità | **Allarme**: l'URSS si prepara a invadere la Turchia |
 | ![Rapporto della Segretaria di Stato](docs/immagini/consigliera-stato.png) | ![Rapporto del Segretario alla Difesa](docs/immagini/consigliere-difesa.png) |
 | **Consiglieri**: sette collaboratori, ciascuno con il suo rapporto sul paese selezionato | **Difesa**: arsenali, truppe all'estero e grandi potenze |
 | ![Elenco dei paesi](docs/immagini/elenco.png) | ![Squadre e alleanze](docs/immagini/squadre.png) |
