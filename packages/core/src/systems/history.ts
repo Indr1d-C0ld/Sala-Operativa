@@ -51,6 +51,7 @@ export type Effect =
   | { controlled: string; by: string }
   | { toll: string; people: number }
   | { army: string; factor: number }
+  | { reinforce: string; theater: string; share: number }  // manda una quota dell'esercito con chi attacca, se la guerra c'è
   | { calm: string }                                      // rinuncia agli attacchi già in programma
   | { schedule: string; days: number };
 
@@ -69,7 +70,8 @@ export interface HistoryEvent {
   auto: number;
   /**
    * Il paese giocabile che sceglie, e a cui vanno popolarità, capitale politico e debito degli esiti.
-   * Senza, gli Stati Uniti. Per chi guida un altro paese l'evento segue la scelta storica.
+   * Senza, gli Stati Uniti: per chi guida un altro paese l'evento segue la scelta storica. Un evento
+   * di un altro paese invece avviene solo se lo si guida.
    */
   decides?: string;
   /** Paese di cui parla l'evento, per la notizia e la carta. */
@@ -92,11 +94,14 @@ const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), h
 export const indexOf = (w: WorldState, code: string): number => w.countries.findIndex((c) => c.key === code);
 const alive = (w: WorldState, code: string): boolean => (w.countries[indexOf(w, code)]?.econPower ?? 0) > 0;
 
-/** Il giorno di ogni evento ancora possibile da `today` in poi. */
-export function planHistory(events: HistoryEvent[], rng: Rng, today: number): Record<string, HistoryState> {
+/** ◇ L'evento è scritto per chi guida un solo paese, e per gli altri non c'è. Quelli americani ci sono sempre. */
+export const reservedTo = (e: HistoryEvent): string | null => (e.decides && e.decides !== "US" ? e.decides : null);
+
+/** Il giorno di ogni evento ancora possibile da `today` in poi, per chi guida `nation`. */
+export function planHistory(events: HistoryEvent[], rng: Rng, today: number, nation = ""): Record<string, HistoryState> {
   const plan: Record<string, HistoryState> = {};
   for (const e of events) {
-    if (!e.date) continue;
+    if (!e.date || (reservedTo(e) ?? nation) !== nation) continue;
     const day = Math.floor(Date.parse(`${e.date}T00:00:00Z`) / DAY_MS) + (e.jitter ? rng.int(0, e.jitter) : 0);
     if (day >= today) plan[e.id] = { day };
   }
@@ -200,6 +205,7 @@ export interface HistoryHost {
   war(attacker: number, target: number, aim: WarAim, spending?: [number, number], allies?: number[], front?: number): void;
   regime(country: number): void;
   calm(country: number): void;
+  reinforce(country: number, theater: number, share: number): void;
   schedule(id: string, days: number): void;
 }
 
@@ -273,6 +279,8 @@ export function applyEffect(w: WorldState, rules: Rules, e: Effect, day: number,
       c.econPower *= 1 + (e.gdp ?? 0);
       c.gdpGrowth = clamp(c.gdpGrowth + (e.growth ?? 0), -0.12, 0.2);
     }
+  } else if ("reinforce" in e) {
+    if (get(e.reinforce) && at(e.theater) >= 0) host.reinforce(at(e.reinforce), at(e.theater), e.share);
   } else if ("popularity" in e) host.popularity(e.popularity);
   else if ("capital" in e) host.capital(e.capital);
   else if ("debt" in e) host.debt(e.debt);

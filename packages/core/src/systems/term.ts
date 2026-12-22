@@ -41,8 +41,22 @@ export interface Nation {
   vote: VoteCalendar;
   /** Pesi del giudizio finale su popolarità e LER (0–100); senza, conta solo la popolarità. */
   judge?: { popularity: number; ler: number };
-  /** Obiettivi possibili dell'agenda; senza, tutti. */
+  /** Obiettivi possibili dell'agenda (senza, tutti) e crescita annua chiesta (senza, `rules.agenda.growth`). */
   objectives?: ObjectiveId[];
+  growthGoal?: number;
+  /** Crescita a cui gli elettori sono abituati: sotto, la popolarità cala (senza, `rules.budget.expectedGrowth`). */
+  expects?: number;
+  /**
+   * Quanto pesano sul governo le crisi del mondo, 0–1 (senza, 1): a una media potenza gli elettori
+   * chiedono meno di fermare le aggressioni altrui, e le guerre degli altri portano meno gloria.
+   */
+  burden?: number;
+  /**
+   * Il governo deve avere la fiducia del parlamento: sotto `below` punti di popolarità ogni mese c'è
+   * la probabilità `chance` di una crisi. Si supera con `cost` di capitale politico, o si vota dopo
+   * `days` giorni; passata la crisi non se ne apre un'altra per `pause` giorni.
+   */
+  confidence?: { below: number; chance: number; cost: number; days: number; pause: number };
 }
 
 /** ◇ La scheda di un paese; quelli che non ne hanno una votano come gli Stati Uniti. */

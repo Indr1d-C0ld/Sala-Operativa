@@ -33,7 +33,11 @@ export interface ThreatContext {
   /** Minacce dello stesso tipo ancora in memoria. */
   military?: number;
   nuclear?: number;
+  /** ◇ Quanto pesano sul giocatore le crisi degli altri (`Nation.burden`, predefinito 1). */
+  burden?: number;
 }
+
+const armed = (c: Country): boolean => c.nucLevel >= 1 && c.warheads > 0;
 
 /** ◇ La posta in gioco: il nostro paese, un amico o chiunque altro. */
 export function stakeOf(w: WorldState, rules: Rules, player: number, target?: number): number {
@@ -42,10 +46,10 @@ export function stakeOf(w: WorldState, rules: Rules, player: number, target?: nu
 }
 
 /** ◇ Popolarità che si perde a lasciare solo `target` (0 se non è il nostro paese né un amico). */
-export function ignoredCost(w: WorldState, rules: Rules, player: number, target: number): number {
+export function ignoredCost(w: WorldState, rules: Rules, player: number, target: number, burden = 1): number {
   const th = rules.reaction.threats;
   const ours = target === player || relationLevel(w, rules, player, target, 0) >= 5;
-  return th.enabled && ours ? th.ignored * stakeOf(w, rules, player, target) : 0;
+  return th.enabled && ours ? th.ignored * stakeOf(w, rules, player, target) * (target === player ? 1 : burden) : 0;
 }
 
 /** ◇ Fattore di una minaccia: posta in gioco × credibilità (1 con le formule dell'originale). */
@@ -150,9 +154,10 @@ export function resolveReaction(w: WorldState, rules: Rules, rng: Rng, player: n
       P.ambition *= 1.02;
       if (P.ethic > 1.5) P.ethic *= 0.75;
       const S = adj((P.nucShare * (P.ambition / (A.ambition + 1)) + 50 - A.nucShare * 0.02 + 2 * rel) * ((7 - P.ethic) / 3));
-      out.threshold = S;
+      // ◇ chi non ha testate non spaventa nessuno
+      out.threshold = armed(P) ? S : 0;
       A.ambition += 1;                                    // a482:4771–4ae8, dopo la soglia
-      out.prevented = roll <= S;
+      out.prevented = roll <= out.threshold;
       if (out.prevented) { P.ler *= rules.reaction.threats.enabled ? rules.reaction.threats.nuclearLer : 1.1; w.worldPeace -= 0.5; A.peace -= 1; P.peace -= 1; }
       else { P.ler *= 0.9; w.worldPeace -= 1; A.peace -= 2; P.peace -= 1; }
       break;
@@ -211,7 +216,7 @@ export function reactionOdds(w: WorldState, rules: Rules, player: number, aggres
   const chance = (reaction: Reaction, S: (rel: number) => number) =>
     rels.reduce((s, rel) => s + Math.min(Math.max(Math.floor(adjusted(w, rules, player, aggressor, reaction, S(rel), ctx)), 0), 100), 0) / rels.length;
   const th = rules.reaction.threats;
-  const nukes = A.nucLevel >= 1 && A.warheads > 0;
+  const nukes = armed(A);
   const veto = rules.reaction.vetoPowers;
   const isVeto = (c: Country) => veto.includes(c.key);
   const members = w.countries.map((c, i) => [c, i] as const).filter(([c, i]) => isVeto(c) && c.econPower > 0 && i !== player);
@@ -225,7 +230,7 @@ export function reactionOdds(w: WorldState, rules: Rules, player: number, aggres
   const nucAmb = P.ambition * 1.02;
   const nucEthic = P.ethic > 1.5 ? P.ethic * 0.75 : P.ethic;
   const none = { vetoed: false, lerSuccess: 1, lerFailure: 1, peaceSuccess: 0, peaceFailure: 0, nuclearRisk: 0, ethic: 1, credibility: 1, popularitySuccess: 0, popularityFailure: 0 };
-  const alone = ctx?.target === undefined ? 0 : ignoredCost(w, rules, player, ctx.target);
+  const alone = ctx?.target === undefined ? 0 : ignoredCost(w, rules, player, ctx.target, ctx.burden);
   const gain = th.enabled ? th.prevented * stakeOf(w, rules, player, ctx?.target) : 0;
   const odds: ReactionOdds[] = [
     { reaction: "none", chance: 0, ...none },
@@ -255,7 +260,7 @@ export function reactionOdds(w: WorldState, rules: Rules, player: number, aggres
       ...none, reaction: "nuclearThreat", lerSuccess: th.enabled ? th.nuclearLer : 1.1, lerFailure: 0.9, peaceSuccess: 0.5, peaceFailure: 1,
       ethic: nucEthic / P.ethic, nuclearRisk: nukes ? threatRisk(rules, "nuclearThreat", Math.min(6, A.ambition + 1)) : 0,
       credibility: threatFactor(w, rules, player, "nuclearThreat", ctx), popularityFailure: th.enabled ? th.popularity.nuclearThreat : 0,
-      chance: chance("nuclearThreat", (rel) => (P.nucShare * (nucAmb / (A.ambition + 1)) + 50 - A.nucShare * 0.02 + 2 * rel) * ((7 - nucEthic) / 3)),
+      chance: !armed(P) ? 0 : chance("nuclearThreat", (rel) => (P.nucShare * (nucAmb / (A.ambition + 1)) + 50 - A.nucShare * 0.02 + 2 * rel) * ((7 - nucEthic) / 3)),
     },
   ];
   // gli elettori guardano il risultato: chi difende un amico senza riuscirci ne paga una parte

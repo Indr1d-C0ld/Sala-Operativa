@@ -459,6 +459,29 @@ Prima tappa di [PIANO-PAESI.md](PIANO-PAESI.md): il motore smette di dare per sc
 
 L'equilibrio è quindi ancora da fare: Italia troppo dura nel 2008, Cina e Russia quasi sempre al sicuro anche senza fare nulla.
 
+### 3.23 ◇ L'Italia giocabile (22 dicembre 2026)
+
+Seconda tappa di [PIANO-PAESI.md](PIANO-PAESI.md). Le regole valgono solo per chi ha la voce corrispondente nella scheda (`giocabili.ts`); le partite americane restano identiche.
+
+- **Alleata, non capofila** (`rules.alliances.member`, `coalition`). Se un membro è invaso si risponde come prima, ma chi non guida impegna la quota di un membro e guadagna o perde il 60% dei punti. Se chi guida l'alleanza attacca qualcuno, chiede di seguirlo: truppe (-2,5 punti, si combatte al suo fianco), solo basi (-1 e un embargo di un anno), fuori (+1, ma l'alleato si fida meno). Chi ha deluso gli alleati ne trova meno il giorno in cui è invaso.
+- **La fiducia** (`confidence`). A fine mese, sotto il 38% di popolarità, c'è il 20% di probabilità di una crisi di governo. Chiedere la fiducia costa 25 di capitale politico; altrimenti si vota dopo 60 giorni e la legislatura di cinque anni riparte da lì. Dopo una crisi non se ne apre un'altra per un anno, e non se ne aprono negli ultimi quattro mesi prima del voto.
+- **Gli elettori.** Sono abituati a una crescita dell'1,6% (`expects`; agli americani serve il 2%). Le crisi degli altri pesano sul governo il 75% (`burden`).
+- **Niente atomica.** Senza testate la minaccia nucleare non è fra le reazioni.
+- **Il programma di governo** non chiede di allargare la propria squadra di alleati, e vuole una crescita dell'1,8% (`growthGoal`; gli americani il 2,5%).
+- **Dieci eventi** (`storia-italia.ts`, `decides: "IT"`): Golfo 1990, lira 1992, Albania 1997, Kosovo 1999, Iraq 2003, Libia 2011, spread 2011, naufragi 2013, pandemia 2020, Ucraina 2022. Quelli che seguono una scelta americana avvengono solo se Washington l'ha fatta. Gli effetti e i pesi degli esiti sono nostri.
+- **I testi** (`packages/app/src/varianti.ts`, `testi/varianti/IT.*.json`): al catalogo di base si sovrappongono solo le frasi diverse. I test controllano che le due lingue coincidano, che le frasi stiano nelle finestre e che non resti nulla della Casa Bianca.
+
+**Misure**, 9 anni, 20 partite per caso. Partite finite in carica:
+
+| strategia | 1990 | 1999 | 2008 | 2026 |
+|---|---|---|---|---|
+| fermo | 1 | 8 | 0 | 0 |
+| prudente | 19 | 20 | 10 | 20 |
+
+Prima della taratura il prudente ne finiva 0 su 20 nel 2008 e 4 nel 2026. Il 2008 resta l'anno più duro: la crisi arriva quando l'Italia cresce già poco, e tagliare lo stato sociale costa più voti che altrove. La strategia "prudente" del banco ora, sotto il 48% di popolarità, mette il consenso prima dei conti; negli Stati Uniti il risultato cambia poco.
+
+**Controllo.** 96 partite americane, le stesse della 3.22, sono identiche.
+
 ## 4. Difetti e stranezze dell'originale
 
 Da correggere, o da tenere solo come scelta voluta:

@@ -1,0 +1,129 @@
+{
+  "presidenteUcciso": "Il presidente del Consiglio è stato assassinato. Fine della partita.",
+  "presidenteDestituito": "Il governo è caduto. Fine della partita.",
+  "avvisoCia": "Servizi: attacco in preparazione da parte {attore_di} contro {paese_il}",
+  "avvisoCiaOperazione": "Servizi: complotto {attore_di} contro {paese_il} ({azione})",
+  "scandaloCoperta": "Scandalo: i giornali svelano un'operazione segreta italiana contro {paese_il}",
+  "bilancio": "Legge di bilancio: proposta per il prossimo anno",
+  "rielezione": "Confermati! Inizia la legislatura n. {n}",
+  "mandatiCompleti": "Venticinque legislature: la storia è nostra",
+  "fineTitolo": "Fine del governo",
+  "fineMotivo": {
+    "electionLost": "Gli elettori hanno scelto un altro governo.",
+    "playerOusted": "Il governo è caduto.",
+    "playerKilled": "Il presidente del Consiglio è stato assassinato.",
+    "termsCompleted": "Venticinque legislature: un governo leggendario.",
+    "agendaComplete": "Programma compiuto: il governo entra nei libri di storia."
+  },
+  "consiglieri": {
+    "chief": {
+      "nome": "Marta Valdesi",
+      "ruolo": "Sottosegretaria alla Presidenza"
+    },
+    "security": {
+      "nome": "Aldo Ferrante",
+      "ruolo": "Consigliere militare"
+    },
+    "state": {
+      "nome": "Giulio Santacroce",
+      "ruolo": "Ministro degli Esteri"
+    },
+    "defense": {
+      "nome": "Elena Brusadin",
+      "ruolo": "Ministra della Difesa"
+    },
+    "press": {
+      "nome": "Nicola Perrone",
+      "ruolo": "Portavoce di Palazzo Chigi"
+    },
+    "intelligence": {
+      "nome": "Livia Montecorvo",
+      "ruolo": "Direttrice dei servizi segreti",
+      "breve": "Servizi"
+    },
+    "economy": {
+      "nome": "Bruno Castellani",
+      "ruolo": "Ministro dell'Economia"
+    }
+  },
+  "inizia": "Inizia il governo",
+  "paeseConquistato": "L'Italia è stata conquistata. Fine della partita.",
+  "resaRifiutata": "Richiesta di resa dell'Italia: rifiuto {attore_di}",
+  "titoloControspionaggio": "Servizi: complotto contro il governo",
+  "giorniControspionaggio": "Giorni all'operazione, secondo i servizi: {n}",
+  "operazioneSventata": "Servizi: sventato il complotto {attore_di} contro l'Italia ({azione})",
+  "crisiPresidente": "Crisi a Palazzo Chigi: {azione} {attore_di}, popolarità -{v}",
+  "colpevole": " (i servizi accusano {colpevole_il})",
+  "comandi": {
+    "bilancio": {
+      "1": "Legge di bilancio: tasse e spese"
+    },
+    "agenda": {
+      "1": "Programma di governo: obiettivi e punteggio"
+    }
+  },
+  "guida": {
+    "0": {
+      "testo": "È il 1° gennaio {anno}. Sei il presidente del Consiglio italiano. Il tuo compito è restare al governo: tenere alta la popolarità e il paese al sicuro, in un mondo dove decidono soprattutto gli altri."
+    },
+    "3": {
+      "testo": "I tasti da 1 a 7 chiamano ministri e consiglieri, ognuno con un rapporto sul paese scelto. Nel menu delle azioni, G riunisce il gabinetto sull'azione evidenziata. B apre la legge di bilancio: tasse e spese decidono crescita e popolarità, e tagliare lo stato sociale costa molti voti."
+    },
+    "4": {
+      "testo": "LER (leadership) misura quanto un governo tiene in pugno il suo paese: se scende arrivano disordini e golpe. La popolarità è il consenso degli elettori: sotto il 40% le elezioni sono perse, sopra il 50% vinte. Si vota ogni cinque anni, ma sotto il 38% il Parlamento può togliere la fiducia al governo: servono capitale politico, o elezioni anticipate. H mostra tutti i comandi."
+    },
+    "5": {
+      "testo": "Ogni azione consuma capitale politico, che cresce ogni mese con popolarità e LER. Ripetere la stessa mossa costa di più e rende meno. Da sola l'Italia spaventa poco: contano di più sanzioni, accordi e alleati. Se attaccano un amico gli elettori guardano il risultato, non le parole."
+    },
+    "6": {
+      "testo": "Ogni paese ricorda quello che gli fai: fiducia e rancore spostano i rapporti e sfumano solo con gli anni. Se un alleato è invaso, o se Washington va in guerra, scegli tu se mandare truppe, dare solo un appoggio o restare fuori: gli alleati ne terranno conto se un giorno toccasse a noi. Il ministro degli Esteri (3) dice che cosa ricordano."
+    },
+    "8": {
+      "testo": "Invio si ferma al primo giorno di crisi. Le notizie minori restano nell'archivio (N, poi F per filtrarle). W apre la sala della guerra: truppe, forza e perdite di ogni guerra, e il comando per avanzare fino alla prossima svolta. Con il programma di governo, O mostra gli obiettivi della legislatura. A ogni capodanno arriva il rapporto sull'anno chiuso."
+    }
+  },
+  "barraAria": {
+    "bilancio": "Legge di bilancio",
+    "agenda": "Programma di governo"
+  },
+  "voceAgenda": "Programma di governo",
+  "spiegaVoci": {
+    "elezioni": "Si vota ogni cinque anni, contando dall'ultimo voto vero, o prima se il governo cade: sotto il 40% di popolarità si perde.",
+    "agenda": "Tre obiettivi per legislatura, giudicati al voto, con un punteggio: finito il programma, la partita è vinta (O lo mostra)."
+  },
+  "testoAppello": "Appello {paese_di} all'Italia: minaccia d'invasione da parte {attore_di}.",
+  "annali": {
+    "mandati": "Legislature",
+    "agenda": "Programma",
+    "agendaMandato": "legislatura {n}: {k}/{m} obiettivi, {p} punti"
+  },
+  "agendaCompiuta": "Programma di governo compiuto: punteggio {v}",
+  "agendaTitolo": "Programma di governo · legislatura {n}",
+  "agendaNonAttiva": "Nessun programma di governo in questa partita.",
+  "agendaObiettivi": "Obiettivi della legislatura",
+  "agendaNessunMandato": "Nessuna legislatura ancora chiusa.",
+  "pericoloPopolarita": "Popolarità al {v}%: la maggioranza vuole un altro governo. Primo esame a fine mese.",
+  "alleanzaRisposta": {
+    "0": "{alleanza}: patto onorato, {n} soldati italiani per la difesa {paese_di}",
+    "1": "{alleanza}: solo un embargo italiano per la difesa {paese_di}",
+    "2": "{alleanza}: patto tradito, nessun aiuto italiano per la difesa {paese_di}"
+  },
+  "spiegaAlleanza": {
+    "2": "Popolarità -{v}, LER -{ler}%. Gli alleati se ne ricorderanno, se un giorno toccasse a noi."
+  },
+  "storia": {
+    "mutui": {
+      "esiti": {
+        "regole": "Washington dà nuove regole alle banche: meno crescita, meno rischi."
+      }
+    },
+    "pandemia": {
+      "esiti": {
+        "chiuso": "Pandemia: chiudono anche gli Stati Uniti, l'economia mondiale si ferma.",
+        "aperto": "Pandemia: gli Stati Uniti restano aperti, i morti sono moltissimi."
+      }
+    }
+  },
+  "fineDati": "LER {ler}   Popolarità {pop}   Legislature {n}",
+  "agendaStorico": "Legislature chiuse"
+}

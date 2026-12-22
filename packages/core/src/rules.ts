@@ -425,6 +425,16 @@ export interface Rules {
     honorPopularity: number;
     support: { popularity: number };
     refusal: { popularity: number; ler: number; leaveChance: number };
+    /**
+     * Il giocatore membro e non capofila: quota di popolarità e LER in gioco nelle chiamate, e quanto
+     * la sfiducia degli alleati (opinione −100) toglie alla probabilità che accorrano se è invaso.
+     */
+    member: { popularity: number; trust: number };
+    /**
+     * Chi guida l'alleanza attacca un paese e chiede al giocatore di seguirlo: punti di popolarità
+     * per chi manda truppe, dà solo le basi (con un embargo) o resta fuori.
+     */
+    coalition: { enabled: boolean; popularity: { honor: number; support: number; refuse: number } };
   };
 
   /**

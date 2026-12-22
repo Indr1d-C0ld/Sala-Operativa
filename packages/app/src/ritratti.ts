@@ -1,20 +1,26 @@
-/** Ritratti dei consiglieri: 64×64 indicizzati sulla palette del gioco (public/consiglieri/<id>.bin). */
+/**
+ * Ritratti dei consiglieri: 64×64 indicizzati sulla palette del gioco. Quelli americani stanno in
+ * public/consiglieri/<id>.bin, quelli degli altri paesi in public/consiglieri/<paese>/<id>.bin.
+ */
 import { ADVISORS, type AdvisorId } from "@melchior/core";
 import { RAMP } from "@melchior/ui";
 import { S, fb, font, theme } from "./stato.js";
 
 export const PORTRAIT = 64;
 export const FACE = 32;
-const portraits: Partial<Record<AdvisorId, Uint8Array>> = {};
-const faces: Partial<Record<AdvisorId, Uint8Array>> = {};
-let caricati = false;
+/** ◇ Paesi con i ritratti già disegnati; per gli altri si vedono le iniziali. */
+const CON_RITRATTI = ["US"];
+type Serie = Partial<Record<AdvisorId, Uint8Array>>;
+const serie: Record<string, { ritratti: Serie; volti: Serie }> = {};
+const nostri = () => serie[S.paese] ?? { ritratti: {}, volti: {} };
 
-export async function carica(): Promise<void> {
-  if (caricati) return;
-  caricati = true;
+export async function carica(paese = "US"): Promise<void> {
+  if (serie[paese] || !CON_RITRATTI.includes(paese)) return;
+  const portraits: Serie = {};
+  serie[paese] = { ritratti: portraits, volti: {} };
   await Promise.all(ADVISORS.map(async (id) => {
     try {
-      const r = await fetch(`${import.meta.env.BASE_URL}consiglieri/${id}.bin`);
+      const r = await fetch(`${import.meta.env.BASE_URL}consiglieri/${paese === "US" ? "" : `${paese}/`}${id}.bin`);
       if (!r.ok) return;
       const bytes = new Uint8Array(await r.arrayBuffer());
       if (bytes.length === PORTRAIT * PORTRAIT) portraits[id] = bytes;
@@ -24,10 +30,10 @@ export async function carica(): Promise<void> {
   }));
 }
 
-export const haRitratto = (who: AdvisorId): boolean => portraits[who] !== undefined;
+export const haRitratto = (who: AdvisorId): boolean => nostri().ritratti[who] !== undefined;
 
 export function drawPortrait(who: AdvisorId, x: number, y: number): void {
-  const img = portraits[who];
+  const img = nostri().ritratti[who];
   fb.bevel(x - 2, y - 2, PORTRAIT + 4, PORTRAIT + 4, theme.windowLight, theme.windowDark, true);
   if (img) {
     fb.blit(img, PORTRAIT, PORTRAIT, x, y);
@@ -40,7 +46,8 @@ export function drawPortrait(who: AdvisorId, x: number, y: number): void {
 
 /** Volto ritagliato 32×32 dal ritratto, per i pareri della riunione di gabinetto. */
 export function drawFace(who: AdvisorId, x: number, y: number): void {
-  const img = portraits[who];
+  const { ritratti, volti: faces } = nostri();
+  const img = ritratti[who];
   if (!img) return;
   let face = faces[who];
   if (!face) {

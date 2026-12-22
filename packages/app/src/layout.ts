@@ -62,4 +62,4 @@ export const COLONNE_VOCE_BILANCIO = 21;
 /** Colonne per il nome nell'elenco dei paesi (il PIL occupa le ultime 12 più uno spazio). */
 export const COLONNE_NOME_ELENCO = Math.floor(interno(F.elenco).w / CELL_W) - 13;
 /** Colonne dell'elenco delle partite: posto, data di gioco, inizio, difficoltà, popolarità, salvata il. */
-export const COLONNE_PARTITE = [10, 13, 8, 13, 13, 18] as const;
+export const COLONNE_PARTITE = [10, 13, 9, 13, 13, 17] as const;

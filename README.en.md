@@ -4,7 +4,7 @@
 
 [![Checks](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml/badge.svg)](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml)
 
-**A pixel-art geopolitical simulation, from 1990 to 2026.** You are the President of the United States, governing a world of more than two hundred countries built on real data from the CIA World Factbook: diplomacy, covert operations, wars, the federal budget, elections and nuclear crises. Each game starts from the year you choose and can stay true to history or drift toward an alternate world.
+**A pixel-art geopolitical simulation, from 1990 to 2026.** You lead the United States or Italy in a world of more than two hundred countries built on real data from the CIA World Factbook: diplomacy, covert operations, wars, the budget, elections and nuclear crises. Each game starts from the year you choose and can stay true to history or drift toward an alternate world.
 
 The game is in **English and Italian** and is inspired by *Shadow President* (D.C. True, 1993), whose simulation model was reconstructed through reverse engineering for study purposes. The name, graphics, sounds and texts are original, and nothing from the original game is distributed.
 
@@ -17,7 +17,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | | |
 |---|---|
 | ![Start screen](docs/immagini/en/titolo.png) | ![World map with the latest news](docs/immagini/en/mappa.png) |
-| **New game**: starting year, world seed, difficulty, scripted history, drift, elections, disasters, agenda and war pace; L switches language | **The situation room**: political map by ideology and news from the world |
+| **New game**: country, starting year, world seed, difficulty, scripted history, drift, elections, disasters, agenda and war pace; L switches language | **The situation room**: political map by ideology and news from the world |
 | ![Region view](docs/immagini/en/regione.png) | ![Cabinet meeting](docs/immagini/en/gabinetto.png) |
 | **Region view**: the zoomed pixel-art relief of Europe, with Germany selected | **Cabinet meeting**: the advisors' opinions before sending a peace envoy to Moscow |
 | ![Year-end report](docs/immagini/en/rapporto-anno.png) | ![War room](docs/immagini/en/sala-guerra.png) |
@@ -28,8 +28,8 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | **Ties with us**: friends in green, hostile countries in red | **A world that remembers**: the Secretary of State says what a country remembers about us |
 | ![The Gulf crisis: Kuwait is occupied](docs/immagini/en/storia.png) | ![The world at the end of 1993](docs/immagini/en/mappa-1993.png) |
 | **History asks for a choice**: September 1990, Kuwait is occupied; coalition, sanctions or a fait accompli | **A world that changes shape**: in 1993 the USSR and Yugoslavia are gone; the padlock marks an occupied country |
-| ![Saved games](docs/immagini/en/partite.png) | |
-| **Saved games**: the current game and eight slots, to load, export to a file or import from one | |
+| ![Saved games](docs/immagini/en/partite.png) | ![Italy and the Gulf War](docs/immagini/en/italia.png) |
+| **Saved games**: the current game and eight slots, to load, export to a file or import from one | **History as seen from Rome**: the coalition attacks in Kuwait and asks Italy to contribute |
 
 ![A diplomatic proposal](docs/immagini/en/proposta.png)
 
@@ -38,6 +38,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 ## What's in the game
 
 - **The real world, year by year**: all 37 editions of the CIA World Factbook, 1990–2026, including the states that disappeared (USSR, Yugoslavia, Czechoslovakia, the two Germanys, the two Yemens).
+- **Two countries to lead**: the **United States**, which leads the alliances, or **Italy**, a middle power in NATO. Italy votes every five years, but below 38% approval Parliament can open a government crisis: ask for a confidence vote, spending political capital, or call an early election. When Washington goes to war you choose whether to send troops, lend only the bases or stay out. Ten historical events have Italian choices, from the Gulf in 1990 to the lira, the bond spread and Ukraine. Offices, advisors, guide and budget follow the country you pick.
 - **Generated at start-up**: what the Factbook does not say (ideology, ethics and ambition of governments, peace levels, nuclear arsenals, alliances, troops abroad) comes from rules and a seed; a "drift" setting moves history from faithful to alternate.
 - **26 actions** with the success odds of the original model, from peace envoys to coups, embargoes, troop deployments and nuclear strikes.
 - **Scripted history and crises**: start in 1990 and the Gulf crisis arrives on its original dates, while Somalia and Ethiopia are already at war; 2008 has Georgia, and in 2026 the war between Russia and Ukraine is under way. When the world stays quiet for too long, a hostile pair of countries slides into a crisis: condemnations, a CIA warning, troops at the border, perhaps an invasion. The threatened country may ask you for help.
@@ -51,10 +52,10 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 - **Alliances with collective defense**, year by year: NATO, the Warsaw Pact, the CSTO, the Pacific treaties, China and North Korea. Whoever invades a member faces the others too; when it is our turn, betraying the pact costs approval and allies.
 - **A connected economy**: embargoes and sanctions weigh on their targets and a little on those who impose them, wars among producers push oil prices up, and crises drive refugees into neighboring countries.
 - **A world that acts on its own**: every week AI countries pick targets and actions, answer what is done to them, and prepare covert operations the CIA may warn you about. Before an aggression time stops and you choose how to react.
-- **History, with your choices**: 34 events from 1990 to 2023, from the end of the USSR to 9/11, the 2008 crisis, the Arab Spring and Ukraine. They happen only if the world is in the right state, and when they reach you, you can change the outcome.
+- **History, with your choices**: 34 events for everyone (plus 10 for Italy) from 1990 to 2023, from the end of the USSR to 9/11, the 2008 crisis, the Arab Spring and Ukraine. They happen only if the world is in the right state, and when they reach you, you can change the outcome.
 - **Countries that are born, fall and rise again**: 27 new states redraw the map. A conquered country stays occupied: its resistance wears the occupier down and may set it free.
 - **Wars with a front line** that moves both ways, an aim (territory, regime change, conquest, liberation), supply lines, reinforcements and truces.
-- **Nuclear weapons, unrest and disasters**, the federal budget (spending tracks GDP, debt bears interest, a gutted defense drives allies away), approval, elections every four years, seven advisors and the cabinet meeting. Below 15% approval you risk removal, with a month's warning; foreign coups and assassination attempts against the president open a crisis instead of ending the game, and the CIA lets you foil them.
+- **Nuclear weapons, unrest and disasters**, the federal budget (spending tracks GDP, debt bears interest, a gutted defense drives allies away), approval, elections every four years (five in Italy), seven advisors and the cabinet meeting. Below 15% approval you risk removal, with a month's warning; foreign coups and assassination attempts against the president open a crisis instead of ending the game, and the CIA lets you foil them.
 - **Saved games**: the current one saves itself every month; eight more can be kept in the browser, and each can be exported to a file, as a copy or to carry on with another device.
 - **Installable and playable offline**: install it as an app from the browser menu, on a computer or a phone. On the first visit it downloads its files (about 30 MB, 5 compressed) and from then on it works without a connection.
 
@@ -110,7 +111,7 @@ The game opens at http://localhost:5173. `npm run scenari` builds the starting p
 
 ## Documentation
 
-The project is developed in Italian: code comments and documents ([the simulation model](docs/MODELLO.md), [engine and architecture](docs/MOTORE.md), [work log](docs/STATO.md), [reverse-engineering notes](re/FORMATS.md)) are in Italian. The game texts live in `packages/app/src/testi/` (`it.json`, `en.json`, plus the country names). You currently lead the United States; Italy, the United Kingdom, China and Russia are in the works ([plan, in Italian](docs/PIANO-PAESI.md)).
+The project is developed in Italian: code comments and documents ([the simulation model](docs/MODELLO.md), [engine and architecture](docs/MOTORE.md), [work log](docs/STATO.md), [reverse-engineering notes](re/FORMATS.md)) are in Italian. The game texts live in `packages/app/src/testi/` (`it.json`, `en.json`, plus the country names). You can lead the United States or Italy; the United Kingdom, China and Russia are in the works ([plan, in Italian](docs/PIANO-PAESI.md)).
 
 ## Data and credits
 

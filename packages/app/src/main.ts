@@ -256,4 +256,4 @@ base(new Titolo());
 aggiornaBarra();
 adatta();
 render();
-void loadMap().then(caricaRitratti).then(() => R.ridisegna(), () => undefined).then(registraRete);
+void loadMap().then(() => caricaRitratti()).then(() => R.ridisegna(), () => undefined).then(registraRete);

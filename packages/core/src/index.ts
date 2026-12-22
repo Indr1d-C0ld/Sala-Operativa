@@ -19,7 +19,7 @@ export { dampGrowth, computeGrowth, computeMilitary, computeQualityOfLife, compu
 export { aidAmount, distributeAid, addAid } from "./systems/aid.js";
 export { distributeSpies } from "./systems/spies.js";
 export { leadershipRecovery, planSocialEvents, resolveSocialEvent, changeRegime } from "./systems/social.js";
-export { Simulation, updateLeaderEthic, type GameEvent, type Report, type GameOver, type PendingChoice, type MailItem, type SurrenderChoice, APPEAL_CHOICES, type AppealChoice, ALLIANCE_CHOICES, type AllianceChoice, WAR_AIMS, type Deed, COUNTER_INTEL_CHOICES, type CounterIntelChoice, type CounterIntelOutcome, type SimulationSnapshot, type SimulationOptions } from "./simulation.js";
+export { Simulation, updateLeaderEthic, type GameEvent, type Report, type GameOver, type PendingChoice, type MailItem, type SurrenderChoice, APPEAL_CHOICES, type AppealChoice, ALLIANCE_CHOICES, CONFIDENCE_CHOICES, type ConfidenceChoice, type AllianceChoice, WAR_AIMS, type Deed, COUNTER_INTEL_CHOICES, type CounterIntelChoice, type CounterIntelOutcome, type SimulationSnapshot, type SimulationOptions } from "./simulation.js";
 export { worldFromPack, linkWorld, warheadsIn, type ScenarioPack, type WorldOptions } from "./scenario.js";
 export { tileOwners, type Succession } from "./map.js";
 export { ACTIONS, actionThreshold, actionRefusal, performAction, affinity, type ActionDef, type ActionGroup, type ActionOutcome, type ActionRefusal } from "./systems/actions.js";
@@ -40,4 +40,4 @@ export { DIFFICULTIES, pickCrisisPair, crisisEvents, shiftPeace, TENSION_KEYS, t
 export { POPULARITY_CAUSES, openYear, closeYear, emptyTally, summarize, type PopularityCause, type YearOpen, type YearTally, type YearReport } from "./systems/annals.js";
 export { OBJECTIVES, agendaEnd, startAgenda, evaluate, closeTerm, type ObjectiveId, type ObjectiveResult, type AgendaState, type AgendaBaseline, type TermResult, type AgendaContext } from "./systems/agenda.js";
 export { occupationOf, occupiedBy, liberate, armResistance, monthlyOccupations, addTruce, inTruce, garrison } from "./systems/occupation.js";
-export { planHistory, holds, pickOutcome, birth, applyEffect, indexOf, type Cond, type Effect, type HistoryEvent, type HistoryChoice, type HistoryOutcome, type HistoryState, type HistoryHost, type Newborn } from "./systems/history.js";
+export { planHistory, reservedTo, holds, pickOutcome, birth, applyEffect, indexOf, type Cond, type Effect, type HistoryEvent, type HistoryChoice, type HistoryOutcome, type HistoryState, type HistoryHost, type Newborn } from "./systems/history.js";

@@ -1,5 +1,6 @@
 import { giocabili } from "./giocabili.js";
 import { storia } from "./storia.js";
+import { storiaItalia } from "./storia-italia.js";
 import { nascite } from "./nascite.js";
 import type { Rules } from "@melchior/core";
 
@@ -116,7 +117,7 @@ export const classicRules: Rules = {
     outcry: 6, ler: 0.004, liberateAt: 55, liberateChance: 0.12, arms: 12, recover: 0.8, popularity: 0.4,
   },
   nations: giocabili,
-  history: { enabled: true, events: storia, newborns: nascite },
+  history: { enabled: true, events: [...storia, ...storiaItalia], newborns: nascite },
   // ◇ regole nostre per il presidente (audit del dicembre 2026): vedi Rules.player
   player: {
     minDefenseRepression: 0.5,
@@ -226,6 +227,7 @@ export const classicRules: Rules = {
     enabled: true, relation: 2, deterrence: 0.25, leaderHonor: 0.95, honorBase: 0.3, honorPerRelation: 0.08, nuclearFear: 0.85,
     leaderShare: 0.25, neighbourShare: 0.3, memberShare: 0.12, umbrella: 0.7, leaveOpinion: -50, honorPopularity: 3,
     support: { popularity: 2 }, refusal: { popularity: 7, ler: 0.9, leaveChance: 0.12 },
+    member: { popularity: 0.6, trust: 0.5 }, coalition: { enabled: true, popularity: { honor: -2.5, support: -1, refuse: 1 } },
   },
   links: {
     enabled: true, embargo: 0.08, unEmbargo: 0.06, embargoSelf: 0.3, embargoCap: 0.08, embargoSelfCap: 0.006, embargoHabit: 0.2, embargoFloor: 0.4,

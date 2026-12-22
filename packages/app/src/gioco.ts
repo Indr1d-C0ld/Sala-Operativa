@@ -4,7 +4,7 @@
  * finestra di scelta quando la simulazione la chiede e la schermata di fine a partita finita.
  */
 import {
-  ALLIANCE_CHOICES, APPEAL_CHOICES, COUNTER_INTEL_CHOICES, REACTIONS, Simulation, homeTroops, initialBudget, linkWorld, reactionOdds, significant, tileOwners, worldFromPack,
+  ALLIANCE_CHOICES, APPEAL_CHOICES, CONFIDENCE_CHOICES, COUNTER_INTEL_CHOICES, REACTIONS, Simulation, initialBudget, linkWorld, reactionOdds, significant, tileOwners, worldFromPack,
   type Report, type ScenarioPack,
 } from "@melchior/core";
 import { classicRules, generationRules, sceneggiature } from "@melchior/data";
@@ -19,7 +19,7 @@ import {
   ErroreGioco, compatibile, fotografa, giornoSalvato, leggiSalvataggio, schedaDi, scriviSalvataggio, type ErroreCaricamento, type SavedGame, type Scheda,
 } from "./salvataggi.js";
 import {
-  DRIFT_LEVELS, S, audio, completaSetup, computeNames, nomeBreve, np, num, pct, setLingua, sortCountries, ui, type Setup,
+  DRIFT_LEVELS, S, audio, completaSetup, computeNames, nomeBreve, np, num, pct, setLingua, setPaese, sortCountries, ui, type Setup,
 } from "./stato.js";
 import { fill } from "./testo.js";
 import { Dialogo, Fine, Guida, Aiuto } from "./schermate.js";
@@ -41,7 +41,7 @@ export function savedGameDay(): number | null {
 export function salva(avviso: boolean): boolean {
   const { sim, pack } = S;
   if (!sim || !pack) return false;
-  const ok = scriviSalvataggio(fotografa(sim, S.setup, pack));
+  const ok = scriviSalvataggio(fotografa(sim, S.setupPartita ?? S.setup, pack));
   S.saveFailed = !ok;
   if (ok) savedDay = sim.day;
   if (!ok || avviso) {
@@ -55,7 +55,7 @@ export function salva(avviso: boolean): boolean {
 /** La partita in corso: quella in memoria o, se non c'è, quella salvata nel browser. */
 export function partitaAttuale(): SavedGame | null {
   const { sim, pack } = S;
-  if (sim && pack) return fotografa(sim, S.setup, pack);
+  if (sim && pack) return fotografa(sim, S.setupPartita ?? S.setup, pack);
   try {
     return leggiSalvataggio();
   } catch {
@@ -118,7 +118,7 @@ function messaggioErrore(tipo: ErroreCaricamento, anno?: number): string {
 }
 
 /** Carica il pacchetto di un anno: nomi nella lingua scelta e collegamento della carta. */
-async function preparePack(year: number): Promise<ScenarioPack> {
+async function preparePack(year: number, paese: string): Promise<ScenarioPack> {
   let res: Response;
   try {
     res = await fetch(`${import.meta.env.BASE_URL}scenarios/${year}.json`);
@@ -138,7 +138,7 @@ async function preparePack(year: number): Promise<ScenarioPack> {
   computeNames(p);
   try {
     if (!M.carta) await loadMap();
-    await caricaRitratti();
+    await caricaRitratti(paese);
   } catch {
     throw new ErroreGioco("rete");
   }
@@ -174,6 +174,7 @@ function fallito(e: unknown, anno?: number): void {
 }
 
 function dopoIlCaricamento(): void {
+  setPaese(S.sim?.nation ?? "US");
   annaliVisti = S.sim?.annals.length ?? 0;
   codiciPronti = "";
   allineaPaesi();
@@ -193,7 +194,7 @@ export async function newGame(setup: Setup): Promise<void> {
   base(new Caricamento());
   R.ridisegna();
   try {
-    const pack = await preparePack(s0.year);
+    const pack = await preparePack(s0.year, s0.paese);
     const world = worldFromPack(pack, classicRules, generationRules, s0.seed, { drift: DRIFT_LEVELS[s0.drift] ?? 0, protect: [s0.paese] });
     const player = world.countries.findIndex((c) => c.key === s0.paese);
     const ind = pack.countries[player]?.indicators ?? {};
@@ -206,6 +207,7 @@ export async function newGame(setup: Setup): Promise<void> {
       agenda: s0.agenda, classicWarTick: s0.classicWarTick, ...(budget ? { budget } : {}),
     });
     S.setup = { ...s0 };
+    S.setupPartita = { ...s0 };
     dopoIlCaricamento();
     salva(false);
     if (!guidaVista()) apri(new Guida(true));
@@ -250,7 +252,7 @@ async function apriPartita(g: SavedGame): Promise<boolean> {
   base(new Caricamento());
   R.ridisegna();
   try {
-    const pack = await preparePack(g.setup.year);
+    const pack = await preparePack(g.setup.year, g.setup.paese ?? "US");
     if (!compatibile(g, pack)) throw new ErroreGioco("incompatibile");
     let sim: Simulation;
     try {
@@ -273,6 +275,7 @@ async function apriPartita(g: SavedGame): Promise<boolean> {
     S.pack = pack;
     S.sim = sim;
     S.setup = setup;
+    S.setupPartita = { ...setup };
     dopoIlCaricamento();
     aperta = true;
   } catch (e) {
@@ -283,10 +286,12 @@ async function apriPartita(g: SavedGame): Promise<boolean> {
 }
 
 const GUIDA_KEY = "melchior-guida";
+/** La guida si apre da sola una volta per ogni paese: cambiano le regole del gioco che spiega. */
 function guidaVista(): boolean {
+  const chiave = S.paese === "US" ? GUIDA_KEY : `${GUIDA_KEY}-${S.paese}`;
   try {
-    if (localStorage.getItem(GUIDA_KEY)) return true;
-    localStorage.setItem(GUIDA_KEY, "1");
+    if (localStorage.getItem(chiave)) return true;
+    localStorage.setItem(chiave, "1");
   } catch {
     // senza archivio la guida si mostra a ogni nuova partita
   }
@@ -431,7 +436,9 @@ function scelteReazione(): string[] {
   const t = S.testi;
   const odds = sim.pendingOdds() ?? [];
   const larga = Math.max(...t.reazioni.map(textLength));
-  return t.reazioni.map((label, k) => {
+  // ◇ chi non ha testate non può minacciare di usarle: l'ultima voce non c'è
+  const voci = sim.world.countries[sim.player]!.warheads > 0 ? t.reazioni : t.reazioni.slice(0, REACTIONS.indexOf("nuclearThreat"));
+  return voci.map((label, k) => {
     const o = odds[k];
     if (!o || o.reaction === "none") return label;
     const parti = [`${label}${" ".repeat(Math.max(0, larga - textLength(label)))} ${(o.vetoed ? t.vetoBreve : `${Math.round(o.chance)}%`).padStart(4)}`];
@@ -520,7 +527,8 @@ function dialogoScelta(): Schermata {
     titolo: () => (p.kind === "reaction" ? t.titoloReazione : p.kind === "surrender" ? t.titoloResa
       : p.kind === "counterIntel" ? t.titoloControspionaggio
       : p.kind === "appeal" ? S.testi.titoloAppello
-      : p.kind === "alliance" ? S.testi.titoloAlleanza
+      : p.kind === "alliance" ? (p.coalition ? S.testi.titoloCoalizione : S.testi.titoloAlleanza)
+      : p.kind === "confidence" ? S.testi.titoloFiducia
       : fill(S.testi.titoloProposta, { ...np("attore", p.actor) })),
     righe: () => {
       const t = S.testi;
@@ -557,16 +565,29 @@ function dialogoScelta(): Schermata {
         ];
       }
       if (p.kind === "alliance") {
-        const al = classicRules.alliances;
-        const costi = [
-          { n: num(Math.round(homeTroops(sim.world, sim.player) * al.leaderShare)), v: S.f.dec.format(al.honorPopularity) },
-          { v: S.f.dec.format(al.support.popularity) },
-          { v: S.f.dec.format(al.refusal.popularity), ler: num(Math.round((1 - al.refusal.ler) * 100)) },
-        ][d.scelta] ?? {};
+        const posta = sim.allianceStakes(p)!;
+        const punti = posta[ALLIANCE_CHOICES[d.scelta] ?? "honor"];
+        if (p.coalition) {
+          return [
+            { t: fill(t.testoCoalizione, { ...np("paese", p.target), ...np("attore", p.actor) }), evidenza: true },
+            { t: fill(t.testoCoalizione2, { alleanza: nomeAlleanza(p.alliance) }) },
+            { t: fill(t.spiegaCoalizione[d.scelta] ?? "", { ...np("paese", p.target), n: num(posta.troops), v: `${punti > 0 ? "+" : ""}${S.f.dec.format(punti)}` }), tenue: true },
+          ];
+        }
+        const costi = { n: num(posta.troops), v: S.f.dec.format(Math.abs(punti)), ler: num(Math.round((1 - posta.refuseLer) * 100)) };
         return [
           { t: fill(t.testoAlleanza, { ...np("paese", p.target), ...np("attore", p.actor) }), evidenza: true },
           { t: fill(t.testoAlleanza2, { alleanza: nomeAlleanza(p.alliance) }) },
           { t: fill(t.spiegaAlleanza[d.scelta] ?? "", { ...np("attore", p.actor), ...costi }), tenue: true },
+        ];
+      }
+      if (p.kind === "confidence") {
+        const c = sim.card.confidence!;
+        const manca = d.scelta === 0 && c.cost > sim.capital;
+        return [
+          { t: fill(t.testoFiducia, { v: num(sim.budget?.popularity ?? 0) }), evidenza: true },
+          { t: fill(t.spiegaFiducia[d.scelta] ?? "", { c: num(c.cost), n: num(d.scelta ? c.days : Math.floor(sim.capital)) }), tenue: true },
+          ...(manca ? [{ t: fill(t.storiaPoco, { c: num(c.cost) }), colore: RAMP.red + 13 }] : []),
         ];
       }
       return [
@@ -577,8 +598,11 @@ function dialogoScelta(): Schermata {
     scelte: () => (p.kind === "reaction" ? scelteReazione() : p.kind === "surrender" ? S.testi.scelteResa
       : p.kind === "counterIntel" ? sceltaControspionaggio(p.actor)
       : p.kind === "appeal" ? S.testi.scelteAppello
-      : p.kind === "alliance" ? S.testi.scelteAlleanza : S.testi.scelteProposta),
+      : p.kind === "alliance" ? (p.coalition ? S.testi.scelteCoalizione : S.testi.scelteAlleanza)
+      : p.kind === "confidence" ? S.testi.scelteFiducia : S.testi.scelteProposta),
     aiuto: () => S.testi.aiutoScelta,
+    // seguire un alleato in guerra non è mai la voce già scelta
+    ...(p.kind === "alliance" && p.coalition ? { scelta: 2 } : {}),
     conferma: (k) => {
       ui("ordine");
       if (p.kind === "reaction") sim.react(REACTIONS[k]!);
@@ -590,6 +614,13 @@ function dialogoScelta(): Schermata {
         const out = sim.decideAppeal(APPEAL_CHOICES[k] ?? "none");
         if (typeof out === "string") {
           S.notice = S.testi.rifiuti[out];
+          ui("rifiuto");
+        }
+      }
+      else if (p.kind === "confidence") {
+        // senza capitale la crisi resta aperta: `sincronizza` riapre la finestra
+        if (!sim.decideConfidence(CONFIDENCE_CHOICES[k] ?? "trust")) {
+          S.notice = fill(S.testi.storiaPoco, { c: num(sim.card.confidence?.cost ?? 0) });
           ui("rifiuto");
         }
       }
@@ -655,11 +686,13 @@ export function sincronizza(): void {
 /** Torna alla schermata iniziale; la partita resta in memoria e si riprende da lì. */
 export function tornaAlTitolo(): void {
   scelta = null;
+  if (S.setupPartita) S.setup = { ...S.setupPartita };
   base(new Titolo());
 }
 
 /** Riprende la partita in memoria. */
 export function riprendi(): void {
+  setPaese(S.sim?.nation ?? "US");
   base(partita);
   sincronizza();
 }

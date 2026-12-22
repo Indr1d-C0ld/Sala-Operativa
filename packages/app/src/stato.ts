@@ -7,8 +7,9 @@ import { actionThreshold, occupationOf, type Difficulty, type ScenarioPack, type
 import { classicRules } from "@melchior/data";
 import { BitmapFont, DEFAULT_THEME, Framebuffer, ITALIAN_CHARSET } from "@melchior/ui";
 import { GameAudio, type SoundName } from "./audio.js";
-import { CATALOGHI, formatMoney, formatPct, formatiDi, linguaIniziale, ricordaLingua, type Formati, type Lingua, type Testi } from "./i18n.js";
+import { formatMoney, formatPct, formatiDi, linguaIniziale, ricordaLingua, type Formati, type Lingua, type Testi } from "./i18n.js";
 import { breve, forme, formeEn, parametri, voce, voceEn, type Forme } from "./paesi.js";
+import { testiDi } from "./varianti.js";
 
 type PackCountry = ScenarioPack["countries"][number];
 
@@ -44,7 +45,9 @@ export function completaSetup(s: Setup): Required<Setup> {
 const lingua0 = linguaIniziale();
 export const S = {
   lingua: lingua0 as Lingua,
-  testi: CATALOGHI[lingua0] as Testi,
+  /** Paese guidato, a cui si adattano i testi: quello della partita o, nella schermata iniziale, quello scelto. */
+  paese: "US",
+  testi: testiDi(lingua0, "US") as Testi,
   f: formatiDi(lingua0) as Formati,
   pack: null as ScenarioPack | null,
   sim: null as Simulation | null,
@@ -59,6 +62,8 @@ export const S = {
   colorMode: 0,                    // 0 ideologia, 1 squadre, 2 regioni, 3 rapporti con noi
   hovered: -1,
   setup: completaSetup({ year: 1990, seed: randomSeed(), drift: 0, elections: true }) as Setup,
+  /** Le scelte con cui è nata la partita in corso (`setup` cambia mentre si prepara la prossima). */
+  setupPartita: null as Setup | null,
   /** Avviso nella barra in basso, fino al prossimo comando. */
   notice: "",
   /** L'ultimo salvataggio automatico non è riuscito: lo si ricorda nella barra in alto. */
@@ -76,11 +81,17 @@ export const scelto = (): number | undefined => S.order[S.selected];
 /** Passa all'altra lingua: catalogo, formati, nomi dei paesi; la scelta resta nel browser. */
 export function setLingua(l: Lingua): void {
   S.lingua = l;
-  S.testi = CATALOGHI[l];
+  S.testi = testiDi(l, S.paese);
   S.f = formatiDi(l);
   document.documentElement.lang = l;
   ricordaLingua(l);
   if (S.pack) computeNames(S.pack);
+}
+
+/** ◇ Adatta i testi al paese guidato (cariche, parlamento, servizi segreti). */
+export function setPaese(paese: string): void {
+  S.paese = paese;
+  S.testi = testiDi(S.lingua, paese);
 }
 
 /** Nome del paese nella lingua scelta: dalla tabella; per un codice che non c'è, da Intl o dal Factbook. */
@@ -165,3 +176,7 @@ export function prendiSuono(): typeof uiSound {
   uiSound = null;
   return s;
 }
+
+/** ◇ Nome, sigla e presentazione di un paese che si può guidare. */
+export const paeseGiocabile = (code: string): { nome: string; sigla: string; spiega: string } | undefined =>
+  (S.testi.paesiGiocabili as Record<string, { nome: string; sigla: string; spiega: string }>)[code];

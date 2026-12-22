@@ -1,6 +1,6 @@
 # Piano: altri paesi giocabili
 
-22 dicembre 2026. È l'ultimo punto della fase 4 di [REVISIONE-2026-12-22.md](REVISIONE-2026-12-22.md). Piano approvato; la tappa 1 è fatta.
+22 dicembre 2026. È l'ultimo punto della fase 4 di [REVISIONE-2026-12-22.md](REVISIONE-2026-12-22.md). Piano approvato; la tappa 1 è fatta, la tappa 2 è fatta tranne i ritratti dei consiglieri.
 
 ## In breve
 
@@ -78,6 +78,8 @@ Le date vere non sono sempre regolari: si usa la cadenza, partendo dall'ultimo v
 - **Alleato e non capofila.** Quando la NATO chiama, o Washington guida una coalizione, si sceglie: mandare truppe, dare solo appoggio, restare fuori. Conta per la fiducia degli alleati e per gli elettori.
 - Circa 6 eventi storici con scelte italiane, per esempio golfo 1990, Kosovo 1999, Iraq 2003, crisi del 2008, Libia 2011, Ucraina 2022.
 - Agenda, annali, guida e aiuto adattati.
+
+Fatta il 22 dicembre 2026, con dieci eventi invece di sei e in più la crisi di governo in Parlamento. Restano i **ritratti**: fino ad allora dei consiglieri italiani si vedono le iniziali. Regole e misure in [MODELLO.md](MODELLO.md) 3.23.
 
 ### Tappa 3: Regno Unito
 

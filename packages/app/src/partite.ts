@@ -13,7 +13,7 @@ import { COLONNE_PARTITE, F } from "./layout.js";
 import { R, bottone, bottoniADestra, chiudi, apri, pila, type Aree, type Schermata } from "./pila.js";
 import { ErroreGioco, FILE_MASSIMO, daFile, inFile, nomeFile, schedaDi, type SavedGame, type Scheda } from "./salvataggi.js";
 import { Dialogo } from "./schermate.js";
-import { S, fb, font, theme, ui } from "./stato.js";
+import { S, fb, font, paeseGiocabile, theme, ui } from "./stato.js";
 import { fill } from "./testo.js";
 
 const ALTO_RIGA = CELL_H + 12;
@@ -211,7 +211,7 @@ export class Partite implements Schermata {
       const nome = k === 0 ? t.partitaInCorso : String(k);
       const colore = sel ? theme.textHighlight : c ? theme.text : theme.textDim;
       riga(y, c ? [
-        nome, this.data(c), String(c.anno), t.livelliDifficolta[DIFFICULTIES.indexOf(c.difficolta)] ?? "",
+        nome, this.data(c), `${c.anno} ${paeseGiocabile(c.paese ?? "US")?.sigla ?? ""}`, t.livelliDifficolta[DIFFICULTIES.indexOf(c.difficolta)] ?? "",
         c.finita ? t.partitaFinita : c.popolarita === null ? "—" : `${c.popolarita}%`,
         c.salvata ? S.f.dataOra.format(new Date(c.salvata)) : "—",
       ] : [nome, k === 0 ? "—" : t.libero], colore);

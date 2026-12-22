@@ -131,7 +131,9 @@ export function callAllies(w: WorldState, rules: Rules, rng: Rng, war: War, atta
       asked.add(i);
       if (i === player) { call.playerCalled = true; continue; }
       const fear = w.countries[attacker]!.nucLevel >= 4 ? r.nuclearFear : 1;
-      const chance = (i === a.leader ? r.leaderHonor : r.honorBase + r.honorPerRelation * relationLevel(w, rules, i, t, 0)) * fear;
+      let chance = (i === a.leader ? r.leaderHonor : r.honorBase + r.honorPerRelation * relationLevel(w, rules, i, t, 0)) * fear;
+      // ◇ se è invaso il giocatore, e non guida lui l'alleanza, conta come ha trattato gli alleati
+      if (t === player && a.leader !== player) chance = Math.min(1, chance + (r.member.trust * Math.min(0, opinion(w, i, t))) / 100);
       if (rng.next() >= chance) { call.absent.push(i); continue; }
       const near = (w.neighbours[t] ?? []).includes(i);
       const share = i === a.leader ? r.leaderShare : near ? r.neighbourShare : r.memberShare;

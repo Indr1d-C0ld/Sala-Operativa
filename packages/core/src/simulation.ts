@@ -6,7 +6,7 @@ import { planAiTurn } from "./systems/ai.js";
 import { joinAttack, cede, cededShare, chooseAim, endWar, mobilize, peaceThreshold, reinforce, sampleFront, spareTroops, startWar, warOf, warTick } from "./systems/war.js";
 import { addTruce, armResistance, liberate, monthlyOccupations, occupationOf } from "./systems/occupation.js";
 import { applyEffect, holds, indexOf, pickOutcome, planHistory, type Effect, type HistoryEvent, type HistoryHost, type HistoryState } from "./systems/history.js";
-import { defaultContingent, deployTroops, growDeployments, hasForwardTroops } from "./systems/troops.js";
+import { homeTroops, defaultContingent, deployTroops, growDeployments, hasForwardTroops } from "./systems/troops.js";
 import { allied, relationLevel } from "./systems/relation.js";
 import { DISASTER_TYPES, strikeDisaster } from "./systems/disasters.js";
 import { deterrent, donorReactions, globalEffects, hasNukes, nuclearStrike, regionalFallout, warEscalation } from "./systems/nuclear.js";
@@ -83,6 +83,7 @@ export interface Report {
     | "electionWon" | "electionLost" | "termsCompleted"
     | "troopsApproaching" | "troopsDeployed" | "troopsIncreased" | "deployRefused" | "warJoined" | "troopsSurrendered"
     | "mobilization" | "surrenderDemandRefused" | "disaster" | "agendaComplete" | "popularityDanger" | "alliesLeft"
+    | "coalitionAnswer" | "confidenceWon" | "earlyVote"
     | "allianceInvoked" | "allianceAnswer" | "allianceLeft" | "allianceEnded" | "oilShock" | "oilCalm" | "refugees"
     | "ceasefire" | "warTerritory" | "warRegime" | "liberated" | "withdrawalRefused" | "reinforcements" | "ceasefireRefused" | "history";
   /** ◇ Evento storico e suo esito (`rules.history`). */
@@ -138,7 +139,9 @@ export type PendingChoice =
    * ◇ Difesa collettiva: `actor` ha invaso `target`, che il giocatore deve difendere secondo
    * `alliance`. Si risponde con `decideAlliance`. Compare solo con l'opzione `alliances`.
    */
-  | { kind: "alliance"; actor: number; target: number; alliance: string }
+  | { kind: "alliance"; actor: number; target: number; alliance: string; /** ◇ Chi guida l'alleanza attacca, e chiede di seguirlo. */ coalition?: boolean }
+  /** ◇ Il parlamento vuole togliere la fiducia al governo (`Nation.confidence`): `decideConfidence`. */
+  | { kind: "confidence" }
   /** ◇ Un evento storico che il giocatore può cambiare: si risponde con `decideHistory`. */
   | { kind: "history"; event: string };
 
@@ -147,6 +150,9 @@ export const WAR_AIMS = ["territory", "regime", "conquest"] as const satisfies r
 
 /** ◇ Risposte alla chiamata di un alleato: truppe al fronte, solo sanzioni, nessun aiuto. */
 export const ALLIANCE_CHOICES = ["honor", "support", "refuse"] as const;
+/** ◇ Risposte a una crisi di governo: chiedere la fiducia, o andare subito al voto. */
+export const CONFIDENCE_CHOICES = ["trust", "early"] as const;
+export type ConfidenceChoice = (typeof CONFIDENCE_CHOICES)[number];
 export type AllianceChoice = (typeof ALLIANCE_CHOICES)[number];
 
 /**
@@ -277,6 +283,8 @@ export interface SimulationSnapshot {
   /** Il paese guidato e l'ultimo voto vero prima della partita. */
   nation?: string;
   voteAnchor?: number | null;
+  earlyVote?: number | null;
+  lastConfidence?: number | null;
 }
 
 /** ◇ Una minaccia del giocatore, e un attacco nucleare che lo riguarda, con il giorno. */
@@ -304,6 +312,9 @@ export class Simulation {
   nation: string;
   /** ◇ L'ultimo voto vero prima dell'inizio, da cui si conta la cadenza (null: calendario americano). */
   voteAnchor: number | null;
+  /** ◇ Giorno delle elezioni anticipate, se il governo è caduto in parlamento, e dell'ultima crisi. */
+  earlyVote: number | null = null;
+  lastConfidence: number | null = null;
   /** Giorni dall'1/1/1970 (UTC). */
   day: number;
   queue: GameEvent[] = [];
@@ -401,8 +412,15 @@ export class Simulation {
     return nationOf(this.rules.nations, this.nation);
   }
 
+  /** ◇ Le regole del bilancio con la crescita che si aspettano gli elettori del nostro paese. */
+  private budgetRules(): Rules["budget"] {
+    const { expects } = this.card;
+    return expects === undefined ? this.rules.budget : { ...this.rules.budget, expectedGrowth: expects };
+  }
+
   /** ◇ Prossimo voto (o congresso) del nostro paese, a partire da `day` compreso. */
   nextVote(day = this.day): number {
+    if (this.earlyVote !== null && day <= this.earlyVote) return this.earlyVote;
     return nextVote(this.card.vote, this.voteAnchor, day);
   }
 
@@ -420,7 +438,7 @@ export class Simulation {
 
   /** ◇ Mette in programma gli eventi storici da oggi in poi (anche in una partita già cominciata). */
   startHistory(): void {
-    if (this.rules.history.enabled) this.history = planHistory(this.rules.history.events, this.rng, this.day);
+    if (this.rules.history.enabled) this.history = planHistory(this.rules.history.events, this.rng, this.day, this.nation);
   }
 
   /** ◇ L'evento storico su cui il giocatore deve decidere, o undefined. */
@@ -489,6 +507,10 @@ export class Simulation {
     calm: (i) => {
       this.queue = this.queue.filter((e) => !("actor" in e && e.actor === i
         && (e.kind === "news" || ((e.kind === "action" || e.kind === "cia") && (e.code === 20 || e.code === 21)))));
+    },
+    reinforce: (i, t, share) => {
+      const war = this.world.wars.find((x) => x.theater === t);
+      if (war) joinAttack(this.world, war, i, share);
     },
     schedule: (id, days) => { this.history![id] = { day: this.day + days }; },
   };
@@ -578,6 +600,11 @@ export class Simulation {
   private electionCheck(): void {
     if (!this.elections || !this.budget || this.nextVote() !== this.day) return;
     const score = this.judgement;
+    // ◇ dopo un voto anticipato la legislatura ricomincia da qui
+    if (this.earlyVote === this.day) {
+      this.voteAnchor = this.day;
+      this.earlyVote = null;
+    }
     // ◇ il giorno delle elezioni chiude il mandato dell'agenda, comunque vadano
     this.agendaTerm();
     if (!holdElection(this.rng, score)) {
@@ -716,7 +743,9 @@ export class Simulation {
     if (loser === 0) for (const i of war.sides[1].countries) if (i !== war.theater) this.recall(war.theater, i, "fought");
     const playerSide = war.sides.findIndex((side) => side.countries.includes(this.player));
     if (playerSide >= 0 && (won || loser === 0)) {
-      this.popularity(playerSide === loser ? -10 : 10, "wars", true);
+      // ◇ in una guerra guidata da altri una media potenza rischia, e guadagna, di meno
+      const led = war.sides[playerSide]!.countries[0] === this.player || war.theater === this.player;
+      this.popularity((playerSide === loser ? -10 : 10) * (led ? 1 : this.card.burden ?? 1), "wars", true);
       if (playerSide === loser) {
         this.warsLost += 1;
         this.tally.warsLost += 1;
@@ -959,22 +988,24 @@ export class Simulation {
     this.pending = null;
     const w = this.world;
     const r = this.rules.alliances;
+    if (p.coalition) return this.answerCoalition(p, choice);
     const pact = w.alliances?.find((a) => a.id === p.alliance);
+    const stakes = this.allianceStakes(p)!;
     const others = (pact?.members ?? []).filter((i) => i !== this.player && i !== p.target);
     let troops = 0;
     if (choice === "honor") {
-      troops = sendAllies(w, this.player, p.target, r.leaderShare, this.day, this.day + this.rng.int(2, 7));
-      this.popularity(r.honorPopularity, "wars", true);
+      troops = sendAllies(w, this.player, p.target, stakes.share, this.day, this.day + this.rng.int(2, 7));
+      this.popularity(stakes.honor, "wars", true);
       this.recall(p.target, this.player, "honored");
       for (const i of others) this.recall(i, this.player, "honoredOthers");
     } else if (choice === "support") {
       setEmbargo(w, this.player, p.actor, 1, this.day, null);
-      this.popularity(-r.support.popularity, "crises");
+      this.popularity(stakes.support, "crises");
       this.recall(p.target, this.player, "halfHearted");
     } else {
       const P = w.countries[this.player]!;
-      this.popularity(-r.refusal.popularity, "crises");
-      P.ler = Math.max(0.01, P.ler * r.refusal.ler);
+      this.popularity(stakes.refuse, "crises");
+      P.ler = Math.max(0.01, P.ler * stakes.refuseLer);
       this.recall(p.target, this.player, "refused");
       for (const i of others) this.recall(i, this.player, "refusedOthers");
     }
@@ -989,10 +1020,89 @@ export class Simulation {
     this.continueDay();
   }
 
+  /**
+   * ◇ Che cosa c'è in gioco nella chiamata di un alleato: quota dell'esercito, soldati, e punti di
+   * popolarità (con il segno) di ogni risposta. Chi guida l'alleanza rischia più di un membro.
+   */
+  allianceStakes(p: PendingChoice | null = this.pending): { share: number; troops: number; honor: number; support: number; refuse: number; refuseLer: number } | null {
+    if (!p || p.kind !== "alliance") return null;
+    const r = this.rules.alliances;
+    const w = this.world;
+    const leads = w.alliances?.find((a) => a.id === p.alliance)?.leader === this.player;
+    const near = (w.neighbours[p.target] ?? []).includes(this.player);
+    const share = leads ? r.leaderShare : near ? r.neighbourShare : r.memberShare;
+    const troops = Math.round(homeTroops(w, this.player) * share);
+    if (p.coalition) return { share, troops, ...r.coalition.popularity, refuseLer: 1 };
+    const k = leads ? 1 : r.member.popularity;
+    return {
+      share, troops, honor: r.honorPopularity * k, support: -r.support.popularity * k,
+      refuse: -r.refusal.popularity * k, refuseLer: 1 - (1 - r.refusal.ler) * k,
+    };
+  }
+
+  /** ◇ Chi guida un'alleanza del giocatore ha attaccato: chiede di seguirlo. */
+  private callCoalition(actor: number, target: number): void {
+    const w = this.world;
+    if (!this.alliancesOn || !this.rules.alliances.coalition.enabled || actor === this.player || target === this.player || this.pending) return;
+    const pact = alliancesOf(w, this.player).find((a) => a.leader === actor && !a.members.includes(target));
+    const war = w.wars.find((x) => x.theater === target);
+    if (!pact || !war || war.sides.some((s) => s.countries.includes(this.player))) return;
+    this.pending = { kind: "alliance", actor, target, alliance: pact.id, coalition: true };
+  }
+
+  /** ◇ Risposta alla coalizione: truppe all'attacco, solo basi e un embargo, o nulla. */
+  private answerCoalition(p: Extract<PendingChoice, { kind: "alliance" }>, choice: AllianceChoice): void {
+    const w = this.world;
+    const c = this.rules.alliances.coalition.popularity;
+    let troops = 0;
+    this.popularity(c[choice], "wars");
+    if (choice === "honor") {
+      const war = w.wars.find((x) => x.theater === p.target);
+      troops = Math.round(homeTroops(w, this.player) * this.rules.alliances.memberShare);
+      if (war) joinAttack(w, war, this.player, this.rules.alliances.memberShare);
+      this.recall(p.actor, this.player, "honored");
+      this.recall(p.target, this.player, "refused");
+    } else if (choice === "support") {
+      setEmbargo(w, this.player, p.target, 1, this.day, this.day + this.rules.links.cutDays);
+      this.recall(p.actor, this.player, "accepted");
+      this.recall(p.target, this.player, "opposed");
+    } else this.recall(p.actor, this.player, "refusedOthers");
+    this.report({ key: "coalitionAnswer", actor: p.actor, country: p.target, stage: ALLIANCE_CHOICES.indexOf(choice), value: troops, alliance: p.alliance });
+    this.continueDay();
+  }
+
+  /** ◇ Fine mese: con poca popolarità il parlamento può aprire una crisi di governo. */
+  private confidenceCheck(): void {
+    const c = this.card.confidence;
+    if (!c || !this.interactive || !this.elections || !this.budget || this.pending || this.gameOver || this.earlyVote !== null) return;
+    if (this.budget.popularity >= c.below || this.nextVote() - this.day <= c.days * 2) return;
+    if (this.lastConfidence !== null && this.day - this.lastConfidence < c.pause) return;
+    if (this.rng.next() < c.chance) this.pending = { kind: "confidence" };
+  }
+
+  /** ◇ Risponde alla crisi di governo; false se il capitale politico non basta per la fiducia. */
+  decideConfidence(choice: ConfidenceChoice): boolean {
+    const c = this.card.confidence;
+    if (this.pending?.kind !== "confidence" || !c) return false;
+    if (choice === "trust") {
+      if (c.cost > this.capital) return false;
+      this.capital -= c.cost;
+      this.report({ key: "confidenceWon", country: this.player });
+    } else {
+      this.earlyVote = this.day + c.days;
+      this.report({ key: "earlyVote", country: this.player, value: c.days });
+    }
+    this.lastConfidence = this.day;
+    this.pending = null;
+    this.continueDay();
+    return true;
+  }
+
   private perform(actor: number, target: number, code: number, funding: number, odds: number, answer: boolean): ActionOutcome {
     const w = this.world;
     if (code === 21) {
       this.openWar(actor, target, actor === this.player ? WAR_AIMS[funding - 1] ?? "conquest" : chooseAim(w, this.rules, actor, target));
+      this.callCoalition(actor, target);
       return { code, actor, target, threshold: null, roll: null, success: true };
     }
     if (code === 25) {
@@ -1174,12 +1284,12 @@ export class Simulation {
   private threatContext(target: number): ThreatContext {
     const th = this.rules.reaction.threats;
     const n = (r: Threat["reaction"], days: number) => this.threats.filter((t) => t.reaction === r && this.day - t.day < days).length;
-    return { target, military: n("militaryThreat", th.military.days), nuclear: n("nuclearThreat", th.nuclear.days) };
+    return { target, burden: this.card.burden ?? 1, military: n("militaryThreat", th.military.days), nuclear: n("nuclearThreat", th.nuclear.days) };
   }
 
   /** ◇ Popolarità che si perde a non reagire quando è aggredito `target` (0 se non ci riguarda). */
   ignoredCost(target: number): number {
-    return ignoredCost(this.world, this.rules, this.player, target);
+    return ignoredCost(this.world, this.rules, this.player, target, this.card.burden);
   }
 
   /** Probabilità e costi delle reazioni all'aggressione in attesa (null se non ce n'è una). */
@@ -1788,7 +1898,7 @@ export class Simulation {
     if (this.budget) {
       const P = this.world.countries[this.player]!;
       const before = this.budget.popularity;
-      monthlyBudget(this.budget, P, this.rules.budget, this.world.embargoes ? linkLoss(this.world, this.rules, this.player, this.day) : 0);
+      monthlyBudget(this.budget, P, this.budgetRules(), this.world.embargoes ? linkLoss(this.world, this.rules, this.player, this.day) : 0);
       this.tally.causes.economy += this.budget.popularity - before;
       this.capital = Math.min(this.rules.capital.max, this.capital + this.capitalIncome);
     }
@@ -1797,6 +1907,7 @@ export class Simulation {
     const mail = this.mail.filter((m) => this.world.countries[m.actor]!.econPower > 0);
     this.mail = [];
     if (mail.length && !this.gameOver) this.pending ??= { kind: "mailbag", items: mail };
+    this.confidenceCheck();
   }
 
   /** Fine anno: i passi del ciclo annuale nell'ordine dell'originale. */
@@ -1850,7 +1961,7 @@ export class Simulation {
       annals: this.annals, yearOpen: this.yearOpen, tally: this.tally, agenda: this.agenda,
       warTickDays: this.warTickDays, warsLost: this.warsLost,
       capital: this.capital, recent: this.recent, threats: this.threats, strikes: this.strikes, history: this.history, rally: this.rally,
-      nation: this.nation, voteAnchor: this.voteAnchor,
+      nation: this.nation, voteAnchor: this.voteAnchor, earlyVote: this.earlyVote, lastConfidence: this.lastConfidence,
     });
   }
 
@@ -1881,6 +1992,8 @@ export class Simulation {
     // le partite di prima delle schede sono tutte americane: vale il paese del giocatore
     if (s.nation !== undefined) sim.nation = s.nation;
     if (s.voteAnchor !== undefined) sim.voteAnchor = s.voteAnchor;
+    sim.earlyVote = s.earlyVote ?? null;
+    sim.lastConfidence = s.lastConfidence ?? null;
     sim.pending = clone(s.pending ?? null);
     sim.budget = clone(s.budget ?? null);
     sim.elections = s.elections ?? sim.elections;

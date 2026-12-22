@@ -81,7 +81,7 @@ export function controlla(x: unknown): SavedGame {
     setup.paese = paese;
   }
   if (n["nation"] !== undefined && typeof n["nation"] !== "string") throw new Error("paese");
-  if (n["voteAnchor"] !== undefined && n["voteAnchor"] !== null && !intero(n["voteAnchor"], 0, 200_000)) throw new Error("voto");
+  for (const k of ["voteAnchor", "earlyVote", "lastConfidence"]) if (n[k] !== undefined && n[k] !== null && !intero(n[k], 0, 200_000)) throw new Error("voto");
   return { version: x["version"], setup, ...(typeof scenario === "string" ? { scenario } : {}), snapshot: n as unknown as SavedGame["snapshot"] };
 }
 
@@ -134,6 +134,8 @@ export interface Scheda {
   salvata: number;
   anno: number;
   difficolta: Difficulty;
+  /** ◇ Paese guidato; manca nelle schede più vecchie, tutte americane. */
+  paese?: string;
   popolarita: number | null;
   finita: boolean;
   /** Impronta dello stato: due copie della stessa partita allo stesso punto hanno la stessa firma. */
@@ -146,7 +148,7 @@ export function schedaDi(g: SavedGame, salvata: number): Scheda {
   const testo = JSON.stringify([g.setup.year, g.setup.seed, n.day, n.rng, n.world, n.budget, n.capital, n.pending]);
   for (let k = 0; k < testo.length; k++) h = Math.imul(h ^ testo.charCodeAt(k), 0x01000193) >>> 0;
   return {
-    giorno: n.day, salvata, anno: g.setup.year, difficolta: g.setup.difficulty ?? "historical",
+    giorno: n.day, salvata, anno: g.setup.year, difficolta: g.setup.difficulty ?? "historical", paese: g.setup.paese ?? "US",
     popolarita: n.budget ? Math.round(n.budget.popularity) : null, finita: !!n.gameOver, firma: h.toString(16),
   };
 }

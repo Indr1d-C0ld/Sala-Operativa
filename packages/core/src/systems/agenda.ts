@@ -140,7 +140,8 @@ export function evaluate(a: AgendaState, x: AgendaContext): ObjectiveResult[] {
       case "growth": {
         const years = Math.max((x.day - b.day) / 365.25, 0.25);
         const value = b.gdp > 0 && P.econPower > 0 ? (P.econPower / b.gdp) ** (1 / years) - 1 : -1;
-        return { id, value, target: rules.agenda.growth, achieved: value >= rules.agenda.growth };
+        const target = x.nation?.growthGoal ?? rules.agenda.growth;
+        return { id, value, target, achieved: value >= target };
       }
       case "popularity":
         return { id, value: x.popularity, target: rules.agenda.popularity, achieved: x.popularity >= rules.agenda.popularity };

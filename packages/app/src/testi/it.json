@@ -381,6 +381,19 @@
   "notaSalvataggio": "La partita si salva in questo browser",
   "nuovaPartita": "NUOVA PARTITA",
   "voceAnno": "Anno di partenza",
+  "vocePaese": "Paese",
+  "paesiGiocabili": {
+    "US": {
+      "nome": "Stati Uniti",
+      "sigla": "USA",
+      "spiega": "La superpotenza: guidi le alleanze, minacci e vieni ascoltato, ma ogni crisi del mondo ricade su di te."
+    },
+    "IT": {
+      "nome": "Italia",
+      "sigla": "ITA",
+      "spiega": "Una media potenza nella NATO: pesi poco da sola, scegli se seguire gli alleati e devi tenerti la fiducia del Parlamento."
+    }
+  },
   "voceSeme": "Seme del mondo",
   "voceDeriva": "Deriva della storia",
   "voceElezioni": "Elezioni",
@@ -716,7 +729,7 @@
   "spiegaVoci": {
     "anno": "Il mondo del Factbook all'inizio dell'anno scelto, dal 1990 al 2026.",
     "seme": "Lo stesso seme ridà lo stesso mondo e gli stessi dadi. R, o un tocco sul numero, ne sceglie un altro.",
-    "elezioni": "Ogni quattro anni gli elettori giudicano la presidenza: sotto il 30% di popolarità si rischia.",
+    "elezioni": "Ogni quattro anni gli elettori giudicano la presidenza: sotto il 40% di popolarità si perde.",
     "disastri": "Terremoti, alluvioni, epidemie e incidenti: vittime, danni e aiuti d'emergenza.",
     "storia": "I grandi eventi del periodo arrivano alle loro date se il mondo lo permette, e spesso decidi tu. La difficoltà sceglie il valore iniziale.",
     "storiaNessuna": "Nessun evento storico dal {anno} in poi: il mondo va avanti da solo.",
@@ -888,6 +901,36 @@
     "Embargo contro {attore_il} finché non lo togliamo. Popolarità -{v}, e un alleato deluso.",
     "Popolarità -{v}, LER -{ler}%. Gli alleati perdono fiducia e possono lasciare l'alleanza."
   ],
+  "titoloCoalizione": "Un alleato chiede di seguirlo in guerra",
+  "testoCoalizione": "Offensiva {attore_di} contro {paese_il}.",
+  "testoCoalizione2": "{alleanza}: chi guida l'alleanza ha scelto da solo, e ora conta chi lo segue.",
+  "scelteCoalizione": [
+    "Mandare truppe",
+    "Solo basi, e un embargo",
+    "Restarne fuori"
+  ],
+  "spiegaCoalizione": [
+    "Partono {n} soldati. Popolarità {v}, ma un alleato che non lo scorderà.",
+    "Un embargo di un anno contro {paese_il}. Popolarità {v}.",
+    "Popolarità {v}. L'alleato si fiderà meno di noi, anche se un giorno toccasse a noi."
+  ],
+  "coalizioneRisposta": [
+    "Guerra {attore_di} contro {paese_il}: ci siamo anche noi, con {n} soldati",
+    "Guerra {attore_di} contro {paese_il}: diamo le basi, non i soldati",
+    "Guerra {attore_di} contro {paese_il}: noi restiamo fuori"
+  ],
+  "titoloFiducia": "Crisi di governo",
+  "testoFiducia": "Con la popolarità al {v}% la maggioranza si sfalda: in Parlamento si prepara il voto di sfiducia.",
+  "scelteFiducia": [
+    "Chiedere la fiducia",
+    "Andare subito alle elezioni"
+  ],
+  "spiegaFiducia": [
+    "Costa {c} punti di capitale politico: ne abbiamo {n}. Il governo resta in piedi.",
+    "Si vota fra {n} giorni, con la popolarità di allora."
+  ],
+  "fiduciaOttenuta": "Il governo ottiene la fiducia e resta in carica",
+  "votoAnticipato": "Il governo cade: elezioni anticipate fra {n} giorni",
   "confermaEmbargo": "Danno stimato all'anno: {v} del PIL {paese_di}, {noi} del nostro. Dura finché non lo togliamo.",
   "storia": {
     "yemen": {
@@ -1249,6 +1292,155 @@
     "nordici": {
       "esiti": {
         "si": "Finlandia e Svezia entrano nella NATO."
+      }
+    },
+    "it_golfo": {
+      "titolo": "Le navi per il Golfo",
+      "testo": "La coalizione attacca per liberare il Kuwait e chiede un contributo all'Italia. Dalla guerra mondiale nessun nostro reparto ha più combattuto.",
+      "scelte": {
+        "navi": "Mandare navi e aerei",
+        "basi": "Solo basi e porti",
+        "fuori": "Restarne fuori"
+      },
+      "esiti": {
+        "partenza": "Navi e aerei italiani partono per il Golfo.",
+        "basi": "L'Italia apre basi e porti alla coalizione, senza combattere.",
+        "fuori": "L'Italia resta fuori dalla guerra del Golfo."
+      }
+    },
+    "it_lira": {
+      "titolo": "La lira sotto attacco",
+      "testo": "I mercati vendono lire e la Banca d'Italia brucia le riserve per tenere il cambio. Non può durare a lungo.",
+      "scelte": {
+        "difendi": "Difendere il cambio",
+        "svaluta": "Lasciare lo SME e svalutare",
+        "manovra": "Tasse e tagli straordinari"
+      },
+      "esiti": {
+        "tenuta": "La lira resiste all'attacco: i mercati si calmano.",
+        "crollo": "Riserve finite: la lira crolla e costa molto più di prima.",
+        "svalutata": "La lira esce dallo SME e si svaluta: l'export respira.",
+        "risanata": "Una manovra durissima salva i conti, non l'umore del paese."
+      }
+    },
+    "it_alba": {
+      "titolo": "L'Albania nel caos",
+      "testo": "In Albania sono fallite le finanziarie a piramide e le caserme sono state saccheggiate. Migliaia di persone prendono il mare verso la Puglia.",
+      "scelte": {
+        "missione": "Guidare una missione dell'ONU",
+        "mare": "Pattugliare il mare",
+        "aspetta": "Aspettare l'Europa"
+      },
+      "esiti": {
+        "ordine": "La missione guidata dall'Italia riporta l'ordine in Albania.",
+        "stallo": "Missione in Albania: gli aiuti arrivano, l'ordine no.",
+        "blocco": "Il canale d'Otranto è pattugliato. In un naufragio muoiono decine di persone.",
+        "caos": "L'Albania sprofonda nel caos, e nessuno interviene."
+      }
+    },
+    "it_kosovo": {
+      "titolo": "I raid partono da Aviano",
+      "testo": "Gli aerei della NATO decollano dalle basi italiane verso la Serbia, a un'ora di volo. Gli alleati chiedono anche i nostri.",
+      "scelte": {
+        "raid": "Partecipare ai raid",
+        "basi": "Solo le basi",
+        "tregua": "Chiedere una tregua"
+      },
+      "esiti": {
+        "raid": "Aerei italiani partecipano ai raid sulla Serbia.",
+        "basi": "L'Italia presta le basi, ma non gli aerei.",
+        "ascoltati": "La proposta italiana di una tregua apre un canale con Belgrado.",
+        "soli": "La proposta italiana di una tregua cade nel vuoto."
+      }
+    },
+    "it_iraq": {
+      "titolo": "L'Iraq dopo l'invasione",
+      "testo": "Baghdad sta cadendo e Washington cerca alleati per il dopoguerra. Nelle nostre città milioni di persone hanno sfilato per la pace.",
+      "scelte": {
+        "truppe": "Mandare truppe nel dopoguerra",
+        "politica": "Solo appoggio politico",
+        "contrari": "Dirsi contrari"
+      },
+      "esiti": {
+        "missione": "Soldati italiani nel sud dell'Iraq per la ricostruzione.",
+        "attentato": "Un attentato colpisce la base italiana nel sud dell'Iraq: lutto nazionale.",
+        "politica": "L'Italia appoggia l'intervento in Iraq, ma non manda soldati.",
+        "contrari": "L'Italia si schiera contro la guerra in Iraq, con Parigi e Berlino."
+      }
+    },
+    "it_libia": {
+      "titolo": "La guerra davanti a casa",
+      "testo": "In Libia si combatte, e da lì arrivano petrolio, gas e barconi. Gli alleati vogliono almeno le nostre basi.",
+      "scelte": {
+        "raid": "Basi e aerei",
+        "basi": "Solo le basi",
+        "tratta": "Cercare un accordo"
+      },
+      "esiti": {
+        "raid": "Aerei italiani partecipano ai raid in Libia.",
+        "basi": "L'Italia concede le basi per la Libia, ma non gli aerei.",
+        "tregua": "La mediazione italiana porta a una tregua in Libia.",
+        "nulla": "La mediazione italiana in Libia non trova ascolto."
+      }
+    },
+    "it_spread": {
+      "titolo": "Lo spread oltre 500",
+      "testo": "Nessuno vuole più i titoli di Stato italiani, e gli interessi diventano insostenibili. L'Europa aspetta una risposta entro pochi giorni.",
+      "scelte": {
+        "rigore": "Tagli e tasse subito",
+        "europa": "Chiedere aiuto all'Europa",
+        "resisti": "Resistere ai mercati"
+      },
+      "esiti": {
+        "rigore": "Pensioni e tasse: la manovra calma i mercati e gela il paese.",
+        "sostegno": "L'Europa sostiene i titoli italiani: lo spread scende.",
+        "condizioni": "L'Europa aiuta, ma detta le condizioni: tagli e controlli.",
+        "tempesta": "I mercati voltano le spalle all'Italia: recessione e conti a rischio.",
+        "passata": "La tempesta sui titoli italiani passa da sola."
+      }
+    },
+    "it_mare": {
+      "titolo": "I naufragi nel Mediterraneo",
+      "testo": "Davanti a Lampedusa è affondato un barcone: i morti sono più di trecento. Altri barconi sono già in viaggio.",
+      "scelte": {
+        "soccorso": "Una missione di soccorso",
+        "accordo": "Un accordo europeo",
+        "chiudi": "Fermare le partenze"
+      },
+      "esiti": {
+        "soccorso": "La Marina italiana salva decine di migliaia di persone in mare.",
+        "quote": "L'Europa accetta di dividersi l'accoglienza dei profughi.",
+        "parole": "Vertice europeo sui naufragi: molte parole, e si muore ancora.",
+        "chiuso": "L'Italia ferma le partenze. In mare e nei campi libici si continua a morire."
+      }
+    },
+    "it_pandemia": {
+      "titolo": "Il primo focolaio",
+      "testo": "Un nuovo coronavirus circola da settimane in Lombardia e in Veneto. In Europa nessuno ha ancora chiuso nulla.",
+      "scelte": {
+        "zone": "Zone rosse intorno ai focolai",
+        "tutto": "Chiudere tutto il paese",
+        "aspetta": "Aspettare altri dati"
+      },
+      "esiti": {
+        "contenuta": "Le zone rosse rallentano l'epidemia: gli ospedali reggono.",
+        "ondata": "L'epidemia supera le zone rosse: anche l'Italia deve chiudere.",
+        "chiuso": "L'Italia chiude per prima in Europa: strade vuote, ospedali pieni.",
+        "travolti": "L'epidemia travolge gli ospedali del nord: i morti sono moltissimi."
+      }
+    },
+    "it_ucraina": {
+      "titolo": "La guerra in Ucraina",
+      "testo": "I carri armati russi sono entrati in Ucraina. Dalla Russia arriva quasi metà del nostro gas.",
+      "scelte": {
+        "armi": "Armi a Kiev e sanzioni",
+        "sanzioni": "Solo sanzioni",
+        "gas": "Non rompere con Mosca"
+      },
+      "esiti": {
+        "armi": "L'Italia manda armi all'Ucraina e cerca altro gas.",
+        "sanzioni": "L'Italia approva le sanzioni a Mosca, senza mandare armi.",
+        "gas": "L'Italia non rompe con Mosca: gli alleati protestano."
       }
     }
   },

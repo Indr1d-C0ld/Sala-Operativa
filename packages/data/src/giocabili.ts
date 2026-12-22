@@ -10,9 +10,15 @@ import type { Nation } from "@melchior/core";
 export const giocabili: Record<string, Nation> = {
   US: { code: "US", ready: true, government: "elections", vote: "november" },
 
-  // elezioni politiche
+  /*
+   * Italia: media potenza nella NATO. Elezioni politiche ogni cinque anni, ma un governo impopolare
+   * può cadere prima in Parlamento. Cresce poco, e gli elettori ci sono abituati; allargare la
+   * propria squadra di alleati non è un obiettivo per chi non la guida.
+   */
   IT: {
-    code: "IT", ready: false, government: "elections",
+    code: "IT", ready: true, government: "elections",
+    objectives: ["growth", "popularity", "peace", "debt", "rival"], growthGoal: 0.018, expects: 0.016, burden: 0.75,
+    confidence: { below: 38, chance: 0.2, cost: 25, days: 60, pause: 365 },
     vote: {
       dates: [
         "1987-06-14", "1992-04-05", "1994-03-27", "1996-04-21", "2001-05-13", "2006-04-09", "2008-04-13", "2013-02-24",

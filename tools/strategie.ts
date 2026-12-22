@@ -71,8 +71,9 @@ const STRATEGIE: Record<string, Strategia> = {
         if (sim.capital > 40) sim.act(code, t);
       }
       if (autunno(g)) {
-        // piccoli ritocchi a tasse e spese, i migliori per consenso, crescita e conti insieme
-        const voto = () => { const p = sim.evaluateBudget()!; return Math.min(p.target.popularity, 70) + 1200 * Math.min(p.target.growth, 0.035) + 400 * (p.balance / p.gdp); };
+        // piccoli ritocchi a tasse e spese, i migliori per consenso, crescita e conti insieme; sotto
+        // il 48% il consenso viene prima (dove lo stato sociale pesa molto, tagliare costa il voto)
+        const voto = () => { const p = sim.evaluateBudget()!; return Math.min(p.target.popularity, 70) - 4 * Math.max(0, 48 - p.target.popularity) + 1200 * Math.min(p.target.growth, 0.035) + 400 * (p.balance / p.gdp); };
         const b = sim.budget!;
         const inizio = { rates: { ...b.proposed.rates }, spending: { ...b.proposed.spending } };
         for (let k = 0; k < 12; k++) {
@@ -143,6 +144,7 @@ function gioca(anno: number, seme: number, st: Strategia) {
       else if (p.kind === "counterIntel") sim.decideCounterIntel("security");
       else if (p.kind === "mailbag") sim.decideMailbag([]);
       else if (p.kind === "alliance") sim.decideAlliance(st.alleanza ?? "honor");
+      else if (p.kind === "confidence") { if (st.storia === "assente" || !sim.decideConfidence("trust")) sim.decideConfidence("early"); }
       else if (p.kind === "history") storia(sim, st.storia ?? "vera");
       else sim.decideAppeal("none");
     }

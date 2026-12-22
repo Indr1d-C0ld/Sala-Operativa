@@ -1,0 +1,129 @@
+{
+  "presidenteUcciso": "The Prime Minister has been assassinated. Game over.",
+  "presidenteDestituito": "The government has fallen. Game over.",
+  "avvisoCia": "Intelligence: {attore_il} is preparing an attack on {paese_il}",
+  "avvisoCiaOperazione": "Intelligence: {attore_il} is plotting against {paese_il} ({azione})",
+  "scandaloCoperta": "Scandal: the press uncovers a secret Italian operation against {paese_il}",
+  "bilancio": "Budget law: proposal for next year",
+  "rielezione": "Confirmed! Legislature no. {n} begins",
+  "mandatiCompleti": "Twenty-five legislatures: history is ours",
+  "fineTitolo": "End of the government",
+  "fineMotivo": {
+    "electionLost": "The voters chose another government.",
+    "playerOusted": "The government has fallen.",
+    "playerKilled": "The Prime Minister has been assassinated.",
+    "termsCompleted": "Twenty-five legislatures: a legendary government.",
+    "agendaComplete": "Program complete: the government goes into the history books."
+  },
+  "consiglieri": {
+    "chief": {
+      "nome": "Marta Valdesi",
+      "ruolo": "Undersecretary to the PM"
+    },
+    "security": {
+      "nome": "Aldo Ferrante",
+      "ruolo": "Military Advisor"
+    },
+    "state": {
+      "nome": "Giulio Santacroce",
+      "ruolo": "Foreign Minister"
+    },
+    "defense": {
+      "nome": "Elena Brusadin",
+      "ruolo": "Defense Minister"
+    },
+    "press": {
+      "nome": "Nicola Perrone",
+      "ruolo": "Palazzo Chigi Spokesman"
+    },
+    "intelligence": {
+      "nome": "Livia Montecorvo",
+      "ruolo": "Head of Intelligence",
+      "breve": "Intel"
+    },
+    "economy": {
+      "nome": "Bruno Castellani",
+      "ruolo": "Economy Minister"
+    }
+  },
+  "inizia": "Form the government",
+  "paeseConquistato": "Italy has been conquered. Game over.",
+  "resaRifiutata": "{attore_il} rejects Italy's demand for surrender",
+  "titoloControspionaggio": "Intelligence: plot against the government",
+  "giorniControspionaggio": "Days to the operation, according to intelligence: {n}",
+  "operazioneSventata": "Intelligence: {azione} plot by {attore_il} against Italy foiled",
+  "crisiPresidente": "Crisis at Palazzo Chigi: {azione} by {attore_il}, approval -{v}",
+  "colpevole": " (intelligence blames {colpevole_il})",
+  "comandi": {
+    "bilancio": {
+      "1": "Budget law: taxes and spending"
+    },
+    "agenda": {
+      "1": "Government program: goals and score"
+    }
+  },
+  "guida": {
+    "0": {
+      "testo": "It is January 1, {anno}. You are the Prime Minister of Italy. Your task is to stay in government: keep your approval high and the country safe, in a world where it is mostly others who decide."
+    },
+    "3": {
+      "testo": "Keys 1 to 7 call your ministers and advisors, each with a report on the selected country. In the actions menu, G convenes the cabinet on the highlighted action. B opens the budget law: taxes and spending drive growth and approval, and cutting welfare costs many votes."
+    },
+    "4": {
+      "testo": "LER (leadership) measures how firmly a government holds its country: when it falls, unrest and coups follow. Approval is the support of the voters: below 40% elections are lost, above 50% they are won. The vote comes every five years, but below 38% Parliament can bring the government down: you need political capital, or an early election. H shows every command."
+    },
+    "5": {
+      "testo": "Every action spends political capital, which grows monthly with approval and LER. Repeating the same move costs more and yields less. Alone, Italy scares few: sanctions, agreements and allies count for more. When a friend is attacked, voters look at the outcome, not the words."
+    },
+    "6": {
+      "testo": "Every country remembers what you do to it: trust and grudges shift relations and fade only over the years. If an ally is invaded, or Washington goes to war, you choose whether to send troops, give only support or stay out: the allies will remember if one day it is our turn. The Foreign Minister (3) says what they remember."
+    },
+    "8": {
+      "testo": "Enter stops on the first day of a crisis. Minor news stays in the archive (N, then F to filter it). W opens the war room: troops, strength and losses of every war, and the command to advance to the next turning point. With the government program, O shows the goals of the legislature. Every New Year brings the report on the year just closed."
+    }
+  },
+  "barraAria": {
+    "bilancio": "Budget law",
+    "agenda": "Government program"
+  },
+  "voceAgenda": "Government program",
+  "spiegaVoci": {
+    "elezioni": "A vote every five years, counting from the last real one, or sooner if the government falls: below 40% approval you lose.",
+    "agenda": "Three goals per legislature, judged at the election, with a score: finish the program and you win (O shows it)."
+  },
+  "testoAppello": "Appeal {paese_da} to Italy: invasion threat {attore_da}.",
+  "annali": {
+    "mandati": "Legislatures",
+    "agenda": "Program",
+    "agendaMandato": "legislature {n}: {k}/{m} goals, {p} points"
+  },
+  "agendaCompiuta": "Government program complete: score {v}",
+  "agendaTitolo": "Government program · legislature {n}",
+  "agendaNonAttiva": "No government program in this game.",
+  "agendaObiettivi": "Goals for this legislature",
+  "agendaNessunMandato": "No legislature completed yet.",
+  "pericoloPopolarita": "Approval at {v}%: the majority wants another government. First review at month's end.",
+  "alleanzaRisposta": {
+    "0": "{alleanza}: pact honored, {n} Italian soldiers for the defense {paese_di}",
+    "1": "{alleanza}: only an Italian embargo for the defense {paese_di}",
+    "2": "{alleanza}: pact betrayed, no Italian help for the defense {paese_di}"
+  },
+  "spiegaAlleanza": {
+    "2": "Approval -{v}, LER -{ler}%. The allies will remember, if one day it is our turn."
+  },
+  "storia": {
+    "mutui": {
+      "esiti": {
+        "regole": "Washington gives banks new rules: less growth, less risk."
+      }
+    },
+    "pandemia": {
+      "esiti": {
+        "chiuso": "Pandemic: the United States closes too, the world economy stops.",
+        "aperto": "Pandemic: the United States stays open, the dead are very many."
+      }
+    }
+  },
+  "fineDati": "LER {ler}   Approval {pop}   Legislatures {n}",
+  "agendaStorico": "Legislatures completed"
+}

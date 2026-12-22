@@ -381,6 +381,19 @@
   "notaSalvataggio": "Your game is saved in this browser",
   "nuovaPartita": "NEW GAME",
   "voceAnno": "Starting year",
+  "vocePaese": "Country",
+  "paesiGiocabili": {
+    "US": {
+      "nome": "United States",
+      "sigla": "USA",
+      "spiega": "The superpower: you lead the alliances and your threats are heard, but every crisis in the world lands on your desk."
+    },
+    "IT": {
+      "nome": "Italy",
+      "sigla": "ITA",
+      "spiega": "A middle power in NATO: you weigh little alone, you choose whether to follow your allies, and you must keep Parliament's confidence."
+    }
+  },
   "voceSeme": "World seed",
   "voceDeriva": "Historical drift",
   "voceElezioni": "Elections",
@@ -716,7 +729,7 @@
   "spiegaVoci": {
     "anno": "The world of the Factbook at the start of the chosen year, from 1990 to 2026.",
     "seme": "The same seed gives the same world and the same dice. R, or a tap on the number, picks another.",
-    "elezioni": "Every four years the voters judge the presidency: below 30% approval you are at risk.",
+    "elezioni": "Every four years the voters judge the presidency: below 40% approval you lose.",
     "disastri": "Earthquakes, floods, epidemics and accidents: casualties, damage and emergency aid.",
     "storia": "The great events of the period arrive on their dates if the world allows them, and often you decide. The difficulty sets the default.",
     "storiaNessuna": "No historical events from {anno} on: the world goes its own way.",
@@ -888,6 +901,36 @@
     "Embargo against {attore_il} until we lift it. Approval -{v}, and a disappointed ally.",
     "Approval -{v}, LER -{ler}%. The allies lose trust and may leave the alliance."
   ],
+  "titoloCoalizione": "An ally asks us to join its war",
+  "testoCoalizione": "Offensive {attore_da} against {paese_il}.",
+  "testoCoalizione2": "{alleanza}: the leader of the alliance chose alone, and now it matters who follows.",
+  "scelteCoalizione": [
+    "Send troops",
+    "Only bases, and an embargo",
+    "Stay out"
+  ],
+  "spiegaCoalizione": [
+    "{n} soldiers leave. Approval {v}, but an ally that will not forget.",
+    "A one-year embargo against {paese_il}. Approval {v}.",
+    "Approval {v}. The ally will trust us less, even if one day it is our turn."
+  ],
+  "coalizioneRisposta": [
+    "War {attore_da} on {paese_il}: we are in too, with {n} soldiers",
+    "War {attore_da} on {paese_il}: we lend bases, not soldiers",
+    "War {attore_da} on {paese_il}: we stay out"
+  ],
+  "titoloFiducia": "Government crisis",
+  "testoFiducia": "With approval at {v}% the majority is falling apart: Parliament is preparing a vote of no confidence.",
+  "scelteFiducia": [
+    "Ask for a confidence vote",
+    "Call an early election"
+  ],
+  "spiegaFiducia": [
+    "It costs {c} points of political capital: we have {n}. The government stands.",
+    "The vote is in {n} days, with the approval of that day."
+  ],
+  "fiduciaOttenuta": "The government wins the confidence vote and stays in office",
+  "votoAnticipato": "The government falls: early election in {n} days",
   "confermaEmbargo": "Estimated yearly damage: {v} of the GDP {paese_di}, {noi} of ours. It lasts until we lift it.",
   "storia": {
     "yemen": {
@@ -1249,6 +1292,155 @@
     "nordici": {
       "esiti": {
         "si": "Finland and Sweden join NATO."
+      }
+    },
+    "it_golfo": {
+      "titolo": "Ships for the Gulf",
+      "testo": "The coalition attacks to free Kuwait and asks Italy to contribute. None of our units has fought since the World War.",
+      "scelte": {
+        "navi": "Send ships and aircraft",
+        "basi": "Only bases and ports",
+        "fuori": "Stay out"
+      },
+      "esiti": {
+        "partenza": "Italian ships and aircraft leave for the Gulf.",
+        "basi": "Italy opens bases and ports to the coalition, without fighting.",
+        "fuori": "Italy stays out of the Gulf War."
+      }
+    },
+    "it_lira": {
+      "titolo": "The lira under attack",
+      "testo": "The markets are selling lire and the Bank of Italy is burning its reserves to hold the exchange rate. It cannot last.",
+      "scelte": {
+        "difendi": "Defend the exchange rate",
+        "svaluta": "Leave the ERM and devalue",
+        "manovra": "Emergency taxes and cuts"
+      },
+      "esiti": {
+        "tenuta": "The lira withstands the attack: the markets calm down.",
+        "crollo": "Reserves are gone: the lira collapses, at a far higher cost.",
+        "svalutata": "The lira leaves the ERM and is devalued: exports breathe again.",
+        "risanata": "A very harsh budget saves the accounts, not the mood of the country."
+      }
+    },
+    "it_alba": {
+      "titolo": "Albania in chaos",
+      "testo": "In Albania the pyramid schemes have failed and the barracks have been looted. Thousands of people take to the sea towards Apulia.",
+      "scelte": {
+        "missione": "Lead a UN mission",
+        "mare": "Patrol the sea",
+        "aspetta": "Wait for Europe"
+      },
+      "esiti": {
+        "ordine": "The Italian-led mission restores order in Albania.",
+        "stallo": "Mission in Albania: aid arrives, order does not.",
+        "blocco": "The Strait of Otranto is patrolled. Dozens of people die in a shipwreck.",
+        "caos": "Albania sinks into chaos, and nobody steps in."
+      }
+    },
+    "it_kosovo": {
+      "titolo": "The raids leave from Aviano",
+      "testo": "NATO aircraft take off from Italian bases for Serbia, an hour's flight away. The allies ask for ours too.",
+      "scelte": {
+        "raid": "Join the raids",
+        "basi": "Only the bases",
+        "tregua": "Call for a truce"
+      },
+      "esiti": {
+        "raid": "Italian aircraft join the raids on Serbia.",
+        "basi": "Italy lends its bases, but not its aircraft.",
+        "ascoltati": "Italy's proposal for a truce opens a channel with Belgrade.",
+        "soli": "Italy's proposal for a truce falls on deaf ears."
+      }
+    },
+    "it_iraq": {
+      "titolo": "Iraq after the invasion",
+      "testo": "Baghdad is falling and Washington looks for allies for the aftermath. In our cities millions have marched for peace.",
+      "scelte": {
+        "truppe": "Send troops for the aftermath",
+        "politica": "Only political support",
+        "contrari": "Oppose the war"
+      },
+      "esiti": {
+        "missione": "Italian soldiers in southern Iraq for the reconstruction.",
+        "attentato": "A bombing hits the Italian base in southern Iraq: national mourning.",
+        "politica": "Italy backs the intervention in Iraq, but sends no soldiers.",
+        "contrari": "Italy stands against the war in Iraq, with Paris and Berlin."
+      }
+    },
+    "it_libia": {
+      "titolo": "War on the doorstep",
+      "testo": "There is fighting in Libya, where our oil and gas and the migrant boats come from. The allies want our bases at least.",
+      "scelte": {
+        "raid": "Bases and aircraft",
+        "basi": "Only the bases",
+        "tratta": "Seek an agreement"
+      },
+      "esiti": {
+        "raid": "Italian aircraft join the raids in Libya.",
+        "basi": "Italy grants its bases for Libya, but not its aircraft.",
+        "tregua": "Italian mediation brings a truce in Libya.",
+        "nulla": "Italian mediation in Libya finds no listeners."
+      }
+    },
+    "it_spread": {
+      "titolo": "The spread above 500",
+      "testo": "Nobody wants Italian government bonds any more, and the interest is becoming unbearable. Europe expects an answer within days.",
+      "scelte": {
+        "rigore": "Cuts and taxes now",
+        "europa": "Ask Europe for help",
+        "resisti": "Resist the markets"
+      },
+      "esiti": {
+        "rigore": "Pensions and taxes: the budget calms the markets and chills the country.",
+        "sostegno": "Europe supports Italian bonds: the spread comes down.",
+        "condizioni": "Europe helps, but sets the terms: cuts and controls.",
+        "tempesta": "The markets turn their backs on Italy: recession and accounts at risk.",
+        "passata": "The storm over Italian bonds passes on its own."
+      }
+    },
+    "it_mare": {
+      "titolo": "Shipwrecks in the Mediterranean",
+      "testo": "A boat has sunk off Lampedusa: more than three hundred are dead. Other boats are already on their way.",
+      "scelte": {
+        "soccorso": "A rescue mission",
+        "accordo": "A European agreement",
+        "chiudi": "Stop the departures"
+      },
+      "esiti": {
+        "soccorso": "The Italian Navy rescues tens of thousands of people at sea.",
+        "quote": "Europe agrees to share the reception of refugees.",
+        "parole": "European summit on the shipwrecks: many words, and people still die.",
+        "chiuso": "Italy stops the departures. At sea and in the Libyan camps people go on dying."
+      }
+    },
+    "it_pandemia": {
+      "titolo": "The first outbreak",
+      "testo": "A new coronavirus has been spreading for weeks in Lombardy and Veneto. Nobody in Europe has closed anything yet.",
+      "scelte": {
+        "zone": "Red zones around the outbreaks",
+        "tutto": "Close the whole country",
+        "aspetta": "Wait for more data"
+      },
+      "esiti": {
+        "contenuta": "The red zones slow the epidemic: the hospitals hold.",
+        "ondata": "The epidemic breaks out of the red zones: Italy has to close too.",
+        "chiuso": "Italy is the first in Europe to close: empty streets, full hospitals.",
+        "travolti": "The epidemic overwhelms the northern hospitals: the dead are very many."
+      }
+    },
+    "it_ucraina": {
+      "titolo": "The war in Ukraine",
+      "testo": "Russian tanks have entered Ukraine. Almost half of our gas comes from Russia.",
+      "scelte": {
+        "armi": "Arms for Kyiv and sanctions",
+        "sanzioni": "Only sanctions",
+        "gas": "Do not break with Moscow"
+      },
+      "esiti": {
+        "armi": "Italy sends arms to Ukraine and looks for other gas.",
+        "sanzioni": "Italy approves the sanctions on Moscow, without sending arms.",
+        "gas": "Italy does not break with Moscow: the allies protest."
       }
     }
   },

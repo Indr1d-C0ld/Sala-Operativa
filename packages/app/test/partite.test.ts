@@ -49,6 +49,8 @@ describe.skipIf(!existsSync(file))("partite su file", () => {
       rovina((y) => { y.setup.paese = "toString"; }),
       rovina((y) => { y.snapshot.nation = 7; }),
       rovina((y) => { y.snapshot.voteAnchor = "ieri"; }),
+      rovina((y) => { y.snapshot.earlyVote = "domani"; }),
+      rovina((y) => { y.snapshot.lastConfidence = -3; }),
       rovina((y) => { y.snapshot.player = 9999; }),
       rovina((y) => { y.snapshot.day = 1e15; }),
       rovina((y) => { y.snapshot.world.countries = []; }),

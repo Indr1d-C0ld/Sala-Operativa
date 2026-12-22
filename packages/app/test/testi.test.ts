@@ -6,6 +6,7 @@ import paesiEn from "../src/testi/paesi.en.json";
 import { breve, forme, formeEn, parametri, voce, voceEn, type Forme } from "../src/paesi.js";
 import { fill } from "../src/testo.js";
 import { formatMoney, plurale } from "../src/i18n.js";
+import { VARIANTI, unisci } from "../src/varianti.js";
 import { CELL_W, wrapText } from "@melchior/ui";
 import { classicRules, generationRules } from "@melchior/data";
 import {
@@ -24,6 +25,46 @@ function stringhe(x: unknown, path = ""): Map<string, string> {
 
 /** Radici dei segnaposto: {paese_il} e {paese_di} contano come "paese" (le forme cambiano con la lingua). */
 const radici = (s: string) => new Set([...s.matchAll(/\{(\w+?)(?:_\w+)?\}/g)].map((m) => m[1]!).sort());
+
+/** I cataloghi da controllare: quello di base e quelli dei paesi con le loro varianti. */
+const CATALOGHI = [["US", { it: it_, en }], ...Object.entries(VARIANTI).map(([paese, v]) => [paese, { it: unisci(it_, v.it), en: unisci(en, v.en) }])] as
+  [string, { it: typeof it_; en: typeof en }][];
+
+describe("◇ le varianti dei paesi giocabili", () => {
+  it("ogni paese che si può scegliere ha nome, sigla, presentazione e, se non sono gli Stati Uniti, i suoi testi", () => {
+    for (const n of Object.values(classicRules.nations).filter((x) => x.ready)) {
+      for (const c of [it_, en]) expect(c.paesiGiocabili, n.code).toHaveProperty(n.code);
+      if (n.code !== "US") expect(VARIANTI, n.code).toHaveProperty(n.code);
+    }
+  });
+
+  it("cambiano solo frasi che esistono, uguali nelle due lingue, con gli stessi segnaposto", () => {
+    for (const [paese, v] of Object.entries(VARIANTI)) {
+      const VI = stringhe(v.it), VE = stringhe(v.en);
+      expect([...VE.keys()].sort(), paese).toEqual([...VI.keys()].sort());
+      for (const [base, variante] of [[it_, VI], [en, VE]] as const) {
+        const B = new Map([...stringhe(base)].map(([k, x]) => [k.replace(/\[(\d+)\]/g, ".$1"), x]));
+        for (const [k, x] of variante) {
+          expect(B.has(k), `${paese} ${k}`).toBe(true);
+          expect([...radici(x)], `${paese} ${k}`).toEqual([...radici(B.get(k)!)]);
+          expect(x.split("|").length, `${paese} ${k}`).toBe(B.get(k)!.split("|").length);
+        }
+      }
+    }
+  });
+
+  it("nei testi dell'Italia non resta nulla della Casa Bianca", () => {
+    const americano = /Casa Bianca|White House|\bCIA\b|Congresso|Congress\b|Segretari[oa] (di Stato|alla)|Secretary of|federale|Federal budget|[Pp]residenzial|[Pp]residential|presidenza\b|presidency/;
+    const { it: a, en: b } = CATALOGHI.find(([p]) => p === "IT")![1];
+    for (const c of [a, b]) {
+      // gli eventi americani hanno i loro testi: chi guida l'Italia ne legge solo gli esiti
+      const { storia, ...resto } = c;
+      const esiti = Object.fromEntries(Object.entries(storia).map(([k, x]) => [k, x.esiti]));
+      const residui = [...stringhe({ ...resto, esiti })].filter(([k, x]) => americano.test(x) && k !== "esiti.allarme2001.nulla" && !k.includes("jugoslavia"));
+      expect(residui).toEqual([]);
+    }
+  });
+});
 
 describe("cataloghi italiano e inglese", () => {
   const IT = stringhe(it_);
@@ -70,8 +111,7 @@ function nomiPiuLunghi(): { it: Forme; en: Forme } {
   };
 }
 
-describe("i testi stanno nelle finestre", () => {
-  const cat = { it: it_, en };
+describe.each(CATALOGHI)("i testi stanno nelle finestre (%s)", (_paese, cat) => {
   const lunghi = nomiPiuLunghi();
   const con = (t: string, l: "it" | "en", extra: Record<string, string> = {}) =>
     fill(t, { ...parametri("paese", lunghi[l]), ...parametri("attore", lunghi[l]), ...extra });
@@ -135,8 +175,7 @@ describe("i testi stanno nelle finestre", () => {
 /** Righe che occupa un testo a capo su `cols` colonne. */
 const righe = (t: string, cols: number) => wrapText(t, cols).length;
 
-describe("i testi delle proposte di profondità stanno nelle finestre", () => {
-  const cat = { it: it_, en };
+describe.each(CATALOGHI)("i testi delle proposte di profondità stanno nelle finestre (%s)", (_paese, cat) => {
   const lunghi = nomiPiuLunghi();
   const con = (t: string, l: "it" | "en", extra: Record<string, string> = {}) =>
     fill(t, { ...parametri("paese", lunghi[l]), ...parametri("attore", lunghi[l]), ...parametri("teatro", lunghi[l]), ...extra });
@@ -146,14 +185,14 @@ describe("i testi delle proposte di profondità stanno nelle finestre", () => {
     const colsVoce = Math.floor((interno(F.titolo).w - 32 - CELL_W * (COLONNE_VALORE_TITOLO + 2)) / CELL_W);
     for (const l of ["it", "en"] as const) {
       const c = cat[l];
-      for (const v of [c.voceAnno, c.voceSeme, c.voceDifficolta, c.voceStoria, c.voceDeriva, c.voceElezioni, c.voceDisastri, c.voceAgenda, c.voceTick]) {
+      for (const v of [c.vocePaese, c.voceAnno, c.voceSeme, c.voceDifficolta, c.voceStoria, c.voceDeriva, c.voceElezioni, c.voceDisastri, c.voceAgenda, c.voceTick]) {
         expect(v.length, v).toBeLessThanOrEqual(colsVoce);
       }
-      for (const v of [...c.livelliDifficolta, ...c.livelliTick, ...c.livelliDeriva, c.storiaNessuna, c.si, c.no]) {
+      for (const v of [...Object.values(c.paesiGiocabili).map((x) => x.nome), ...c.livelliDifficolta, ...c.livelliTick, ...c.livelliDeriva, c.storiaNessuna, c.si, c.no]) {
         expect(v.length, v).toBeLessThanOrEqual(COLONNE_VALORE_TITOLO);
       }
       const anni = { anno: "2026", anni: "1990, 2008, 2026" };
-      for (const v of [...Object.values(c.spiegaVoci), ...c.spiegaDifficolta, ...c.spiegaTick, ...c.spiegaDeriva]) {
+      for (const v of [...Object.values(c.paesiGiocabili).map((x) => x.spiega), ...Object.values(c.spiegaVoci), ...c.spiegaDifficolta, ...c.spiegaTick, ...c.spiegaDeriva]) {
         expect(righe(fill(v, anni), colsSpiega), v).toBeLessThanOrEqual(3);
       }
     }
@@ -199,6 +238,13 @@ describe("i testi delle proposte di profondità stanno nelle finestre", () => {
       expect(righe(con(c.testoAlleanza, l), cols)).toBeLessThanOrEqual(3);
       expect(righe(fill(c.testoAlleanza2, { alleanza }), cols)).toBeLessThanOrEqual(3);
       for (const v of c.spiegaAlleanza) expect(righe(con(v, l, { n: "250.000", v: "10", ler: "10" }), cols), v).toBeLessThanOrEqual(3);
+      // ◇ la richiesta di seguire chi guida l'alleanza, e la crisi di governo
+      for (const s of [c.titoloCoalizione, c.titoloFiducia]) expect(s.length, s).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
+      for (const s of [...c.scelteCoalizione, ...c.scelteFiducia]) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
+      for (const v of [con(c.testoCoalizione, l), fill(c.testoCoalizione2, { alleanza }), fill(c.testoFiducia, { v: "30" }),
+        ...c.spiegaCoalizione.map((x) => con(x, l, { n: "250.000", v: "+2,5" })), ...c.spiegaFiducia.map((x) => fill(x, { c: "25", n: "100" }))]) {
+        expect(righe(v, cols), v).toBeLessThanOrEqual(4);
+      }
       expect(righe(con(c.confermaEmbargo, l, { v: "10,0%", noi: "0,1%" }), cols)).toBeLessThanOrEqual(3);
       for (const v of [c.alleanza, c.rapportiConNoi]) expect(v.length, v).toBeLessThanOrEqual(COLONNE_ETICHETTA_ELENCO - 1);
       for (const v of Object.values(c.alleanze)) expect(v.length + 3, v).toBeLessThanOrEqual(COLONNE_VALORE_ELENCO);

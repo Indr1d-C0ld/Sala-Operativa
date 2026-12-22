@@ -16,7 +16,7 @@ import { Partite } from "./partite.js";
 import { aggiorna, rete } from "./rete.js";
 import { Archivio, Bilancio, Consiglieri, MenuAzioni } from "./schermate.js";
 import {
-  DRIFT_LEVELS, S, completaSetup, fb, font, ideologyName, money, nomeBreve, num, pct, randomSeed, regionName, scelto, theme, ui,
+  DRIFT_LEVELS, S, completaSetup, fb, font, ideologyName, money, nomeBreve, num, paeseGiocabile, pct, randomSeed, regionName, scelto, setPaese, theme, ui,
 } from "./stato.js";
 import { fill } from "./testo.js";
 
@@ -339,13 +339,21 @@ export class Caricamento implements Schermata {
 }
 
 /** Voci regolabili della schermata iniziale, nell'ordine in cui compaiono. */
-const VOCI_TITOLO = ["anno", "seme", "difficolta", "storia", "deriva", "elezioni", "disastri", "agenda", "tick"] as const;
+const VOCI_TITOLO = ["paese", "anno", "seme", "difficolta", "storia", "deriva", "elezioni", "disastri", "agenda", "tick"] as const;
 type VoceTitolo = (typeof VOCI_TITOLO)[number];
 /** ◇ Un anno ha una storia se ha la sua sceneggiatura o se da lì in poi c'è ancora qualche evento. */
 const conStoria = (anno: number): boolean => !!sceneggiature[anno] || classicRules.history.events.some((e) => (e.date ?? "") >= `${anno}`);
 
+/** ◇ I paesi che si possono guidare, nell'ordine in cui si scorrono. */
+const PAESI = Object.values(classicRules.nations).filter((n) => n.ready);
+/** ◇ Primo anno in cui si può guidare un paese. */
+const primoAnno = (paese: string): number => classicRules.nations[paese]?.from ?? 1990;
+
 export class Titolo implements Schermata {
   row = 0;
+  constructor() {
+    setPaese(completaSetup(S.setup).paese);
+  }
   aiuto(): string {
     return S.testi.aiutoTitolo;
   }
@@ -388,7 +396,12 @@ export class Titolo implements Schermata {
   private regola(step: number, row = this.row): void {
     const s = completaSetup(S.setup);
     const voce = VOCI_TITOLO[row];
-    if (voce === "anno") S.setup = { ...s, year: Math.min(2026, Math.max(1990, s.year + step)) };
+    if (voce === "paese") {
+      const k = PAESI.findIndex((n) => n.code === s.paese);
+      const { code } = PAESI[(k + step + PAESI.length) % PAESI.length]!;
+      S.setup = { ...s, paese: code, year: Math.max(primoAnno(code), s.year) };
+      setPaese(code);
+    } else if (voce === "anno") S.setup = { ...s, year: Math.min(2026, Math.max(primoAnno(s.paese), s.year + step)) };
     else if (voce === "seme") S.setup = { ...s, seed: Math.max(0, s.seed + step) };
     else if (voce === "deriva") S.setup = { ...s, drift: Math.min(DRIFT_LEVELS.length - 1, Math.max(0, s.drift + step)) };
     else if (voce === "elezioni") S.setup = { ...s, elections: !s.elections };
@@ -427,6 +440,7 @@ export class Titolo implements Schermata {
     const t = S.testi;
     const s = completaSetup(S.setup);
     switch (VOCI_TITOLO[this.row]) {
+      case "paese": return paeseGiocabile(s.paese)?.spiega ?? "";
       case "anno": return t.spiegaVoci.anno;
       case "seme": return t.spiegaVoci.seme;
       case "deriva": return t.spiegaDeriva[s.drift] ?? "";
@@ -458,6 +472,7 @@ export class Titolo implements Schermata {
     const s = completaSetup(S.setup);
     const senzaStoria = !conStoria(s.year);
     const valori: Record<VoceTitolo, [string, string]> = {
+      paese: [t.vocePaese, paeseGiocabile(s.paese)?.nome ?? s.paese],
       anno: [t.voceAnno, String(s.year)],
       seme: [t.voceSeme, String(s.seed)],
       difficolta: [t.voceDifficolta, t.livelliDifficolta[DIFFICULTIES.indexOf(s.difficulty)] ?? ""],
@@ -480,18 +495,18 @@ export class Titolo implements Schermata {
       font.draw(fb, "►", xr - CELL_W, y, color);
       const vc = voce === "storia" && senzaStoria ? theme.textDim : color;
       drawText(fb, font, { x: xr - vw + CELL_W, y, w: vw - 2 * CELL_W }, value, vc, { align: "center", mode: "ellipsis" });
-      aree.add({ x: area.x, y: y - 2, w: xr - vw - area.x, h: CELL_H + 4 }, () => { this.row = k; ui("cursore"); });
-      aree.add({ x: xr - vw - 6, y: y - 2, w: CELL_W * 3 + 6, h: CELL_H + 4 }, () => { this.row = k; this.regola(-1, k); });
-      aree.add({ x: xr - CELL_W * 3, y: y - 2, w: CELL_W * 3 + 8, h: CELL_H + 4 }, () => { this.row = k; this.regola(1, k); });
+      aree.add({ x: area.x, y: y - 1, w: xr - vw - area.x, h: CELL_H + 2 }, () => { this.row = k; ui("cursore"); });
+      aree.add({ x: xr - vw - 6, y: y - 1, w: CELL_W * 3 + 6, h: CELL_H + 2 }, () => { this.row = k; this.regola(-1, k); });
+      aree.add({ x: xr - CELL_W * 3, y: y - 1, w: CELL_W * 3 + 8, h: CELL_H + 2 }, () => { this.row = k; this.regola(1, k); });
       if (voce === "seme") {
         // toccare il seme ne sceglie uno a caso (come R)
-        aree.add({ x: xr - vw + CELL_W * 3, y: y - 2, w: vw - CELL_W * 6, h: CELL_H + 4 }, () => {
+        aree.add({ x: xr - vw + CELL_W * 3, y: y - 1, w: vw - CELL_W * 6, h: CELL_H + 2 }, () => {
           this.row = k;
           S.setup = { ...S.setup, seed: randomSeed() };
           ui("clic");
         });
       }
-      y += CELL_H + 4;
+      y += CELL_H + 2;
     });
     y += 4;
     drawText(fb, font, { x: area.x + 16, y, w: area.w - 32 }, this.spiegazione(), theme.textDim, { maxLines: 3 });

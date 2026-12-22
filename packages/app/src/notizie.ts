@@ -97,6 +97,9 @@ export function reportText(r: Report): string {
     case "popularityDanger": return fill(t.pericoloPopolarita, { v: S.f.num.format(r.value ?? 0) });
     case "allianceInvoked": return f(plurale(t.alleanzaChiamata, r.value ?? 0), { alleanza: nomeAlleanza(r.alliance), n: S.f.num.format(r.value ?? 0) });
     case "allianceAnswer": return f(t.alleanzaRisposta[r.stage ?? 0] ?? "", { alleanza: nomeAlleanza(r.alliance), n: S.f.num.format(r.value ?? 0) });
+    case "coalitionAnswer": return f(t.coalizioneRisposta[r.stage ?? 0] ?? "", { n: S.f.num.format(r.value ?? 0) });
+    case "confidenceWon": return t.fiduciaOttenuta;
+    case "earlyVote": return fill(t.votoAnticipato, { n: S.f.num.format(r.value ?? 0) });
     case "allianceLeft": return f(t.alleanzaUscita, { alleanza: nomeAlleanza(r.alliance) });
     case "allianceEnded": return f(t.alleanzaFinita, { alleanza: nomeAlleanza(r.alliance) });
     case "oilShock": return fill(t.petrolioCrisi, { v: S.f.num.format(Math.round(100 * (r.value ?? 0))) });
@@ -146,7 +149,7 @@ export const SOUND_OF: Partial<Record<Report["key"], SoundName>> = {
   ciaWarning: "allarme", popularityDanger: "allarme", alliesLeft: "allarme", allianceInvoked: "allarme", allianceLeft: "allarme", allianceEnded: "allarme", oilShock: "allarme",
   history: "notizia", ceasefire: "vittoria", liberated: "vittoria", warTerritory: "guerra", warRegime: "guerra",
   reinforcements: "truppe", ceasefireRefused: "fallimento", withdrawalRefused: "fallimento",
-  allianceAnswer: "conferma", oilCalm: "notizia", refugees: "notizia", nuclearAlert: "allarme", mobilization: "allarme", covertExposed: "fallimento",
+  allianceAnswer: "conferma", coalitionAnswer: "conferma", confidenceWon: "vittoria", earlyVote: "allarme", oilCalm: "notizia", refugees: "notizia", nuclearAlert: "allarme", mobilization: "allarme", covertExposed: "fallimento",
   troopsDeployed: "truppe", troopsIncreased: "truppe", militaryExercises: "truppe", deployRefused: "fallimento",
   socialHappened: "disordini", socialSuppressed: "notizia",
   actionSucceeded: "conferma", actionFailed: "fallimento", reactionPrevented: "conferma", reactionFailed: "fallimento",
