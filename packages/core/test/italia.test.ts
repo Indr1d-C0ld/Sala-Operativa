@@ -168,5 +168,19 @@ describe.skipIf(![1990, 2008].every((a) => existsSync(file(a))))("guidare l'Ital
       expect(opinion(w, idx("US"), noi)).toBeGreaterThan(stima);
       expect(sim.reports.some((r) => r.key === "history" && r.event === "it_golfo" && r.branch === "partenza")).toBe(true);
     });
+
+    it("una crisi che abbassa il PIL abbassa anche le spese in vigore e quelle proposte, nella stessa misura", () => {
+      const { sim, w, noi } = partita("IT", 2008, { history: true });
+      const b = sim.budget!;
+      const [pil, spese, proposte] = [w.countries[noi]!.econPower, { ...b.spending }, { ...b.proposed.spending }];
+      sim.pending = { kind: "history", event: "it_pandemia" };
+      expect(sim.decideHistory(2)).toBe(true);
+      const f = w.countries[noi]!.econPower / pil;
+      expect(f).toBeLessThan(0.99);
+      for (const k of ["defense", "social", "aid", "research"] as const) {
+        expect(b.spending[k] / spese[k]).toBeCloseTo(f, 6);
+        expect(b.proposed.spending[k] / proposte[k]).toBeCloseTo(f, 6);
+      }
+    });
   });
 });

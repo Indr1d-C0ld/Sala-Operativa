@@ -547,10 +547,20 @@ export class Simulation {
     const country = e.country !== undefined ? indexOf(this.world, e.country) : -1;
     this.report({ key: "history", event: e.id, branch, ...(country >= 0 ? { country } : {}) });
     const ours = this.concerns(e);
+    const pil = () => this.world.countries[this.player]?.econPower ?? 0;
+    const prima = pil();
     for (const x of e.effects[branch] ?? []) {
       if (!ours && ("popularity" in x || "capital" in x || "debt" in x)) continue;
       applyEffect(this.world, this.rules, x as Effect, this.day, this.historyHost);
     }
+    if (this.card.absorb && prima > 0) this.absorb(1 + this.card.absorb * (pil() / prima - 1));
+  }
+
+  /** ◇ Le spese in vigore e quelle proposte seguono un salto del PIL (`Nation.absorb`). */
+  private absorb(f: number): void {
+    const b = this.budget;
+    if (!b || f === 1) return;
+    for (const s of [b.spending, b.proposed.spending]) for (const k of ["defense", "social", "aid", "research"] as const) s[k] *= f;
   }
 
   private historyHost: HistoryHost = {

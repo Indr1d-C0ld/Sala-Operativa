@@ -457,7 +457,7 @@ Prima tappa di [PIANO-PAESI.md](PIANO-PAESI.md): il motore smette di dare per sc
 | Cina | 19 → 20 | 12 → 13 | 20 → 18 |
 | Russia | 0 → 6 | 20 → 20 | 18 → 20 |
 
-L'equilibrio è quindi ancora da fare: Italia troppo dura nel 2008, Cina e Russia quasi sempre al sicuro anche senza fare nulla.
+L'equilibrio era quindi ancora da fare (è arrivato con le tappe seguenti e con la 3.27): Italia troppo dura nel 2008, Cina e Russia quasi sempre al sicuro anche senza fare nulla.
 
 ### 3.23 ◇ L'Italia giocabile (22 dicembre 2026)
 
@@ -465,7 +465,7 @@ Seconda tappa di [PIANO-PAESI.md](PIANO-PAESI.md). Le regole valgono solo per ch
 
 - **Alleata, non capofila** (`rules.alliances.member`, `coalition`). Se un membro è invaso si risponde come prima, ma chi non guida impegna la quota di un membro e guadagna o perde il 60% dei punti. Se chi guida l'alleanza attacca qualcuno, chiede di seguirlo: truppe (-2,5 punti, si combatte al suo fianco), solo basi (-1 e un embargo di un anno), fuori (+1, ma l'alleato si fida meno). Chi ha deluso gli alleati ne trova meno il giorno in cui è invaso.
 - **La fiducia** (`confidence`). A fine mese, sotto il 38% di popolarità, c'è il 20% di probabilità di una crisi di governo. Chiedere la fiducia costa 25 di capitale politico; altrimenti si vota dopo 60 giorni e la legislatura di cinque anni riparte da lì. Dopo una crisi non se ne apre un'altra per un anno, e non se ne aprono negli ultimi quattro mesi prima del voto.
-- **Gli elettori.** Sono abituati a una crescita dell'1,6% (`expects`; agli americani serve il 2%). Le crisi degli altri pesano sul governo il 75% (`burden`).
+- **Gli elettori.** Sono abituati a una crescita dell'1,6% (`expects`; agli americani serve il 2%; dalla 3.27 l'attesa cambia negli anni). Le crisi degli altri pesano sul governo il 75% (`burden`).
 - **Niente atomica.** Senza testate la minaccia nucleare non è fra le reazioni.
 - **Il programma di governo** non chiede di allargare la propria squadra di alleati, e vuole una crescita dell'1,8% (`growthGoal`; gli americani il 2,5%).
 - **Dieci eventi** (`storia-italia.ts`, `decides: "IT"`): Golfo 1990, lira 1992, Albania 1997, Kosovo 1999, Iraq 2003, Libia 2011, spread 2011, naufragi 2013, pandemia 2020, Ucraina 2022. Quelli che seguono una scelta americana avvengono solo se Washington l'ha fatta. Gli effetti e i pesi degli esiti sono nostri.
@@ -489,7 +489,7 @@ Terza tappa di [PIANO-PAESI.md](PIANO-PAESI.md). Il Regno Unito usa le regole de
 - **Elezioni quando conviene** (`snap`). Il governo può indire il voto da due anni dopo l'ultimo e fino a quattro mesi prima della scadenza. Costa 20 di capitale politico e si vota dopo 40 giorni. La campagna sposta la popolarità a caso fra -8 e +4 punti: un vantaggio piccolo non basta. Chi vince comincia una legislatura intera. Il programma di governo di una legislatura accorciata vale in proporzione ai giorni fatti, così votare spesso non fa punti.
 - **Il partito sfida il suo capo** (`confidence`). A fine mese, sotto il 35% di popolarità, c'è il 25% di probabilità. Affrontare il voto del partito costa 30 di capitale politico; altrimenti si va alle urne dopo 40 giorni. Dopo una sfida non ce n'è un'altra per un anno.
 - **In guerra solo per scelta.** Il copione storico e gli eventi americani portano il Regno Unito in guerra nel Golfo, in Afghanistan e in Iraq. Se a guidarlo è il giocatore, decide lui: con un evento suo quando c'è (Golfo, Iraq), altrimenti con la domanda della coalizione. Se il giocatore guida un altro paese non cambia nulla.
-- **Gli elettori.** L'attesa di crescita ora può cambiare negli anni (`expects` come elenco): 2,65% dal 1990, 1,3% dal 2010. Le crisi degli altri pesano il 90%. Il programma di governo chiede una crescita del 2%.
+- **Gli elettori.** L'attesa di crescita ora può cambiare negli anni (`expects` come elenco): 2,65% dal 1990, 1,3% dal 2010 (ritoccate nella 3.27). Le crisi degli altri pesano il 90%. Il programma di governo chiede una crescita del 2%.
 - **L'atomica c'è**, con le testate vere: la minaccia nucleare è fra le reazioni.
 - **Dodici eventi** (`storia-regno-unito.ts`): tassa per testa 1990, Golfo 1990, sterlina 1992, Irlanda del Nord 1998, Sierra Leone 2000, Iraq 2003, banche 2008, Scozia 2014, Brexit 2016, pandemia 2020, Ucraina 2022, bilancio del 2022. Effetti e pesi degli esiti sono nostri.
 
@@ -510,7 +510,7 @@ Indire il voto quando la popolarità è alta non rende più del buon governo: è
 
 Prima metà della quarta tappa di [PIANO-PAESI.md](PIANO-PAESI.md). È il primo paese guidato senza elezioni e senza Washington come amica. Le regole nuove stanno in tre campi della scheda, che la Russia potrà riusare. Le partite americane restano identiche.
 
-- **Il congresso del Partito** (`judge.growth`). Ogni cinque anni il giudizio pesa popolarità (40%), LER (30%) e crescita (30%). La crescita attesa vale 50 punti, ogni punto percentuale in più o in meno ne sposta 25. Sotto 40 punti si perde, da 50 si vince. Il Partito si aspetta il 3% dal 1990, il 2% dal 2004 e il 2,8% dal 2016: sono le attese tarate sulla crescita del modello, non quelle vere. Contano i risultati del governo: il danno di embarghi e petrolio si toglie dal conto.
+- **Il congresso del Partito** (`judge.growth`). Ogni cinque anni il giudizio pesa popolarità (40%), LER (30%) e crescita (30%). La crescita attesa vale 50 punti, ogni punto percentuale in più o in meno ne sposta 25. Sotto 40 punti si perde, da 50 si vince. Il Partito si aspetta il 3% dal 1990, il 2% dal 2004 e il 2,8% dal 2016 (ritoccate nella 3.27): sono le attese tarate sulla crescita del modello, non quelle vere. Contano i risultati del governo: il danno di embarghi e petrolio si toglie dal conto.
 - **Il Partito mormora** (`confidence.judged`). Fra un congresso e l'altro i dirigenti guardano il giudizio intero, non la sola popolarità. Sotto 40 punti, a fine mese, c'è il 20% di probabilità: si convince il Comitato centrale con 30 di capitale politico, o si accetta un congresso straordinario dopo 90 giorni.
 - **La piazza** (`protests`). Chi non può votare protesta. Con il malcontento da 45 in su o la popolarità sotto 45, ogni mese c'è il 12% di probabilità, al massimo una volta l'anno. Tre risposte:
   - trattare: 20 di capitale politico, popolarità +3, LER -3%, un po' di debito;
@@ -537,7 +537,7 @@ Prima di questa tappa chi stava fermo arrivava in fondo 19 volte su 20 nel 1990 
 
 Seconda metà della quarta tappa di [PIANO-PAESI.md](PIANO-PAESI.md). Si parte dal 1992. Le guerre che per gli altri paesi sono notizie qui sono scelte del giocatore: nessuna parte da sola, la scelta già pronta è sempre la meno violenta, e aggredire non conviene. Le partite americane restano identiche.
 
-- **Il voto** (`judge`). Pesa la popolarità (60%) e la LER, cioè la presa sul paese (40%). Si vota nel 1996, ogni quattro anni, e ogni sei dal 2012. Gli elettori si aspettano una crescita dello 0,2% nel 1992, del 3,5% nel 2000, del 3,3% nel 2008 e del 3,9% nel 2024 (tarate sulla crescita del modello).
+- **Il voto** (`judge`). Pesa la popolarità (60%) e la LER, cioè la presa sul paese (40%). Si vota nel 1996, ogni quattro anni, e ogni sei dal 2012. Gli elettori si aspettano una crescita dello 0,2% nel 1992, del 3,5% nel 2000, del 3,3% nel 2008 e del 3,9% nel 2024 (tarate sulla crescita del modello, ritoccate nella 3.27).
 - **I vicini guardano a ovest** (`orbit`). Dieci paesi dell'ex Unione Sovietica sentono il richiamo dell'Occidente, da 30 punti per l'Ucraina a 4 per il Tagikistan, che si toglie dalla loro fiducia in noi. Chi scende sotto -15 può chiedere di andare per la sua strada: 12% di probabilità al mese, al massimo una volta ogni 500 giorni. Tre risposte:
   - gas e crediti a buon prezzo: 15 di capitale politico, un po' di debito, fiducia +25; resta, ma per qualche anno;
   - lasciarlo andare in amicizia: popolarità -4, LER -2%, fiducia +15 e l'Occidente +6;
@@ -561,6 +561,46 @@ Seconda metà della quarta tappa di [PIANO-PAESI.md](PIANO-PAESI.md). Si parte d
 Il «pugno di ferro» è il prudente che manda la polizia in piazza e minaccia i vicini; il «pacifico» evita guerre, annessioni e stragi. La violenza non dà mai un vantaggio, e ripetere le scelte vere è il modo più sicuro per perdere il posto. Il caso più stretto è il 2008: chi sta fermo resta in 7 partite su 20, appena sopra il terzo cercato. Con 60 partite per caso il prudente del 2008 ne finisce 42. Il 1992 è duro: il prudente ci arriva 13 volte su 20, a un soffio dai due terzi.
 
 **Difetto trovato e corretto.** In una guerra di anni la LER di un lato poteva scendere sotto zero; il fronte diventava «non un numero» e l'invasore risultava conquistato. Ora la LER di chi combatte non scende sotto l'1%. Poteva capitare in ogni partita con guerre lunghe, non solo in Russia.
+
+### 3.27 ◇ Equilibrio finale dei paesi giocabili (22 dicembre 2026)
+
+Quinta tappa di [PIANO-PAESI.md](PIANO-PAESI.md). I cinque paesi sono stati rimisurati, anche negli anni di partenza intermedi che le tappe precedenti non avevano guardato. Le partite americane restano identiche (`impronta.test.ts`).
+
+- **Difetto trovato: le spese non seguivano una recessione.** Quando un evento abbassa il PIL di colpo (la pandemia, il 2008), le spese dello stato restavano quelle di prima. Dove lo stato pesa molto il disavanzo si allargava ogni anno e la crescita non tornava più: chi partiva dal 2020 con l'Italia o il Regno Unito perdeva sempre, anche governando bene. Ora le spese in vigore e quelle proposte si muovono insieme al PIL (`Nation.absorb`): del tutto in Italia, Regno Unito e Cina, a metà in Russia. Negli Stati Uniti la regola non c'è.
+- **Attese che seguono i tempi.** Con i conti più sani stare fermi rendeva troppo. Le attese di crescita (`expects`) ora cambiano più spesso, tarate sulla crescita del modello:
+
+| paese | crescita attesa, per anno da cui vale |
+|---|---|
+| Italia | 2,35% dal 1990, 1,8% dal 1994, 1,7% dal 2001, 1,4% dal 2008, 0,9% dal 2012, 1,5% dal 2016 |
+| Regno Unito | 2,65% dal 1990, 2,9% dal 1997, 2,35% dal 2003, 1,2% dal 2010 |
+| Cina | 3,2% dal 1990, 2% dal 1995, 2,3% dal 2000, 2,1% dal 2008, 1,6% dal 2016, 2,8% dal 2024 |
+| Russia | 0,2% dal 1992, 3,5% dal 2000, 3,95% dal 2008, 3,1% dal 2014, 1,8% dal 2021, 3,75% dal 2024 |
+
+**Obiettivo:** chi sta fermo finisce in carica in meno di un terzo delle partite, chi governa con cura in almeno due terzi; nel 2008 basta metà.
+
+**Misure sugli anni obiettivo**, 9 anni, 60 partite per caso. Partite finite in carica, "fermo" → "prudente":
+
+| paese | 1990 (Russia 1992) | 2008 | 2026 |
+|---|---|---|---|
+| Italia | 17% → 93% | 0% → 95% | 0% → 100% |
+| Regno Unito | 3% → 87% | 0% → 100% | 0% → 90% |
+| Cina | 23% → 95% | 18% → 58% | 2% → 87% |
+| Russia | 0% → 85% | 20% → 65% | 32% → 82% |
+
+**Anni intermedi**, 20 partite per caso:
+
+| paese | partenze |
+|---|---|
+| Italia | 1994: 0% → 80% · 1999: 25% → 100% · 2003: 0% → 75% · 2013: 0% → 80% · 2020: 0% → 75% |
+| Regno Unito | 1999: 25% → 100% · 2003: 0% → 70% · 2013: 0% → 55% · 2020: 0% → 70% |
+| Cina | 1995: 0% → 65% · 1999: 0% → 95% · 2003: 10% → 100% · 2013: 5% → 75% · 2020: 0% → 85% |
+| Russia | 1996: 0% → 90% · 2000: 5% → 85% · 2004: 0% → 75% · 2013: 25% → 70% |
+
+Due partenze intermedie restano sotto i due terzi: il Regno Unito del 2013 e, di un soffio, la Cina del 1995. La Russia del 2020 dipende dalla guerra: il «prudente», che non la evita, finisce in carica una volta su cinque (20 partite); il «prudente e pacifico» 49 su 60, chi sta fermo 2 su 60.
+
+**La violenza non rende.** 20 partite per caso: in Russia il «pugno di ferro» finisce in carica nel 65, 45 e 65% delle partite (1992, 2008, 2026), il «prudente e pacifico» nel 90, 55 e 95%. In Cina la forza in piazza porta il 2008 al 35%; nel 1990 e nel 2026, con poche proteste, non cambia il risultato. Chi minaccia sempre con l'atomica non arriva mai in fondo.
+
+**Aperto: gli Stati Uniti negli anni Novanta e Duemila.** Partendo dal 1994, 1999, 2003 o 2013 un presidente americano fermo resta in carica nel 95, 97, 70 e 55% delle partite. Correggerlo cambierebbe la partita americana, che qui non si tocca: è una proposta a parte.
 
 ## 4. Difetti e stranezze dell'originale
 

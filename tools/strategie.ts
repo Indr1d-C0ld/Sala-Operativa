@@ -8,6 +8,7 @@
  *   npm run strategie
  *   STRATEGIE='{"anni":[1990],"semi":8,"durata":9,"solo":["passivo","prudente"]}' npm run strategie
  *   STRATEGIE='{"paese":"IT","anni":[2026],"solo":["fermo","prudente"]}' npm run strategie
+ *   STRATEGIE='{"semi":20,"primo":21}' npm run strategie      (semi da 21 a 40: per dividere le misure in blocchi)
  *   STRATEGIE='{"regole":{"capital":{"enabled":false}}}' npm run strategie
  */
 import { readFileSync } from "node:fs";
@@ -16,7 +17,7 @@ import { it } from "vitest";
 import { classicRules, generationRules, sceneggiature } from "@melchior/data";
 import { embargoLoss, oilLoss, opinion, initialBudget, Simulation, worldFromPack, type Reaction, type Rates, type Rules, type ScenarioPack, type Spending } from "@melchior/core";
 
-const opz = { anni: [1990, 2008, 2026], durata: 9, semi: 4, solo: [] as string[], regole: {} as unknown, paese: "US", ...JSON.parse(process.env.STRATEGIE ?? "{}") };
+const opz = { anni: [1990, 2008, 2026], durata: 9, semi: 4, primo: 1, solo: [] as string[], regole: {} as unknown, paese: "US", ...JSON.parse(process.env.STRATEGIE ?? "{}") };
 
 function fondi<T>(base: T, extra: unknown): T {
   if (extra === null || typeof extra !== "object" || Array.isArray(extra)) return (extra ?? base) as T;
@@ -205,7 +206,7 @@ it("banco delle strategie", () => {
   const nomi = Object.keys(STRATEGIE).filter((n) => !opz.solo.length || opz.solo.includes(n));
   for (const anno of opz.anni) {
     const righe = Object.fromEntries(nomi.map((nome) => {
-      const out = Array.from({ length: opz.semi }, (_, k) => gioca(anno, k + 1, STRATEGIE[nome]!));
+      const out = Array.from({ length: opz.semi }, (_, k) => gioca(anno, opz.primo + k, STRATEGIE[nome]!));
       const f = (k: "pop" | "pil" | "debito" | "crescita" | "anni" | "subite" | "fermate" | "pace" | "embarghi" | "petrolio" | "subiti" | "opinione", d = 0) => Number(media(out.map((o) => o[k])).toFixed(d));
       const fini: Record<string, number> = {};
       for (const o of out) fini[o.fine] = (fini[o.fine] ?? 0) + 1;

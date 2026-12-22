@@ -107,6 +107,8 @@ I sette ritratti vengono ancora dai candidati mai usati (`tools/build_portraits_
 - Le strategie automatiche si adattano ai paesi, altrimenti misurano la strategia e non il gioco.
 - README, MODELLO, immagini, card e bot aggiornati.
 
+**Equilibrio fatto** il 22 dicembre 2026. Regole, attese e misure in [MODELLO.md](MODELLO.md) 3.27. Le misure comprendono anche gli anni di partenza intermedi. Il difetto più grosso era nelle spese dello stato, che non seguivano una recessione. Nello stesso giorno lo schermo è passato a 960×540 e 256 colori ([MOTORE.md](MOTORE.md)).
+
 **La parte più lunga è la tappa 2**, perché scrive testi, eventi e consiglieri per la prima volta. La più incerta è la 4.
 
 ## Rischi

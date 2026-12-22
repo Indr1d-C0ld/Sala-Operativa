@@ -57,6 +57,11 @@ export interface Nation {
    * chiedono meno di fermare le aggressioni altrui, e le guerre degli altri portano meno gloria.
    */
   burden?: number;
+  /**
+   * Quanto le spese dello stato seguono il PIL quando un evento lo sposta di colpo, 0–1 (senza, 0: restano
+   * quelle di prima). Senza, dove lo stato pesa molto una recessione rompe i conti e la crescita per sempre.
+   */
+  absorb?: number;
   /** Quanta della popolarità di una vittoria tocca a chi ha cominciato la guerra da invasore, 0–1 (senza, 1). */
   glory?: number;
   /** Che cosa pensano di noi gli altri per fatti di prima della partita, secondo l'anno di partenza (compresi gli estremi). */

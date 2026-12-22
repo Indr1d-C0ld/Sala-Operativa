@@ -16,7 +16,7 @@ export const giocabili: Record<string, Nation> = {
    */
   IT: {
     code: "IT", ready: true, government: "elections",
-    objectives: ["growth", "popularity", "peace", "debt", "rival"], growthGoal: 0.018, expects: 0.016, burden: 0.75,
+    objectives: ["growth", "popularity", "peace", "debt", "rival"], growthGoal: 0.018, expects: [[1990, 0.0235], [1994, 0.018], [2001, 0.017], [2008, 0.014], [2012, 0.009], [2016, 0.015]], burden: 0.75, absorb: 1,
     confidence: { below: 38, chance: 0.2, cost: 25, days: 60, pause: 365 },
     vote: {
       dates: [
@@ -34,7 +34,7 @@ export const giocabili: Record<string, Nation> = {
    */
   UK: {
     code: "UK", ready: true, government: "elections",
-    objectives: ["growth", "popularity", "peace", "debt", "rival"], growthGoal: 0.02, expects: [[1990, 0.0265], [2010, 0.013]], burden: 0.9,
+    objectives: ["growth", "popularity", "peace", "debt", "rival"], growthGoal: 0.02, expects: [[1990, 0.0265], [1997, 0.029], [2003, 0.0235], [2010, 0.012]], burden: 0.9, absorb: 1,
     confidence: { below: 35, chance: 0.25, cost: 30, days: 40, pause: 365 },
     snap: { after: 730, cost: 20, days: 40, swing: 8 },
     vote: {
@@ -56,7 +56,7 @@ export const giocabili: Record<string, Nation> = {
   CH: {
     code: "CH", ready: true, government: "congress",
     objectives: ["growth", "popularity", "peace", "debt", "rival"], growthGoal: 0.028,
-    expects: [[1990, 0.03], [2004, 0.02], [2016, 0.028]], burden: 0.6,
+    expects: [[1990, 0.032], [1995, 0.02], [2000, 0.023], [2008, 0.021], [2016, 0.016], [2024, 0.028]], burden: 0.6, absorb: 1,
     confidence: { below: 40, chance: 0.2, cost: 30, days: 90, pause: 540, judged: true },
     protests: {
       outcry: 45, popularity: 45, chance: 0.12, pause: 365,
@@ -81,7 +81,7 @@ export const giocabili: Record<string, Nation> = {
   RS: {
     code: "RS", ready: true, from: 1992, government: "elections",
     objectives: ["growth", "popularity", "peace", "debt", "rival"], growthGoal: 0.02,
-    expects: [[1992, 0.002], [2000, 0.035], [2008, 0.033], [2024, 0.039]], burden: 0.7, glory: 0.2,
+    expects: [[1992, 0.002], [2000, 0.035], [2008, 0.0395], [2014, 0.031], [2021, 0.018], [2024, 0.0375]], burden: 0.7, absorb: 0.5, glory: 0.2,
     grudges: [
       { from: 2009, to: 2014, opinions: { GG: -55, UP: -10, PL: -12 } },
       { from: 2015, to: 2022, opinions: { UP: -75, GG: -55, MD: -25, US: -30, UK: -30, PL: -40, GM: -25, FR: -20, CA: -25, JA: -15 } },
