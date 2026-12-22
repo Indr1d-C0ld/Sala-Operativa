@@ -376,10 +376,39 @@ I salvataggi di prima si aprono: ricevono la storia da oggi in poi, e le guerre 
 | Stati Uniti → Iraq da soli, 2008 | regime 3, respinta 5 | (nessun patto) |
 
 Limiti:
-- Nel 1990 e nel 2026 anche chi non fa quasi nulla resta spesso in carica, più che nella fase 2. Governa comunque peggio di chi è prudente.
+- Nel 1990 e nel 2026 anche chi non fa quasi nulla resta spesso in carica, più che nella fase 2 (per il 1990 corretto dopo: vedi 3.20).
 - Partendo dal 2008 la crisi finanziaria rende la rielezione difficile per quasi tutti.
 - Nel 2026 le guerre sono un po' più del voluto (0,5–1,5 l'anno), e Israele conquista spesso i vicini.
 - Le probabilità degli esiti storici sono scelte nostre, non stime.
+
+### 3.20 ◇ Memoria corta degli elettori (22 dicembre 2026)
+
+Nel 1990 sembrava che stare fermi bastasse: 9 riconferme su 10. Le cause erano due, trovate scomponendo la popolarità per anno.
+- Il presidente "passivo" del banco non era fermo: negli eventi storici faceva la scelta vera, quindi guidava la guerra del Golfo. Anche nel gioco la prima voce della finestra, già selezionata, era spesso quella più impegnativa.
+- I punti di una vittoria restavano per sempre, e con un'economia stabile nulla li consumava.
+
+**La regola** (`rules.rally`). I punti presi o persi con guerre, patti onorati ed eventi storici si contano a parte e sfumano del 5% al mese: si dimezzano in poco più di un anno. Vale nei due sensi, quindi si dimenticano anche le colpe. Economia, azioni e amici abbandonati non sfumano. Il capo di gabinetto (1) dice quanti punti sono passeggeri.
+
+**La finestra degli eventi** si apre sulla scelta gratuita: un Invio distratto non impegna il paese.
+
+**Misure.** `npm run strategie`, 9 anni, 20 partite per caso, partenze 1990 / 2008 / 2026:
+
+| strategia | in carica alla fine | popolarità |
+|---|---|---|
+| **prudente** | **14 / 15 / 17 su 20** | 55 / 52 / 59 |
+| fermo (non fa nulla, si tira indietro dalla storia) | 1 / 0 / 8 | 37 / 31 / 38 |
+| segue la storia (solo le scelte vere) | 5 / 0 / 8 | 39 / 36 / 38 |
+| storia, sempre la scelta decisa | 1 / 0 / 12 | 29 / 36 / 40 |
+| storia, mai un intervento | 0 / 0 / 12 | 33 / 32 / 40 |
+| 5 scambi culturali al mese | 3 / 0 / 6 | 39 / 32 / 38 |
+| minaccia militare sempre | 10 / 0 / 19 | 39 / 36 / 45 |
+| minaccia nucleare sempre | 0 / 0 / 0 | 8 / 24 / 11 |
+| difesa a zero | 0 / 0 / 0 | 20 / 17 / 25 |
+| golpe a raffica | 1 / 0 / 4 | 28 / 35 / 34 |
+
+Senza la regola, sulle stesse partite (16 per caso), nel 1990 chi seguiva la storia restava in carica 14 volte e il prudente 13; con la regola al 4% al mese, 4 e 11.
+
+Limiti: nel 2026 minacciare sempre con l'esercito riconferma quanto governare bene, anche se con meno popolarità e meno PIL. Partendo dal 2008 quasi solo chi governa con cura viene rieletto.
 
 ## 4. Difetti e stranezze dell'originale
 

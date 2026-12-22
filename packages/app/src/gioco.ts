@@ -490,6 +490,8 @@ function dialogoStoria(): Schermata {
       return costo(k) ? fill(S.testi.storiaCosto, { scelta, c: num(costo(k)) }) : scelta;
     }),
     aiuto: () => S.testi.aiutoScelta,
+    // la voce già selezionata è quella gratuita: un Invio distratto non guida una coalizione
+    scelta: Math.max(0, e.choices.findIndex((c) => !c.cost)),
     conferma: (k) => {
       // senza capitale l'evento resta in attesa: `sincronizza` riapre la finestra
       if (!sim.decideHistory(k)) {

@@ -252,6 +252,7 @@ export const classicRules: Rules = {
     stable: true, reversion: 0.5, trendMin: 0.018, trendMax: 0.028, interest: 0.02, interestSlope: 0.02,
     expectedGrowth: 0.02, praiseCap: 62, defensePopularity: 20, defenseFloor: 0.6,
   },
+  rally: { fade: 0.05 },
   ai: {
     turnEveryDays: 7,
     // tabelle locali di FUN_b442_0000 (inizializzate a b442:005d–02cd)

@@ -528,6 +528,12 @@ export interface Rules {
     defenseFloor: number;
   };
 
+  /**
+   * ◇ Memoria corta degli elettori: i punti presi o persi con le guerre e con gli eventi storici
+   * sfumano di `fade` ogni mese. Con 0 restano per sempre, come nell'originale.
+   */
+  rally: { fade: number };
+
   /** Turno dei paesi IA (originale: FUN_b442_0000, overlay 36, e BIGTABLE.TXT). */
   ai: {
     /**

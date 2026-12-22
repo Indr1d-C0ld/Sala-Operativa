@@ -39,6 +39,8 @@ export interface AdvisorContext {
   player: number;
   popularity: number | null;
   daysToElection: number | null;
+  /** ◇ Punti di popolarità passeggeri, da guerre ed eventi storici (rules.rally). */
+  rally?: number;
   /** Ultime notizie (come Report: key, country, actor, action). */
   news: { key: string; day: number; country?: number; actor?: number; action?: number; stage?: number; value?: number }[];
   /** Azioni IA in coda (la CIA le intercetta). */
@@ -64,6 +66,8 @@ export function advisorReport(ctx: AdvisorContext, who: AdvisorId, t: number): A
   switch (who) {
     case "chief": {
       if (ctx.popularity !== null) lines.push({ key: "chiefPopularity", value: ctx.popularity });
+      const onda = ctx.rally ?? 0;
+      if (rules.rally.fade > 0 && Math.abs(onda) >= 1) lines.push({ key: onda > 0 ? "chiefRally" : "chiefBlame", value: Math.abs(onda) });
       if (ctx.daysToElection !== null) lines.push({ key: "chiefElection", value: ctx.daysToElection });
       for (const war of w.wars.slice(0, 3)) lines.push({ key: "chiefWar", country: war.sides[0].countries[0]!, other: war.theater });
       const allies = all.filter((i) => i !== p && P && w.countries[i]!.team === P.team && P.team !== 0 && w.countries[i]!.outcry > 60);

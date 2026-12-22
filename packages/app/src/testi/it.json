@@ -269,6 +269,8 @@
   },
   "rapporti": {
     "chiefPopularity": "Popolarità attuale: {v0}%.",
+    "chiefRally": "Punti dovuti a vittorie ed eventi recenti: {v0}. Svaniranno in un anno o due.",
+    "chiefBlame": "Punti persi per sconfitte ed eventi recenti: {v0}. Gli elettori dimenticheranno.",
     "chiefElection": "Manca {v0} giorno alle elezioni.|Mancano {v0} giorni alle elezioni.",
     "chiefWar": "Guerra in corso: {paese_il} contro {altro_il}.",
     "chiefAllyCrisis": "Crisi interna {paese_in}, paese alleato (malcontento {v0}).",
@@ -621,7 +623,7 @@
       "Partite salvate: conserva, esporta, importa"
     ]
   },
-  "spiegaLer": "LER: la presa di un governo sul paese (se scende: disordini, golpe). Popolarità: consenso degli elettori; sotto il 30% il voto è a rischio.",
+  "spiegaLer": "LER: la presa di un governo sul paese (se scende: disordini, golpe). Popolarità: consenso degli elettori; sotto il 50% il voto è a rischio.",
   "aiutoArchivio": "↑↓ PagSu PagGiù scorri  F importanti o tutte  Esc chiudi",
   "archivioTitolo": "Archivio delle notizie ({n})",
   "guidaTitolo": "Guida",
@@ -645,7 +647,7 @@
     },
     {
       "titolo": "LER e popolarità",
-      "testo": "LER (leadership) misura quanto un governo tiene in pugno il suo paese: se scende arrivano disordini e golpe. La popolarità è il consenso degli elettori: sotto il 30% le elezioni sono a rischio. H mostra tutti i comandi; dal telefono c'è la barra dei comandi."
+      "testo": "LER (leadership) misura quanto un governo tiene in pugno il suo paese: se scende arrivano disordini e golpe. La popolarità è il consenso degli elettori: sotto il 40% le elezioni sono perse, sopra il 50% vinte. Vittorie e grandi eventi la spostano, ma in un anno o due gli elettori dimenticano: poi contano economia e diplomazia. H mostra tutti i comandi; dal telefono c'è la barra dei comandi."
     },
     {
       "titolo": "Capitale politico e minacce",

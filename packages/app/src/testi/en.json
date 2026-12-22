@@ -269,6 +269,8 @@
   },
   "rapporti": {
     "chiefPopularity": "Current approval: {v0}%.",
+    "chiefRally": "Points owed to recent victories and events: {v0}. They will fade in a year or two.",
+    "chiefBlame": "Points lost to recent defeats and events: {v0}. The voters will forget.",
     "chiefElection": "{v0} day to the election.|{v0} days to the election.",
     "chiefWar": "War under way: {paese_il} against {altro_il}.",
     "chiefAllyCrisis": "Internal crisis {paese_in}, an allied country (unrest {v0}).",
@@ -621,7 +623,7 @@
       "Saved games: keep, export, import"
     ]
   },
-  "spiegaLer": "LER: a government's grip on its country (if it falls: unrest, coups). Approval: the voters' support; below 30% the election is at risk.",
+  "spiegaLer": "LER: a government's grip on its country (if it falls: unrest, coups). Approval: the voters' support; below 50% the election is at risk.",
   "aiutoArchivio": "↑↓ PgUp PgDn scroll  F important or all  Esc close",
   "archivioTitolo": "News archive ({n})",
   "guidaTitolo": "Guide",
@@ -645,7 +647,7 @@
     },
     {
       "titolo": "LER and approval",
-      "testo": "LER (leadership) measures how firmly a government holds its country: when it falls, unrest and coups follow. Approval is the support of the voters: below 30% the elections are at risk. H shows every command; on a phone there is the command bar."
+      "testo": "LER (leadership) measures how firmly a government holds its country: when it falls, unrest and coups follow. Approval is the support of the voters: below 40% elections are lost, above 50% they are won. Victories and great events move it, but in a year or two the voters forget: then the economy and diplomacy count. H shows every command; on a phone there is the command bar."
     },
     {
       "titolo": "Political capital and threats",

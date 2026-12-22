@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { classicRules as rules, generationRules, sceneggiature } from "@melchior/data";
 import {
-  Rng, Simulation, WAR_AIMS, actionRefusal, addTruce, annex, applyEffect, cede, endWar, holds, inTruce, liberate, monthlyOccupations, occupationOf, planHistory,
+  Rng, initialBudget, Simulation, WAR_AIMS, actionRefusal, addTruce, annex, applyEffect, cede, endWar, holds, inTruce, liberate, monthlyOccupations, occupationOf, planHistory,
   startWar, tileOwners, warEscalation, warTick, worldFromPack, type Effect, type HistoryHost, type ScenarioPack, type War, type WorldState,
 } from "../src/index.js";
 
@@ -277,5 +277,39 @@ describe.skipIf(![1990, 2008].every((a) => existsSync(file(a))))("storia con con
     vecchia.startHistory();
     expect(vecchia.history!.crisi08).toBeUndefined();      // già passata
     expect(vecchia.history!.primavera).toBeDefined();
+  });
+});
+
+describe.skipIf(!existsSync(file(1990)))("memoria corta degli elettori", () => {
+  const conBilancio = () => {
+    const sim = partita(1990);
+    sim.budget = initialBudget(sim.world.countries[sim.player]!);
+    return sim;
+  };
+
+  it("i punti di guerre ed eventi sfumano di mese in mese, gli altri restano", () => {
+    const [a, b] = [conBilancio(), conBilancio()];
+    a.budget!.popularity += 10;
+    a.rally.wars = 10;
+    b.budget!.popularity += 10;
+    // solo la dimenticanza: il resto del mese è uguale per tutte e due
+    a.endOfMonth();
+    b.endOfMonth();
+    expect(b.budget!.popularity - a.budget!.popularity).toBeCloseTo(10 * rules.rally.fade, 1);
+    for (let m = 1; m < 24; m++) a.endOfMonth();
+    expect(a.rally.wars).toBeCloseTo(10 * (1 - rules.rally.fade) ** 24, 5);
+  });
+
+  it("si salva con la partita, e un salvataggio vecchio parte da zero", () => {
+    const sim = conBilancio();
+    sim.rally = { wars: 7, crises: -3 };
+    const s = sim.save();
+    expect(Simulation.load(s, rules).rally).toEqual({ wars: 7, crises: -3 });
+    delete s.rally;
+    expect(Simulation.load(s, rules).rally).toEqual({ wars: 0, crises: 0 });
+  });
+
+  it("in ogni evento con scelte ce n'è una gratuita: è quella già selezionata nella finestra", () => {
+    for (const e of storia) if (e.choices.length > 1) expect(e.choices.some((c) => !c.cost), e.id).toBe(true);
   });
 });

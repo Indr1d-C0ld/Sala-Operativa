@@ -64,6 +64,7 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 - **Armi nucleari** con ricaduta regionale, crollo mondiale e **deterrenza vera**: chi è colpito e ha ancora un arsenale risponde con l'atomica.
 - **Disordini sociali** in dieci stadi, dalle riunioni di protesta alla guerra civile, con cambi di regime.
 - **Disastri**: carestie, terremoti, alluvioni, incidenti; quelli provocati dall'uomo hanno un colpevole, che la CIA scopre.
+- **Elettori dalla memoria corta**: una guerra vinta o un grande evento spostano la popolarità, ma in un anno o due l'effetto svanisce; al voto contano economia, diplomazia e amici difesi.
 - **Il presidente**: bilancio federale con quattro imposte e quattro spese che seguono il PIL, debito con interessi, una difesa che se smantellata allontana gli alleati, popolarità, elezioni ogni quattro anni, rischio di destituzione sotto il 15% (con un mese di preavviso), vittoria dopo venticinque mandati o, con l'agenda, alle seconde elezioni. Golpe e attentati stranieri contro il presidente aprono una crisi invece di chiudere la partita, e la CIA permette di sventarli.
 - **Sette consiglieri** con ritratti pixel-art e rapporti propri; la riunione di gabinetto prima di ogni decisione.
 - **Partite salvate**: quella in corso si salva da sola ogni mese; altre otto si conservano nel browser, e ciascuna si può esportare in un file, come copia o per continuare su un altro dispositivo.
@@ -138,7 +139,7 @@ A ogni push su `main` e a ogni pull request, GitHub rigenera gli scenari ed eseg
 
 | percorso | contenuto |
 |---|---|
-| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 243 test (288 in tutto) |
+| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 246 test (291 in tutto) |
 | `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo, sceneggiature (1990, 2008, 2026), eventi storici e stati che nascono |
 | `packages/ui` | lo schermo 640×480 a palette: framebuffer, dithering, font bitmap, finestre, carta |
 | `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`), audio, mappa, ritratti, scenari, partite salvate e il service worker per giocare senza rete |

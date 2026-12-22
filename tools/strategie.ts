@@ -56,7 +56,10 @@ const cauta = (sim: Simulation): Reaction => [...(sim.pendingOdds() ?? [])]
   .filter((o) => o.nuclearRisk <= 3).sort((a, b) => b.chance - a.chance)[0]?.reaction ?? "none";
 
 const STRATEGIE: Record<string, Strategia> = {
-  passivo: {},
+  /** Non fa nulla e davanti alla storia si tira indietro: è il presidente davvero fermo. */
+  fermo: { storia: "assente", alleanza: "refuse" },
+  /** Non fa nulla, ma negli eventi storici fa la scelta vera (la coalizione del Golfo, Dayton…). */
+  "segue la storia": {},
   prudente: {
     reazione: cauta,
     giorno: (sim, g) => {

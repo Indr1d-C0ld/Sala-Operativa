@@ -261,6 +261,7 @@ export interface SimulationSnapshot {
   deeds?: Deed[];
   mail?: MailItem[];
   difficulty?: Difficulty | null;
+  rally?: { wars: number; crises: number };
   lastCrisisDay?: number;
   annals?: YearReport[];
   yearOpen?: YearOpen;
@@ -290,6 +291,8 @@ export class Simulation {
   readonly world: WorldState;
   readonly rules: Rules;
   readonly rng: Rng;
+  /** ◇ Punti di popolarità ancora dovuti a guerre ed eventi storici (rules.rally). */
+  rally = { wars: 0, crises: 0 };
   readonly player: number;
   /** Giorni dall'1/1/1970 (UTC). */
   day: number;
@@ -430,7 +433,7 @@ export class Simulation {
   }
 
   private historyHost: HistoryHost = {
-    popularity: (d) => this.popularity(d, "crises"),
+    popularity: (d) => this.popularity(d, "crises", true),
     capital: (d) => { this.capital = Math.min(this.rules.capital.max, Math.max(0, this.capital + d)); },
     debt: (share) => { if (this.budget) this.budget.debt -= share * this.world.countries[this.player]!.econPower * 1e5; },
     war: (a, t, aim, spending, allies, front) => {
@@ -507,6 +510,7 @@ export class Simulation {
     return {
       world: this.world, rules: this.rules, player: this.player,
       popularity: this.budget?.popularity ?? null, daysToElection: this.daysToElection,
+      rally: this.rally.wars + this.rally.crises,
       news: this.reports.slice(-400).filter((r) => r.key !== "endOfMonth" && r.key !== "endOfYear"),
       deeds: this.deeds, day: this.day,
       pending: this.queue.flatMap((e) => (e.kind === "action" ? [{ actor: e.actor, target: e.target, code: e.code, day: e.day }] : [])),
@@ -565,11 +569,22 @@ export class Simulation {
     if (this.budget) this.budget.proposed = { rates: { ...rates }, spending: { ...spending } };
   }
 
-  private popularity(delta: number, cause: PopularityCause): void {
+  /** Sposta la popolarità; `rally`: ◇ i punti sono un'onda emotiva, che sfuma nei mesi. */
+  private popularity(delta: number, cause: PopularityCause, rally = false): void {
     if (!this.budget) return;
     const before = this.budget.popularity;
     this.budget.popularity = Math.min(100, Math.max(0, before + delta));
     this.tally.causes[cause] += this.budget.popularity - before;
+    if (rally) this.rally[cause === "wars" ? "wars" : "crises"] += this.budget.popularity - before;
+  }
+
+  /** ◇ Fine mese: gli elettori dimenticano una parte di vittorie, sconfitte ed eventi storici. */
+  private fadeRally(): void {
+    for (const cause of ["wars", "crises"] as const) {
+      const d = this.rally[cause] * this.rules.rally.fade;
+      this.rally[cause] -= d;
+      this.popularity(-d, cause);
+    }
   }
 
   get date(): Date {
@@ -662,7 +677,7 @@ export class Simulation {
     if (loser === 0) for (const i of war.sides[1].countries) if (i !== war.theater) this.recall(war.theater, i, "fought");
     const playerSide = war.sides.findIndex((side) => side.countries.includes(this.player));
     if (playerSide >= 0 && (won || loser === 0)) {
-      this.popularity(playerSide === loser ? -10 : 10, "wars");
+      this.popularity(playerSide === loser ? -10 : 10, "wars", true);
       if (playerSide === loser) {
         this.warsLost += 1;
         this.tally.warsLost += 1;
@@ -679,7 +694,7 @@ export class Simulation {
       if (w.countries[other]!.econPower > 0 && w.countries[attacker]!.econPower > 0) addTruce(w, attacker, other, this.day + Math.round(this.rules.front.truceDays / 2));
       if (won && aim === "liberation") {
         for (const i of war.sides[0].countries) this.recall(war.theater, i, "saved");
-        if (this.player === attacker) this.popularity(5, "wars");
+        if (this.player === attacker) this.popularity(5, "wars", true);
       } else if (won && aim === "regime") {
         forgetRegime(w, this.rules, war.theater);
         this.recall(war.theater, attacker, "accepted");
@@ -910,7 +925,7 @@ export class Simulation {
     let troops = 0;
     if (choice === "honor") {
       troops = sendAllies(w, this.player, p.target, r.leaderShare, this.day, this.day + this.rng.int(2, 7));
-      this.popularity(r.honorPopularity, "wars");
+      this.popularity(r.honorPopularity, "wars", true);
       this.recall(p.target, this.player, "honored");
       for (const i of others) this.recall(i, this.player, "honoredOthers");
     } else if (choice === "support") {
@@ -1726,6 +1741,7 @@ export class Simulation {
     this.worldMemory();
     for (const o of monthlyOccupations(this.world, this.rules, this.rng, this.day)) this.report({ key: "liberated", country: o.country, actor: o.country, value: 1 });
     const held = (this.world.occupations ?? []).filter((o) => o.occupier === this.player && o.resistance >= 40).length;
+    this.fadeRally();
     if (held) this.popularity(-this.rules.occupation.popularity * held, "wars");
     for (const p of planSocialEvents(this.world, this.rules, this.rng)) {
       this.queue.push({ kind: "social", country: p.country, stage: p.stage, day: this.day + p.delayDays, hour: p.delayHours });
@@ -1794,7 +1810,7 @@ export class Simulation {
       mailbagOn: this.mailbagOn, appealsOn: this.appealsOn, alliancesOn: this.alliancesOn, deeds: this.deeds, mail: this.mail, difficulty: this.difficulty, lastCrisisDay: this.lastCrisisDay,
       annals: this.annals, yearOpen: this.yearOpen, tally: this.tally, agenda: this.agenda,
       warTickDays: this.warTickDays, warsLost: this.warsLost,
-      capital: this.capital, recent: this.recent, threats: this.threats, strikes: this.strikes, history: this.history,
+      capital: this.capital, recent: this.recent, threats: this.threats, strikes: this.strikes, history: this.history, rally: this.rally,
     });
   }
 
@@ -1848,6 +1864,7 @@ export class Simulation {
     sim.threats = clone(s.threats ?? []);
     sim.strikes = clone(s.strikes ?? []);
     sim.history = clone(s.history ?? null);
+    sim.rally = { ...(s.rally ?? { wars: 0, crises: 0 }) };
     sim.rest = clone(s.rest ?? null);
     sim.rng.restore(s.rng);
     sim.queue = clone(s.queue);
