@@ -140,7 +140,8 @@
     "noConflict": "Il paese non è in guerra.",
     "noNukes": "Non abbiamo armi nucleari.",
     "noTroops": "Non abbiamo truppe da schierare.",
-    "noDisaster": "Nessun disastro recente: gli aiuti d'emergenza non servono."
+    "noDisaster": "Nessun disastro recente: gli aiuti d'emergenza non servono.",
+    "noCapital": "Capitale politico insufficiente: cresce ogni mese con popolarità e LER."
   },
   "menuAzioni": "Azioni contro {paese_il}",
   "sempre": "certa",
@@ -212,7 +213,7 @@
   "popolaritaAttesa": "Popolarità attesa",
   "profitti": "Profitti / PIL",
   "importazioni": "Import. / PIL",
-  "notaBilancio": "Le modifiche entrano in vigore il 1° gennaio.",
+  "notaBilancio": "Le spese proposte seguono il PIL. In vigore dal 1° gennaio.",
   "aiutoBilancio": "↑↓ voce  ←→ modifica  Esc chiudi",
   "popolarita": "Popolarità {v}",
   "giorniElezioni": "Voto fra {n} g",
@@ -467,6 +468,14 @@
   "confermaCerta": "Esito certo: se lo ordina, sarà fatto.",
   "confermaCosto": "Costo: {soldi}",
   "confermaPopolarita": "Effetto sulla popolarità: {v} punti",
+  "capitaleBarra": "Capitale {v}",
+  "capitaleMenu": "Capitale politico: {v} su {max}, +{mese} al mese. Quest'azione costa {costo}.",
+  "confermaCapitale": "Capitale politico: {costo} su {v} disponibili",
+  "confermaArsenale": "Ha un arsenale di {n} testate: risponderà quasi di sicuro con l'atomica.",
+  "azioneRipetuta": "Già ordinata di recente: riesce meno e costa di più.",
+  "credibilita": "Credibilità della minaccia: {c}. Se cade nel vuoto: popolarità -{v}.",
+  "interessi": "Interessi",
+  "alleatiPersi": "Difesa troppo debole: {n} alleato lascia la nostra squadra|Difesa troppo debole: {n} alleati lasciano la nostra squadra",
   "confermaScandalo": "Rischio che la stampa la scopra: {p} (scandalo e popolarità in calo)",
   "confermaGuerra": "È una guerra: si combatte ogni giorno finché un lato non cede.",
   "confermaNucleare": "Ricaduta radioattiva sui vicini e reazioni del mondo intero.",
@@ -602,6 +611,10 @@
       "testo": "LER (leadership) misura quanto un governo tiene in pugno il suo paese: se scende arrivano disordini e golpe. La popolarità è il consenso degli elettori: sotto il 30% le elezioni sono a rischio. H mostra tutti i comandi; dal telefono c'è la barra dei comandi."
     },
     {
+      "titolo": "Capitale politico e minacce",
+      "testo": "Ogni azione consuma capitale politico, che cresce ogni mese con popolarità e LER. Ripetere la stessa mossa costa di più e rende meno. Anche le minacce si logorano: contano se in gioco ci sei tu o un amico, e un bluff si paga. Chi ha un arsenale risponde all'atomica con l'atomica."
+    },
+    {
       "titolo": "Crisi, guerre e agenda",
       "testo": "Invio si ferma al primo giorno di crisi. Le notizie minori restano nell'archivio (N, poi F per filtrarle). W apre la sala della guerra: truppe, forza e perdite di ogni guerra, e il comando per avanzare fino alla prossima svolta. Con l'agenda presidenziale, O mostra gli obiettivi del mandato. A ogni capodanno arriva il rapporto sull'anno chiuso."
     }
@@ -673,6 +686,7 @@
   "reazioneSeRiesce": "Se riesce: l'azione è fermata · LER {ler}{pace}",
   "reazionePace": " · pace mondiale {v}",
   "reazioneNessuna": "Nessuna reazione: l'azione prosegue, senza costi per noi.",
+  "reazioneIndifferenza": "Nessuna reazione: abbandonare un amico ci costa {v} punti di popolarità.",
   "reazioneVeto": "Veto nel Consiglio di sicurezza: sanzioni impossibili · LER {ler}",
   "vetoBreve": "veto",
   "rischioAtomico": "atom. {p}",

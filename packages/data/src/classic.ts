@@ -169,6 +169,42 @@ export const classicRules: Rules = {
   // id 30, 51, 136, 155, 156 nell'originale; con i codici Factbook anche la Russia dopo l'URSS
   reaction: {
     vetoPowers: ["China", "France", "Soviet Union", "United Kingdom", "United States", "CH", "FR", "SUHH", "RS", "UK", "US"],
+    // ◇ minacce credibili (revisione del 22 dicembre 2026)
+    threats: {
+      enabled: true,
+      cap: 90,
+      stake: { self: 1, friend: 0.8, other: 0.5 },
+      military: { credibility: 0.92, days: 365 },
+      nuclear: { credibility: 0.5, days: 1095 },
+      bonus: { sanctions: 15, tradeCut: 15, militaryThreat: 45 },
+      nuclearLer: 1.03,
+      prevented: 1.5,
+      ignored: 1.5,
+      popularity: { militaryThreat: 0.5, nuclearThreat: 5 },
+      nuclearRisk: { militaryThreat: 0.05, nuclearThreat: 1.5 },
+    },
+  },
+  // ◇ capitale politico, risposta nucleare e bilancio stabile (revisione del 22 dicembre 2026)
+  capital: {
+    enabled: true,
+    start: 60,
+    max: 100,
+    monthly: 8,
+    perPopularity: 0.15,
+    perLer: 6,
+    cost: {
+      0: 5, 1: 5, 2: 4, 3: 4, 4: 5, 5: 5, 6: 5, 7: 6, 8: 5, 9: 4, 10: 5, 11: 8, 12: 12, 13: 5, 14: 15, 15: 30, 16: 35,
+      17: 8, 18: 8, 19: 8, 20: 20, 21: 40, 22: 8, 23: 8, 24: 40, 25: 12, 26: 3,
+    },
+    memoryDays: 180,
+    repeatCost: 0.5,
+    repeatChance: 0.7,
+    repeatPopularity: 0.6,
+  },
+  secondStrike: { enabled: true, chance: 0.95, minorChance: 0.6, exchangeChance: 0.35, maxWarheads: 1000, playerHit: 10, playerProvoked: 25 },
+  budget: {
+    stable: true, reversion: 0.5, trendMin: 0.018, trendMax: 0.028, interest: 0.02, interestSlope: 0.02,
+    expectedGrowth: 0.02, praiseCap: 62, defensePopularity: 20, defenseFloor: 0.6,
   },
   ai: {
     turnEveryDays: 7,

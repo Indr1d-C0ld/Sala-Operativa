@@ -321,10 +321,10 @@ const segnato = (v: number): string => `${v > 0 ? "+" : ""}${num(v)}%`;
  * Le reazioni possibili, ciascuna con la probabilità di fermare l'aggressione (o "veto"), il LER
  * che si perde se fallisce e il rischio di una risposta atomica (`reactionOdds` del nucleo).
  */
-function scelteReazione(actor: number): string[] {
+function scelteReazione(): string[] {
   const sim = S.sim!;
   const t = S.testi;
-  const odds = reactionOdds(sim.world, classicRules, sim.player, actor);
+  const odds = sim.pendingOdds() ?? [];
   const larga = Math.max(...t.reazioni.map(textLength));
   return t.reazioni.map((label, k) => {
     const o = odds[k];
@@ -332,22 +332,32 @@ function scelteReazione(actor: number): string[] {
     const parti = [`${label}${" ".repeat(Math.max(0, larga - textLength(label)))} ${(o.vetoed ? t.vetoBreve : `${Math.round(o.chance)}%`).padStart(4)}`];
     const ler = Math.round((o.lerFailure - 1) * 100);
     if (ler) parti.push(`LER ${segnato(ler)}`);
-    if (o.nuclearRisk > 0) parti.push(fill(t.rischioAtomico, { p: `${Math.round(o.nuclearRisk)}%` }));
+    if (o.nuclearRisk > 0) parti.push(fill(t.rischioAtomico, { p: o.nuclearRisk < 1 ? "<1%" : `${Math.round(o.nuclearRisk)}%` }));
     return parti.join("  ");
   });
 }
 
 /** Che cosa succede se la reazione scelta riesce (o perché non può riuscire). */
-function esitoReazione(actor: number, k: number): string {
+function esitoReazione(k: number): string {
   const sim = S.sim!;
   const t = S.testi;
-  const o = reactionOdds(sim.world, classicRules, sim.player, actor)[k];
-  if (!o || o.reaction === "none") return t.reazioneNessuna;
+  const o = sim.pendingOdds()?.[k];
+  if (!o || o.reaction === "none") {
+    const costo = sim.pending?.kind === "reaction" ? sim.ignoredCost(sim.pending.target) : 0;
+    return costo ? fill(t.reazioneIndifferenza, { v: S.f.dec.format(costo) }) : t.reazioneNessuna;
+  }
   if (o.vetoed) return fill(t.reazioneVeto, { ler: segnato(Math.round((o.lerFailure - 1) * 100)) });
   // la pace mondiale cala di `peaceSuccess` (negativo: sale)
   const pace = Math.abs(o.peaceSuccess) >= 0.05
     ? fill(t.reazionePace, { v: `${o.peaceSuccess > 0 ? "-" : "+"}${S.f.dec.format(Math.abs(o.peaceSuccess))}` }) : "";
   return fill(t.reazioneSeRiesce, { ler: segnato(Math.round((o.lerSuccess - 1) * 100)), pace });
+}
+
+/** ◇ Per le minacce: quanto sono credibili, e quanto costa in popolarità un bluff. */
+function credibilita(k: number): { t: string; tenue: true }[] {
+  const o = S.sim!.pendingOdds()?.[k];
+  if (!o || !o.popularityFailure) return [];
+  return [{ t: fill(S.testi.credibilita, { c: `${Math.round(o.credibility * 100)}%`, v: S.f.dec.format(o.popularityFailure) }), tenue: true }];
 }
 
 /** Effetto atteso di una proposta accettata, per il nostro paese. */
@@ -375,7 +385,8 @@ function dialogoScelta(): Schermata {
           { t: fill(t.lerConfronto, { ...np("paese", sim.player), valore: pct(us.ler) }), tenue: true },
           { t: fill(t.lerConfronto, { ...np("paese", p.actor), valore: pct(them.ler) }), tenue: true },
           { t: t.legendaReazione, tenue: true },
-          { t: esitoReazione(p.actor, d.scelta) },
+          { t: esitoReazione(d.scelta) },
+          ...credibilita(d.scelta),
         ];
       }
       if (p.kind === "counterIntel") {
@@ -402,7 +413,7 @@ function dialogoScelta(): Schermata {
         { t: fill(t.seAccetti, { effetto: effettoProposta(p.code) }) },
       ];
     },
-    scelte: () => (p.kind === "reaction" ? scelteReazione(p.actor) : p.kind === "surrender" ? S.testi.scelteResa
+    scelte: () => (p.kind === "reaction" ? scelteReazione() : p.kind === "surrender" ? S.testi.scelteResa
       : p.kind === "counterIntel" ? sceltaControspionaggio(p.actor)
       : p.kind === "appeal" ? S.testi.scelteAppello : S.testi.scelteProposta),
     aiuto: () => S.testi.aiutoScelta,

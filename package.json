@@ -11,12 +11,13 @@
     "dev": "vite packages/app",
     "build": "tsc -b && vite build packages/app",
     "taratura": "vitest run --config tools/taratura.config.ts --silent=false",
+    "strategie": "FILE=tools/strategie.ts vitest run --config tools/taratura.config.ts --silent=false",
     "scenari": "node -e \"for(let y=1990;y<=2026;y++)require('child_process').execFileSync('python3',['-I','tools/export_scenario.py',String(y)],{stdio:'inherit'})\""
   },
   "devDependencies": {
     "@types/node": "24.19.2",
     "typescript": "6.0.3",
-    "vite": "8.3.5",
+    "vite": "8.4.5",
     "vitest": "5.0.5"
   },
   "license": "GPL-3.0-or-later"

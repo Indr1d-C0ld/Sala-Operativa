@@ -141,7 +141,7 @@ export function chance(code: number, target: number): number | null {
   const sim = S.sim;
   if (!sim) return null;
   const s = actionThreshold(sim.world, classicRules, sim.player, target, code);
-  return s === null ? null : Math.round(Math.min(Math.max(s - 1, 0), 100));
+  return s === null ? null : Math.round(Math.min(Math.max(s * sim.actionOdds(code, target) - 1, 0), 100));
 }
 
 // ---- suoni d'interfaccia ----

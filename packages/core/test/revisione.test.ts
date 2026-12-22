@@ -47,10 +47,11 @@ describe.skipIf(!existsSync(PACK))("correttivi della revisione", () => {
     const us = idx(w, "US");
     const sim = new Simulation({ world: w, rules, seed: 1, start: new Date(Date.UTC(2026, 0, 1)), player: us, interactive: true });
     const before = sim.budget!.spending.defense;
+    const proposed = sim.budget!.proposed.spending.defense;
     sim.pending = { kind: "decision", actor: idx(w, "FR"), code: 18 };
     sim.decide(true);
     expect(sim.budget!.spending.defense).toBeCloseTo(before * 0.9, 0);
-    expect(sim.budget!.proposed.spending.defense).toBeCloseTo(before * 0.9, 0);
+    expect(sim.budget!.proposed.spending.defense).toBeCloseTo(proposed * 0.9, 0);
   });
 
   it("la deriva sugli eserciti si riflette nella belligeranza", () => {

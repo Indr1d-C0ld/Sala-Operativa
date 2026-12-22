@@ -140,7 +140,8 @@
     "noConflict": "That country is not at war.",
     "noNukes": "We have no nuclear weapons.",
     "noTroops": "We have no troops to deploy.",
-    "noDisaster": "No recent disaster: emergency aid is not needed."
+    "noDisaster": "No recent disaster: emergency aid is not needed.",
+    "noCapital": "Not enough political capital: it grows monthly with approval and LER."
   },
   "menuAzioni": "Actions against {paese_il}",
   "sempre": "certain",
@@ -212,7 +213,7 @@
   "popolaritaAttesa": "Expected approval",
   "profitti": "Profits / GDP",
   "importazioni": "Imports / GDP",
-  "notaBilancio": "Changes take effect on January 1.",
+  "notaBilancio": "Proposed spending tracks GDP. In force from January 1.",
   "aiutoBilancio": "↑↓ item  ←→ change  Esc close",
   "popolarita": "Approval {v}",
   "giorniElezioni": "Vote in {n} d",
@@ -467,6 +468,14 @@
   "confermaCerta": "Certain outcome: if you order it, it will be done.",
   "confermaCosto": "Cost: {soldi}",
   "confermaPopolarita": "Effect on approval: {v} points",
+  "capitaleBarra": "Capital {v}",
+  "capitaleMenu": "Political capital: {v} of {max}, +{mese} a month. This action costs {costo}.",
+  "confermaCapitale": "Political capital: {costo} of {v} available",
+  "confermaArsenale": "It holds {n} warheads: it will almost certainly strike back.",
+  "azioneRipetuta": "Ordered recently: less likely to work, and dearer.",
+  "credibilita": "Credibility of the threat: {c}. If it falls flat: approval -{v}.",
+  "interessi": "Interest",
+  "alleatiPersi": "Defense too weak: {n} ally leaves our team|Defense too weak: {n} allies leave our team",
   "confermaScandalo": "Risk of press exposure: {p} (scandal and falling approval)",
   "confermaGuerra": "This is war: the fighting goes on daily until one side gives way.",
   "confermaNucleare": "Fallout on the neighbors and a response from the whole world.",
@@ -602,6 +611,10 @@
       "testo": "LER (leadership) measures how firmly a government holds its country: when it falls, unrest and coups follow. Approval is the support of the voters: below 30% the elections are at risk. H shows every command; on a phone there is the command bar."
     },
     {
+      "titolo": "Political capital and threats",
+      "testo": "Every action spends political capital, which grows monthly with approval and LER. Repeating the same move costs more and yields less. Threats wear out too: they count when you or a friend are at stake, and a bluff has a price. Whoever holds an arsenal answers a nuclear strike in kind."
+    },
+    {
       "titolo": "Crises, wars and agenda",
       "testo": "Enter stops on the first day of a crisis. Minor news stays in the archive (N, then F to filter it). W opens the war room: troops, strength and losses of every war, and the command to advance to the next turning point. With the presidential agenda, O shows the goals of the term. Every New Year brings the report on the year just closed."
     }
@@ -673,6 +686,7 @@
   "reazioneSeRiesce": "If it works: the action is stopped · LER {ler}{pace}",
   "reazionePace": " · world peace {v}",
   "reazioneNessuna": "No reaction: the action goes ahead, at no cost to us.",
+  "reazioneIndifferenza": "No reaction: abandoning a friend costs us {v} points of approval.",
   "reazioneVeto": "Security Council veto: sanctions impossible · LER {ler}",
   "vetoBreve": "veto",
   "rischioAtomico": "nuke {p}",

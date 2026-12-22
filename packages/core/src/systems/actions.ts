@@ -152,7 +152,7 @@ export function actionThreshold(w: WorldState, rules: Rules, a: number, t: numbe
 /** Le soglie con r ≤ S invece di r < S (b87a, c638). */
 const INCLUSIVE = new Set([1, 7, 18, 19, 22]);
 
-export type ActionRefusal = "self" | "notDonor" | "ethics" | "noWar" | "inactive" | "cannotInvade" | "noConflict" | "noNukes" | "noTroops" | "noDisaster";
+export type ActionRefusal = "self" | "notDonor" | "ethics" | "noWar" | "inactive" | "cannotInvade" | "noConflict" | "noNukes" | "noTroops" | "noDisaster" | "noCapital";
 
 /** L'azione si può tentare? Restituisce il motivo del rifiuto, o null. */
 export function actionRefusal(w: WorldState, rules: Rules, a: number, t: number, code: number, day = Infinity): ActionRefusal | null {
@@ -195,10 +195,12 @@ const clampScales = (c: Country) => {
  * paese del giocatore (difesa minima e crisi invece del cambio di regime, ◇ `rules.player`). Il
  * chiamante deve aver controllato `actionRefusal`.
  */
-export function performAction(w: WorldState, rules: Rules, rng: Rng, a: number, t: number, code: number, funding = 0, forced?: boolean, player = -1): ActionOutcome {
+export function performAction(w: WorldState, rules: Rules, rng: Rng, a: number, t: number, code: number, funding = 0, forced?: boolean, player = -1, odds = 1): ActionOutcome {
   const A = w.countries[a]!;
   const T = w.countries[t]!;
-  const threshold = actionThreshold(w, rules, a, t, code, rng.int(0, 3), player);
+  // ◇ `odds`: il calo di successo delle azioni ripetute (systems/capital.ts)
+  const base = actionThreshold(w, rules, a, t, code, rng.int(0, 3), player);
+  const threshold = base === null ? null : base * odds;
   // ◇ un golpe o un assassinio riuscito contro il giocatore è una crisi: il regime resta (la simulazione ne applica gli effetti)
   const crisis = t === player && rules.player.coupCrisis;
   let roll: number | null = null;

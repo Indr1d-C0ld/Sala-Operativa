@@ -14,3 +14,6 @@ re/sp_countries_1990.json
 data/sources/
 packages/app/public/scenarios/
 __pycache__/
+
+# Configurazioni locali degli strumenti: possono contenere chiavi
+.codex/

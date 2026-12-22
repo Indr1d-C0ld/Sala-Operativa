@@ -228,6 +228,33 @@ Un attacco nucleare apre una sequenza di tre fasi:
 
 **La fine della partita.** Arriva con l'assassinio del presidente, la destituzione (colpo di stato o insurrezione) o la guerra civile negli USA. ◇ Nel nuovo gioco il colpo di stato e l'assassinio riusciti di un paese IA aprono una crisi invece di chiudere la partita (vedi "Correzioni dell'audit di dicembre 2026" nella sezione 6).
 
+### 3.17 ◇ Scelte che pesano (revisione del 22 dicembre 2026)
+
+La [revisione](REVISIONE-2026-12-22.md) ha mostrato che le azioni erano gratuite e ripetibili, il primo colpo atomico restava senza risposta, la minaccia nucleare vinceva sempre e il bilancio premiava chi non lo toccava. Quattro gruppi di regole, ciascuno disattivabile (`packages/data/src/classic.ts`):
+
+- **Capitale politico** (`rules.capital`, `systems/capital.ts`): riserva 0–100, 60 all'inizio, con un'entrata mensile di 8 + 0,15·popolarità + 6·LER. Ogni azione ha un costo (scambio culturale 4, golpe 30, invasione 40). Per 180 giorni la stessa azione sullo stesso paese costa il 50% in più a ogni volta e riesce al 70%; la popolarità che porta si moltiplica per 0,6 contro chiunque, ed è zero se l'azione fallisce. I fondi di spionaggio e aiuti vanno nel debito. Le azioni militari e nucleari non costano contro chi è in guerra con noi o ci ha colpito con l'atomica negli ultimi 60 giorni; la condanna chiesta da un paese minacciato è gratuita.
+- **Seconda risposta nucleare** (`rules.secondStrike`): chi è colpito e ha ancora testate risponde entro poche ore, al 95% con un arsenale di livello ≥ 4, al 60% sotto. Lancia quante testate ha ricevuto, almeno la sua ambizione. Una risposta del giocatore può riceverne un'altra (35%). Il giocatore colpito perde 10 punti di popolarità, 25 se aveva lanciato o minacciato per primo. Le atomiche degli alleati del bersaglio restano allerte.
+- **Minacce credibili** (`rules.reaction.threats`): la soglia delle minacce si moltiplica per la posta (1 se l'aggredito siamo noi, 0,8 un amico, 0,5 chiunque altro) e per la credibilità, che cala a ogni minaccia (×0,5 la nucleare, per tre anni; ×0,92 la militare, per un anno). Sanzioni, tagli commerciali e minaccia militare guadagnano punti in proporzione al nostro peso. Un bluff costa popolarità (0,5 la militare, 5 la nucleare); fermare un'aggressione senza l'atomica ne porta fino a 1,5; non reagire per noi o per un amico ne costa altrettanta. Il rischio atomico mostrato ora è reale.
+- **Bilancio stabile** (`rules.budget`): la crescita torna ogni anno per metà verso quella di fondo (1,8–2,8%). Le spese proposte seguono il PIL, e aumenti e tagli si misurano rispetto a quelle. Il debito oltre la quota iniziale costa il 2%, di più sopra il 100% del PIL. Gli elettori si aspettano una crescita del 2%: sopra, la popolarità risale fino a 62. Tagliare la difesa costa consenso; sotto il 60% di quella iniziale calano il LER e gli alleati, e le crisi arrivano prima. L'esercito segue la difesa di metà ogni anno, quindi si può ricostruire.
+
+I salvataggi di prima restano validi: il capitale parte da 60.
+
+Misura del 22 dicembre 2026 (`npm run strategie`), 9 anni, 6 partite per caso, partenze 1990 / 2008 / 2026:
+
+| strategia | in carica alla fine | popolarità | PIL × |
+|---|---|---|---|
+| **prudente** (reagisce, diplomazia varia, ritocchi al bilancio) | **6 / 6 / 6 su 6** | 65 / 68 / 69 | 1,29 / 1,21 / 1,26 |
+| passivo | 2 / 2 / 2 | 39 / 42 / 39 | 1,16 / 1,11 / 1,16 |
+| 5 scambi culturali al mese | 2 / 1 / 1 | 37 / 40 / 36 | 1,13 / 1,14 / 1,13 |
+| minaccia militare sempre | 4 / 3 / 5 | 47 / 50 / 47 | 1,19 / 1,14 / 1,17 |
+| minaccia nucleare sempre | 0 / 0 / 0 | 10 / 31 / 5 | 0,90 / 0,92 / 0,85 |
+| difesa a zero | 0 / 0 / 0 | 24 / 25 / 20 | 1,06 / 1,06 / 1,06 |
+| spesa sociale +3% l'anno oltre il PIL | 0 / 0 / 0 | 27 / 29 / 13 | 1,06 / 1,00 / 1,00 |
+| tasse giù ogni anno | 0 / 0 / 0 | 11 / 39 / 14 | 0,98 / 1,01 / 0,94 |
+| golpe a raffica | 0 / 1 / 0 | 26 / 37 / 40 | 1,12 / 1,08 / 1,13 |
+
+Il presidente prudente del banco sceglie i ritocchi migliori al bilancio con un calcolo che un giocatore non fa a mano: è un limite alto, non la partita tipica. Il resto del mondo non cambia in modo sensibile (`npm run taratura`, 4 partite di 8 anni con e senza le regole: guerre l'anno 0,94 contro 1,06 nel 1990 e 1,25 contro 1,38 nel 2026, nessuna atomica fra paesi IA).
+
 ## 4. Difetti e stranezze dell'originale
 
 Da correggere, o da tenere solo come scelta voluta:

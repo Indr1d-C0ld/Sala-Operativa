@@ -254,8 +254,106 @@ export interface Rules {
     afterwards: Record<number, number>;
   };
 
-  /** Reazione del giocatore: membri permanenti del Consiglio di sicurezza (veto alle sanzioni). */
-  reaction: { vetoPowers: string[] };
+  /**
+   * Reazione del giocatore: membri permanenti del Consiglio di sicurezza (veto alle sanzioni).
+   *
+   * ◇ `threats` (revisione del 22 dicembre 2026): le minacce valgono quanto sono credibili. Con le
+   * formule dell'originale la minaccia nucleare fermava il 93–98% delle aggressioni e le altre
+   * reazioni quasi nessuna. enabled false: formule dell'originale. Altrimenti:
+   *  - la soglia delle minacce (al più `cap`) si moltiplica per la posta in gioco (`stake`: il
+   *    nostro paese, un amico, chiunque altro) e per la credibilità, che cala a ogni minaccia dello
+   *    stesso tipo fatta negli ultimi `days` giorni;
+   *  - `bonus`: punti in più a sanzioni, taglio commerciale e minaccia militare, in proporzione al
+   *    nostro peso rispetto all'aggressore;
+   *  - `nuclearLer`: fattore del nostro LER se la minaccia nucleare riesce (1,1 nell'originale);
+   *  - `popularity`: punti persi se la minaccia cade nel vuoto (un bluff);
+   *  - `ignored`: punti persi se non si reagisce quando l'aggredito è il nostro paese o un amico;
+   *  - `prevented`: punti guadagnati se una reazione qualsiasi ferma l'aggressione, per la posta;
+   *  - `nuclearRisk`: fattore della probabilità che l'aggressore risponda davvero con l'atomica.
+   */
+  reaction: {
+    vetoPowers: string[];
+    threats: {
+      enabled: boolean;
+      cap: number;
+      stake: { self: number; friend: number; other: number };
+      military: { credibility: number; days: number };
+      nuclear: { credibility: number; days: number };
+      bonus: { sanctions: number; tradeCut: number; militaryThreat: number };
+      nuclearLer: number;
+      prevented: number;
+      ignored: number;
+      popularity: { militaryThreat: number; nuclearThreat: number };
+      nuclearRisk: { militaryThreat: number; nuclearThreat: number };
+    };
+  };
+
+  /**
+   * ◇ Capitale politico (revisione del 22 dicembre 2026): il giocatore parte con `start`, ne
+   * riceve ogni mese `monthly + perPopularity·popolarità + perLer·LER` fino a `max`, e ogni azione
+   * ne costa `cost[codice]`. Per `memoryDays` giorni un'azione ripetuta sullo stesso paese costa
+   * `repeatCost` in più a ogni volta e riesce `repeatChance` volte tanto; la popolarità che porta
+   * si moltiplica per `repeatPopularity` a ogni ripetizione, contro chiunque. In guerra contro il
+   * bersaglio, e contro chi ci ha colpito con l'atomica, le azioni militari e nucleari non
+   * costano. enabled false: azioni libere e gratuite, come nell'originale.
+   */
+  capital: {
+    enabled: boolean;
+    start: number;
+    max: number;
+    monthly: number;
+    perPopularity: number;
+    perLer: number;
+    cost: Record<number, number>;
+    memoryDays: number;
+    repeatCost: number;
+    repeatChance: number;
+    repeatPopularity: number;
+  };
+
+  /**
+   * ◇ Seconda risposta nucleare (revisione del 22 dicembre 2026): chi è colpito e ha ancora
+   * testate risponde con l'atomica, con probabilità `chance` se il suo arsenale è credibile
+   * (livello ≥ 4) o `minorChance`, e `exchangeChance` se il colpo era già una risposta. Lancia
+   * tante testate quante ne ha ricevute, fra la sua ambizione e `maxWarheads`. `playerHit`: punti
+   * di popolarità persi dal giocatore colpito, `playerProvoked` se aveva lanciato per primo o
+   * minacciato. enabled false: come nell'originale, solo condanna, sabotaggio e assassinio.
+   */
+  secondStrike: {
+    enabled: boolean;
+    chance: number;
+    minorChance: number;
+    exchangeChance: number;
+    maxWarheads: number;
+    playerHit: number;
+    playerProvoked: number;
+  };
+
+  /**
+   * ◇ Bilancio stabile (revisione del 22 dicembre 2026). enabled false: formule dell'originale,
+   * dove le spese restano ferme in dollari e ogni avanzo si somma per sempre alla crescita.
+   *  - la crescita torna ogni anno verso quella di fondo (`trendMin`–`trendMax`, dal valore di
+   *    partenza) di una quota `reversion`;
+   *  - le spese proposte seguono il PIL, e i tagli si misurano rispetto a quelle;
+   *  - il debito oltre la quota iniziale costa `interest`, più `interestSlope` per ogni 100% di PIL
+   *    oltre il 100%;
+   *  - gli elettori si aspettano una crescita di `expectedGrowth`: sotto la popolarità cala, sopra
+   *    risale, fino a `praiseCap`;
+   *  - una difesa sotto `defenseFloor` volte quella iniziale costa popolarità (`defensePopularity`
+   *    punti per ogni 100% di taglio), LER e alleati, e rende le crisi più frequenti.
+   */
+  budget: {
+    stable: boolean;
+    reversion: number;
+    trendMin: number;
+    trendMax: number;
+    interest: number;
+    interestSlope: number;
+    expectedGrowth: number;
+    praiseCap: number;
+    defensePopularity: number;
+    defenseFloor: number;
+  };
 
   /** Turno dei paesi IA (originale: FUN_b442_0000, overlay 36, e BIGTABLE.TXT). */
   ai: {

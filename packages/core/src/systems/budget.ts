@@ -1,3 +1,4 @@
+import type { Rules } from "../rules.js";
 import type { Country } from "../types.js";
 
 /**
@@ -19,7 +20,17 @@ export interface PlayerBudget {
   /** Proposti dal giocatore: entrano in vigore alla fine dell'anno. */
   proposed: { rates: Rates; spending: Spending };
   /** Riferimenti iniziali della partita. */
-  reference: { aid: number; balanceShare: number };
+  reference: {
+    aid: number;
+    balanceShare: number;
+    /** ◇ Bilancio stabile: crescita di fondo, debito e difesa in quota di PIL, truppe all'inizio. */
+    growth?: number;
+    debtShare?: number;
+    defenseShare?: number;
+    troops?: number;
+  };
+  /** ◇ Fattore con cui le spese proposte hanno seguito il PIL (assente: ferme in dollari). */
+  index?: number;
   /** Profitti delle società e importazioni, in frazione del PIL (5–15%). */
   profits: number;
   imports: number;
@@ -37,6 +48,8 @@ export interface BudgetProjection {
   totalRevenue: number;
   totalSpending: number;
   balance: number;
+  /** ◇ Interessi sul debito oltre la quota iniziale (compresi nel saldo; negativi: un risparmio). */
+  interest: number;
   target: { growth: number; profits: number; imports: number; popularity: number };
 }
 
@@ -72,17 +85,33 @@ export function initialBudget(c: Country, revenueUsd?: number | null, expenditur
   return {
     rates, spending,
     proposed: { rates: { ...rates }, spending: { ...spending } },
-    reference: { aid, balanceShare: balance / gdp },
+    reference: { aid, balanceShare: balance / gdp, growth: c.gdpGrowth, debtShare: 0.6, defenseShare: defense / gdp, troops: c.troops },
     profits, imports, debt: Math.min(0, -0.6 * gdp), popularity: 55,
     monthly: { popularity: 0, growth: 0, profits: 0, imports: 0 },
   };
+}
+
+type Stable = Rules["budget"];
+
+/** ◇ Interessi annui sul debito oltre la quota iniziale, già pagata nelle spese del Factbook. */
+export function debtInterest(b: PlayerBudget, gdp: number, stable?: Stable): number {
+  if (!stable?.stable || gdp <= 0) return 0;
+  const share = -b.debt / gdp;
+  const rate = stable.interest + stable.interestSlope * Math.max(0, share - 1);
+  return rate * (share - (b.reference.debtShare ?? 0.6)) * gdp;
+}
+
+/** ◇ Le spese proposte per l'anno prossimo seguono la crescita attesa del PIL. */
+export function indexProposal(b: PlayerBudget, growth: number): void {
+  b.index = 1 + clamp(growth, -0.1, 0.1);
+  for (const k of ["defense", "social", "aid", "research"] as const) b.proposed.spending[k] = b.spending[k] * b.index;
 }
 
 /**
  * Valutazione di un bilancio proposto (FUN_5f0c_1842): gettito, saldo e obiettivi di crescita,
  * profitti, importazioni e popolarità. Si ripete 5 volte perché PIL e crescita convergano.
  */
-export function evaluateBudget(b: PlayerBudget, c: Country, rates = b.proposed.rates, spending = b.proposed.spending): BudgetProjection {
+export function evaluateBudget(b: PlayerBudget, c: Country, rates = b.proposed.rates, spending = b.proposed.spending, stable?: Stable): BudgetProjection {
   const gdp0 = c.econPower * 1e5;
   const old = { rates: b.rates, spending: b.spending };
   const d = {
@@ -91,9 +120,15 @@ export function evaluateBudget(b: PlayerBudget, c: Country, rates = b.proposed.r
     sales: rates.sales - old.rates.sales,
     tariffs: rates.tariffs - old.rates.tariffs,
   };
-  const rs = old.spending.social ? spending.social / old.spending.social : 1;
+  // ◇ con il bilancio stabile aumenti e tagli si misurano rispetto alle spese che seguono il PIL
+  const ix = stable?.stable ? b.index ?? 1 : 1;
+  const rs = old.spending.social ? spending.social / old.spending.social / ix : 1;
   const ra = b.reference.aid ? spending.aid / b.reference.aid : 1;
-  const rr = old.spending.research ? spending.research / old.spending.research : 1;
+  const rr = old.spending.research ? spending.research / old.spending.research / ix : 1;
+  const rd = old.spending.defense ? spending.defense / old.spending.defense / ix : 1;
+  const trend = stable?.stable ? clamp(b.reference.growth ?? c.gdpGrowth, stable.trendMin, stable.trendMax) : 0;
+  const start = stable?.stable ? c.gdpGrowth + stable.reversion * (trend - c.gdpGrowth) : c.gdpGrowth;
+  const defenseCut = stable?.stable ? (stable.defensePopularity / 100) * Math.min(0, rd - 1) : 0;
   let growth = c.gdpGrowth;
   let out!: BudgetProjection;
   for (let k = 0; k < 5; k++) {
@@ -101,9 +136,10 @@ export function evaluateBudget(b: PlayerBudget, c: Country, rates = b.proposed.r
     const rev = revenues(rates, gdp, b.profits, b.imports);
     const totalRevenue = rev.personal + rev.corporate + rev.sales + rev.tariffs;
     const totalSpending = sumSpending(spending);
-    const balance = totalRevenue - totalSpending;
+    const interest = debtInterest(b, gdp, stable);
+    const balance = totalRevenue - totalSpending - interest;
     const fiscal = (balance / gdp - b.reference.balanceShare) / 1.92;
-    growth = c.gdpGrowth
+    growth = start
       - asym(d.personal, 0.3, 0.2) - asym(d.corporate, 0.2, 0.1) - asym(d.sales, 0.2, 0.5) - asym(d.tariffs, 0.3, 0.7)
       - asym(rs - 1, 0.06, 0.1) + (rr > 1 ? Math.min((rr - 1) * 0.011, 0.02) : (rr - 1) * 0.005) - asym(ra - 1, 0.0005, 0.001)
       + (fiscal < 0 ? 1.3 * fiscal : fiscal / 5);
@@ -114,9 +150,9 @@ export function evaluateBudget(b: PlayerBudget, c: Country, rates = b.proposed.r
     const slowdown = 13 * (growth - 0.03) + 0.2 - rates.tariffs;
     const tariffs = d.tariffs > 0 ? 0.6 * (d.tariffs - fiscalTerm) + 0.1 * slowdown : 20 * d.tariffs;
     const popularity = b.popularity / 100 - asym(d.personal, 4, 2) + 0.2 * d.corporate - asym(d.sales, 8, 5)
-      + asym(rs - 1, 0.9, 5) + asym(rr - 1, 0.01, 0.005) - 0.05 * (ra - 1) + fiscal + tariffs;
+      + asym(rs - 1, 0.9, 5) + asym(rr - 1, 0.01, 0.005) - 0.05 * (ra - 1) + fiscal + tariffs + defenseCut;
     out = {
-      gdp, revenue: rev, totalRevenue, totalSpending, balance,
+      gdp, revenue: rev, totalRevenue, totalSpending, balance, interest,
       target: { growth, profits: clamp(profits, 0.05, 0.15), imports: clamp(imports, 0.05, 0.15), popularity: clamp(popularity * 100, 0, 100) },
     };
   }
@@ -128,8 +164,8 @@ export function evaluateBudget(b: PlayerBudget, c: Country, rates = b.proposed.r
  * variazioni mensili, la difesa ridimensiona truppe e spesa militare, l'assistenza estera si
  * divide in aiuti economici (66%) e umanitari (34%).
  */
-export function applyBudget(b: PlayerBudget, c: Country): BudgetProjection {
-  const p = evaluateBudget(b, c);
+export function applyBudget(b: PlayerBudget, c: Country, stable?: Stable): BudgetProjection {
+  const p = evaluateBudget(b, c, b.proposed.rates, b.proposed.spending, stable);
   const oldDefense = b.spending.defense;
   b.rates = { ...b.proposed.rates };
   b.spending = { ...b.proposed.spending };
@@ -139,10 +175,17 @@ export function applyBudget(b: PlayerBudget, c: Country): BudgetProjection {
     imports: (p.target.imports - b.imports) / 12,
     popularity: (p.target.popularity - b.popularity) / 12,
   };
-  if (oldDefense > 0) c.troops *= b.spending.defense / oldDefense;
+  const { troops, defenseShare } = b.reference;
+  if (stable?.stable && troops && defenseShare) {
+    // ◇ l'esercito si avvicina ogni anno di metà a quello che la difesa può mantenere: una difesa
+    // tagliata lo scioglie poco a poco, e rifinanziarla lo ricostruisce
+    const ratio = b.spending.defense / (c.econPower * 1e5) / defenseShare;
+    c.troops += 0.5 * (troops * ratio - c.troops);
+  } else if (oldDefense > 0) c.troops *= b.spending.defense / oldDefense;
   c.milSpend = b.spending.defense;
   c.budget.economicAid = 0.66 * b.spending.aid;
   c.budget.humanitarianAid = 0.34 * b.spending.aid;
+  if (stable?.stable) indexProposal(b, p.target.growth);
   return p;
 }
 
@@ -150,16 +193,19 @@ export function applyBudget(b: PlayerBudget, c: Country): BudgetProjection {
  * Mese (FUN_5f0c_308e): crescita, profitti e importazioni vanno verso gli obiettivi, il saldo
  * si accumula nel debito, la popolarità segue il bilancio e soffre se la crescita è sotto il 3%.
  */
-export function monthlyBudget(b: PlayerBudget, c: Country): void {
+export function monthlyBudget(b: PlayerBudget, c: Country, stable?: Stable): void {
   c.gdpGrowth += b.monthly.growth;
   b.profits = clamp(b.profits + b.monthly.profits, 0.05, 0.15);
   b.imports = clamp(b.imports + b.monthly.imports, 0.05, 0.15);
   const gdp = c.econPower * 1e5;
   const rev = revenues(b.rates, gdp, b.profits, b.imports);
-  const balance = rev.personal + rev.corporate + rev.sales + rev.tariffs - sumSpending(b.spending);
+  const balance = rev.personal + rev.corporate + rev.sales + rev.tariffs - sumSpending(b.spending) - debtInterest(b, gdp, stable);
   b.debt = Math.min(0, b.debt + balance / 12);
   const g = b.popularity > 45 ? clamp(c.gdpGrowth, -0.2, 0.1) : c.gdpGrowth;
-  const value = g < 0.03 ? (g - 0.03) * 50 / 100 : 0;          // ◇ in frazione: −5 punti % a crescita 2%
+  const expected = stable?.stable ? stable.expectedGrowth : 0.03;
+  // ◇ con il bilancio stabile una crescita migliore del previsto fa risalire la popolarità, fino a un tetto
+  const praise = stable?.stable && b.popularity < stable.praiseCap;
+  const value = g < expected || praise ? (g - expected) * 50 / 100 : 0;          // ◇ in frazione: −5 punti % a crescita 2%
   b.popularity = clamp((b.popularity + b.monthly.popularity) * (1 + value), 0, 100);
 }
 

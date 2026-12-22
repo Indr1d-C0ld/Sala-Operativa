@@ -134,12 +134,12 @@ export interface Opinion { advisor: AdvisorId; stance: number; reason: string }
  * Riunione di gabinetto su un'azione del giocatore contro `t`: ciascun consigliere guarda il suo
  * campo (relazione e politica estera, forze, segretezza, opinione pubblica, economia).
  */
-export function cabinetBriefing(ctx: AdvisorContext, t: number, code: number): { chance: number | null; opinions: Opinion[] } {
+export function cabinetBriefing(ctx: AdvisorContext, t: number, code: number, odds = 1): { chance: number | null; opinions: Opinion[] } {
   const { world: w, rules, player: p } = ctx;
   const P = w.countries[p]!;
   const T = w.countries[t]!;
   const s = actionThreshold(w, rules, p, t, code);
-  const chance = s === null ? null : Math.round(Math.min(Math.max(s - 1, 0), 100));
+  const chance = s === null ? null : Math.round(Math.min(Math.max(s * odds - 1, 0), 100));
   const [, aff] = affinity(rules, P, T);
   const rel = relationLevel(w, rules, p, t, 0);
   const hostile = [6, 10, 11, 12, 14, 15, 16, 19, 20, 21, 23, 24].includes(code);

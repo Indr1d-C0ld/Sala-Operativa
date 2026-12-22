@@ -169,6 +169,13 @@ export class Partita implements Schermata {
     fb.fillRect(0, MAP_Y, lw, CELL_H + 2, RAMP.grey + 2);
     font.draw(fb, label, 4, MAP_Y + 1, M.zoom ? theme.textHighlight : theme.text);
     aree.add({ x: 0, y: MAP_Y, w: lw, h: CELL_H + 6 }, () => this.cmd("zoom"));
+    // ◇ capitale politico, accanto (a destra c'è il paese sotto il puntatore)
+    if (classicRules.capital.enabled) {
+      const cap = fill(t.capitaleBarra, { v: num(Math.floor(sim.capital)) });
+      const cw = CELL_W * textLength(cap) + 8;
+      fb.fillRect(lw + 4, MAP_Y, cw, CELL_H + 2, RAMP.grey + 2);
+      font.draw(fb, cap, lw + 8, MAP_Y + 1, sim.capital < 20 ? RAMP.red + 13 : theme.text);
+    }
     // il paese sotto il puntatore
     if (S.hovered >= 0) {
       const name = nomeBreve(S.hovered);

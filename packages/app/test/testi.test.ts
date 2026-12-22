@@ -102,6 +102,11 @@ describe("i testi stanno nelle finestre", () => {
       const c = cat[l];
       for (const v of Object.values(c.rifiuti)) expect(v.length, v).toBeLessThanOrEqual(colonne(F.menu));
       for (const v of Object.values(c.fineMotivo)) expect(v.length, v).toBeLessThanOrEqual(colonne(F.fine, 8));
+      // ◇ capitale politico nel menu, e la credibilità di una minaccia nella finestra delle reazioni
+      expect(fill(c.capitaleMenu, { v: "100", max: "100", mese: "30", costo: "100" }).length).toBeLessThanOrEqual(colonne(F.menu));
+      expect(c.azioneRipetuta.length).toBeLessThanOrEqual(colonne(F.menu));
+      expect(c.interessi.length).toBeLessThanOrEqual(12);
+      expect(righe(fill(c.credibilita, { c: "100%", v: "0,5" }), colonne(F.dialogo, 4))).toBeLessThanOrEqual(2);
       for (const v of c.vociBilancio) expect(v.length, v).toBeLessThanOrEqual(COLONNE_VOCE_BILANCIO);
       for (const v of c.azioni) expect(v.length + 6, v).toBeLessThanOrEqual(Math.floor((F.menu.w - 8) / 2 / 8));
     }

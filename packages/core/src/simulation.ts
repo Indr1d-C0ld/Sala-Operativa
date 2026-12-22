@@ -8,10 +8,11 @@ import { defaultContingent, deployTroops, growDeployments, hasForwardTroops } fr
 import { relationLevel } from "./systems/relation.js";
 import { DISASTER_TYPES, strikeDisaster } from "./systems/disasters.js";
 import { deterrent, donorReactions, globalEffects, hasNukes, nuclearStrike, regionalFallout, warEscalation } from "./systems/nuclear.js";
-import { actionPopularity, applyBudget, evaluateBudget, initialBudget, monthlyBudget, type BudgetProjection, type PlayerBudget, type Rates, type Spending } from "./systems/budget.js";
+import { actionPopularity, applyBudget, evaluateBudget, indexProposal, initialBudget, monthlyBudget, type BudgetProjection, type PlayerBudget, type Rates, type Spending } from "./systems/budget.js";
 import { affinity } from "./systems/actions.js";
 import { holdElection, MAX_TERMS, nextElection, unpopularityCheck } from "./systems/term.js";
-import { DECISION_CODES, REACTION_CODES, REACTIONS, resolveReaction, type Reaction, type ReactionOutcome } from "./systems/reaction.js";
+import { DECISION_CODES, REACTION_CODES, REACTIONS, reactionOdds, resolveReaction, stakeOf, threatRisk, type Reaction, type ReactionOdds, type ReactionOutcome, type ThreatContext } from "./systems/reaction.js";
+import { capitalCost, defenseRatio, monthlyCapital, repeatChance, repeatPopularity, type RecentAction } from "./systems/capital.js";
 import { addAid, distributeAid } from "./systems/aid.js";
 import { covertPopularity, retaliation } from "./systems/retaliation.js";
 import { computeAnxieties } from "./systems/anxiety.js";
@@ -50,7 +51,7 @@ const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
  */
 export type GameEvent =
   | { day: number; hour: number; kind: "social"; country: number; stage: number }
-  | { day: number; hour: number; kind: "action"; actor: number; target: number; code: number; amount?: number }
+  | { day: number; hour: number; kind: "action"; actor: number; target: number; code: number; amount?: number; /** ◇ Risposta atomica: parte davvero, non diventa un'allerta. */ strike?: true }
   | { day: number; hour: number; kind: "nuclear"; phase: 0 | 1 | 2; actor: number; target: number }
   | { day: number; hour: number; kind: "cia"; actor: number; target: number; code: number }
   | { day: number; hour: number; kind: "popularity"; value: number }
@@ -76,7 +77,7 @@ export interface Report {
     | "nuclearStrike" | "nuclearFallout" | "nuclearWinter" | "nuclearAlert"
     | "electionWon" | "electionLost" | "termsCompleted"
     | "troopsApproaching" | "troopsDeployed" | "troopsIncreased" | "deployRefused" | "warJoined" | "troopsSurrendered"
-    | "mobilization" | "surrenderDemandRefused" | "disaster" | "agendaComplete" | "popularityDanger";
+    | "mobilization" | "surrenderDemandRefused" | "disaster" | "agendaComplete" | "popularityDanger" | "alliesLeft";
   /** Indice in REACTIONS della reazione del giocatore. */
   reaction?: number;
   /** Paese che agisce, per le azioni IA (country è il bersaglio). */
@@ -226,7 +227,17 @@ export interface SimulationSnapshot {
   agenda?: AgendaState | null;
   warTickDays?: number;
   warsLost?: number;
+  capital?: number;
+  recent?: RecentAction[];
+  threats?: Threat[];
+  strikes?: Strike[];
 }
+
+/** ◇ Una minaccia del giocatore, e un attacco nucleare che lo riguarda, con il giorno. */
+interface Threat { reaction: "militaryThreat" | "nuclearThreat"; actor: number; day: number }
+interface Strike { actor: number; target: number; day: number }
+/** Per quanti giorni un attacco nucleare subito giustifica una risposta. */
+const STRIKE_MEMORY = 60;
 
 /**
  * Il ciclo di gioco. Il tempo avanza a giorni; ogni giorno si eseguono gli eventi in coda già
@@ -276,6 +287,12 @@ export class Simulation {
   warTickDays: number;
   /** Guerre perse dal giocatore. */
   warsLost = 0;
+  /** ◇ Capitale politico del giocatore, e le sue azioni recenti (`rules.capital`). */
+  capital: number;
+  recent: RecentAction[] = [];
+  /** ◇ Minacce recenti del giocatore e attacchi nucleari in cui è coinvolto. */
+  private threats: Threat[] = [];
+  private strikes: Strike[] = [];
 
   constructor(o: SimulationOptions) {
     this.world = o.world;
@@ -285,6 +302,8 @@ export class Simulation {
     this.interactive = (o.interactive ?? false) && o.player >= 0;
     this.day = Math.floor(o.start.getTime() / DAY_MS);
     if (o.player >= 0) this.budget = o.budget ?? initialBudget(o.world.countries[o.player]!);
+    if (this.budget && this.rules.budget.stable && this.budget.index === undefined) indexProposal(this.budget, o.world.countries[o.player]!.gdpGrowth);
+    this.capital = this.rules.capital.start;
     this.elections = (o.elections ?? true) && o.player >= 0;
     this.disasters = o.disasters ?? true;
     this.counterIntel = (o.counterIntel ?? false) && this.interactive && this.rules.player.counterIntel.enabled;
@@ -408,7 +427,7 @@ export class Simulation {
   /** Proiezione del bilancio proposto (o di quello indicato), per la schermata del bilancio. */
   evaluateBudget(rates?: Rates, spending?: Spending): BudgetProjection | null {
     if (!this.budget) return null;
-    return evaluateBudget(this.budget, this.world.countries[this.player]!, rates, spending);
+    return evaluateBudget(this.budget, this.world.countries[this.player]!, rates, spending, this.rules.budget);
   }
 
   /** Il giocatore propone il bilancio dell'anno prossimo: entra in vigore a fine anno. */
@@ -558,9 +577,9 @@ export class Simulation {
 
   /** Mette in coda un'azione IA fra `days` giorni (ora `hour`). */
   /** `amount`: le testate per l'attacco nucleare, l'importo per lo spionaggio. */
-  private queueAction(actor: number, target: number, code: number, days: number, hour = 0, amount?: number): void {
+  private queueAction(actor: number, target: number, code: number, days: number, hour = 0, amount?: number, strike = false): void {
     const day = this.day + days + Math.floor(hour / 24);
-    this.queue.push({ kind: "action", actor, target, code, day, hour: hour % 24, ...(amount !== undefined ? { amount } : {}) });
+    this.queue.push({ kind: "action", actor, target, code, day, hour: hour % 24, ...(amount !== undefined ? { amount } : {}), ...(strike ? { strike: true as const } : {}) });
   }
 
   /** Una conseguenza nucleare in coda (fase 0 ricaduta, 1 reazioni dei donatori, 2 effetti mondiali). */
@@ -579,7 +598,7 @@ export class Simulation {
    * Esegue un'azione già ammessa: invasione e negoziato passano dal modulo guerra, le altre da
    * performAction. Restituisce l'esito, o null se l'azione non ha avuto luogo.
    */
-  private execute(actor: number, target: number, code: number, funding: number): ActionOutcome {
+  private execute(actor: number, target: number, code: number, funding: number, odds = 1, answer = false): ActionOutcome {
     const w = this.world;
     if (code === 21) {
       startWar(w, this.rules, actor, target, this.day);
@@ -598,6 +617,7 @@ export class Simulation {
     }
     if (code === 24) {
       const strike = nuclearStrike(w, this.rng, actor, target, funding);
+      this.nuclearAnswer(actor, target, strike.warheads, answer);
       this.report({ key: "nuclearStrike", actor, country: target, value: strike.warheads });
       for (const c of strike.consequences) {
         this.queue.push({ kind: "nuclear", phase: c.phase, actor, target, day: this.day + Math.floor(c.hours / 24), hour: c.hours % 24 });
@@ -606,7 +626,7 @@ export class Simulation {
       if (target !== this.player) for (const [c, d] of strike.retaliation) this.queueAction(target, actor, c, d);
       return { code, actor, target, threshold: null, roll: null, success: true };
     }
-    const out = performAction(w, this.rules, this.rng, actor, target, code, funding, undefined, this.player);
+    const out = performAction(w, this.rules, this.rng, actor, target, code, funding, undefined, this.player, odds);
     if (code === 17 && out.success) {
       const war = warOf(w, target);
       if (war) {
@@ -616,6 +636,119 @@ export class Simulation {
     }
     if (out.success && code === 15) this.report({ key: "regimeChange", country: target });
     return out;
+  }
+
+  /**
+   * ◇ La seconda risposta (`rules.secondStrike`): chi è colpito e ha ancora testate risponde entro
+   * poche ore. Il giocatore colpito decide da sé, ma ne paga il prezzo in popolarità: di più se il
+   * colpo se l'è cercato, lanciando per primo o minacciando chi lo ha colpito.
+   */
+  private nuclearAnswer(actor: number, target: number, warheads: number, answer: boolean): void {
+    const ss = this.rules.secondStrike;
+    if (!ss.enabled) return;
+    const w = this.world;
+    const T = w.countries[target]!;
+    if (target === this.player) {
+      const provoked = this.struck(this.player, actor) || this.threats.some((t) => t.actor === actor && this.day - t.day <= STRIKE_MEMORY);
+      this.popularity(-(provoked ? ss.playerProvoked : ss.playerHit), "wars");
+    }
+    if (actor === this.player || target === this.player) this.strikes.push({ actor, target, day: this.day });
+    if (target === this.player || !hasNukes(T)) return;
+    // una risposta chiude lo scambio, tranne contro il giocatore: lì può continuare
+    if (answer && actor !== this.player) return;
+    const chance = answer ? ss.exchangeChance : deterrent(T) ? ss.chance : ss.minorChance;
+    if (this.rng.next() >= chance) return;
+    const n = Math.min(Math.max(warheads, Math.trunc(T.ambition)), ss.maxWarheads, T.warheads);
+    this.queueAction(target, actor, 24, 0, this.rng.int(1, 5), n, true);
+  }
+
+  /** `a` ha colpito `b` con l'atomica negli ultimi 60 giorni? (solo attacchi che riguardano il giocatore) */
+  private struck(a: number, b: number): boolean {
+    return this.strikes.some((s) => s.actor === a && s.target === b && this.day - s.day <= STRIKE_MEMORY);
+  }
+
+  /** ◇ Costo in capitale politico di un'azione del giocatore (0 con la regola spenta). */
+  actionCost(code: number, target: number): number {
+    if (!this.rules.capital.enabled) return 0;
+    const group = ACTIONS.find((a) => a.code === code)?.group;
+    if ((group === "military" || group === "nuclear") && (this.atWarWith(this.player, target) || this.struck(target, this.player))) return 0;
+    return capitalCost(this.rules, this.recent, this.day, code, target);
+  }
+
+  /** ◇ Fattore di successo dell'azione se è già stata ripetuta su quel paese (1: nessun calo). */
+  actionOdds(code: number, target: number): number {
+    return repeatChance(this.rules, this.recent, this.day, code, target);
+  }
+
+  /** L'azione è ammessa per il giocatore, oggi? Le regole del mondo più il capitale politico. */
+  playerRefusal(code: number, target: number): ActionRefusal | null {
+    const refusal = actionRefusal(this.world, this.rules, this.player, target, code, this.day);
+    return refusal ?? (this.actionCost(code, target) > this.capital ? "noCapital" : null);
+  }
+
+  /** Effetto atteso sulla popolarità di un'azione non coperta del giocatore, se riesce o fallisce. */
+  actionPopularity(code: number, target: number, success = true): number {
+    const P = this.world.countries[this.player]!;
+    const T = this.world.countries[target]!;
+    // rispondere a chi ci ha colpito non è un attacco: gli elettori lo capiscono
+    if (code === 24 && this.rules.secondStrike.enabled && this.struck(target, this.player)) return 0;
+    const v = actionPopularity(code, affinity(this.rules, P, T)[1], T.influence, this.world.worldPeace);
+    return repeatPopularity(this.rules, this.recent, this.day, code, v, success);
+  }
+
+  /** ◇ Capitale politico che entra ogni mese. */
+  get capitalIncome(): number {
+    return this.budget && this.rules.capital.enabled
+      ? monthlyCapital(this.rules, this.budget.popularity, this.world.countries[this.player]!.ler) : 0;
+  }
+
+  /** ◇ Difesa del giocatore rispetto all'inizio della partita, in quota di PIL (1: invariata). */
+  private get defenseRatio(): number {
+    if (!this.budget || !this.rules.budget.stable) return 1;
+    return defenseRatio(this.world.countries[this.player]!, this.budget.reference.defenseShare);
+  }
+
+  /**
+   * ◇ Fine anno con una difesa sotto `defenseFloor` volte quella iniziale: il LER cala e ogni
+   * alleato può lasciare la squadra, tanto più facilmente quanto più la difesa è debole.
+   */
+  private weakDefense(): void {
+    const floor = this.rules.budget.defenseFloor;
+    const gap = this.budget && floor > 0 ? Math.max(0, 1 - this.defenseRatio / floor) : 0;
+    if (!gap) return;
+    const w = this.world;
+    const P = w.countries[this.player]!;
+    P.ler = Math.max(0.01, P.ler * (1 - 0.1 * gap));
+    if (!P.team) return;
+    let left = 0;
+    w.countries.forEach((c, i) => {
+      if (i === this.player || c.team !== P.team || !c.econPower || this.rng.next() >= 0.5 * gap) return;
+      c.team = 0;
+      left += 1;
+    });
+    if (!left) return;
+    this.popularity(-Math.min(left, 5), "crises");
+    this.report({ key: "alliesLeft", country: this.player, value: left });
+  }
+
+  /** ◇ Le minacce recenti e chi è aggredito, per la credibilità di una minaccia. */
+  private threatContext(target: number): ThreatContext {
+    const th = this.rules.reaction.threats;
+    const n = (r: Threat["reaction"], days: number) => this.threats.filter((t) => t.reaction === r && this.day - t.day < days).length;
+    return { target, military: n("militaryThreat", th.military.days), nuclear: n("nuclearThreat", th.nuclear.days) };
+  }
+
+  /** ◇ Popolarità che si perde a non reagire quando è aggredito `target` (0 se non ci riguarda). */
+  ignoredCost(target: number): number {
+    const th = this.rules.reaction.threats;
+    const ours = target === this.player || relationLevel(this.world, this.rules, this.player, target, 0) >= 5;
+    return th.enabled && ours ? th.ignored * stakeOf(this.world, this.rules, this.player, target) : 0;
+  }
+
+  /** Probabilità e costi delle reazioni all'aggressione in attesa (null se non ce n'è una). */
+  pendingOdds(): ReactionOdds[] | null {
+    const p = this.pending;
+    return p?.kind === "reaction" ? reactionOdds(this.world, this.rules, this.player, p.actor, this.threatContext(p.target)) : null;
   }
 
   /**
@@ -672,7 +805,18 @@ export class Simulation {
     const p = this.pending;
     if (!p || p.kind !== "reaction") return null;
     this.pending = null;
-    const out = resolveReaction(this.world, this.rules, this.rng, this.player, p.actor, reaction);
+    const out = resolveReaction(this.world, this.rules, this.rng, this.player, p.actor, reaction, this.threatContext(p.target));
+    const th = this.rules.reaction.threats;
+    const threat = reaction === "militaryThreat" || reaction === "nuclearThreat" ? reaction : null;
+    if (threat && th.enabled) {
+      this.threats = this.threats.filter((t) => this.day - t.day < Math.max(th.military.days, th.nuclear.days));
+      this.threats.push({ reaction: threat, actor: p.actor, day: this.day });
+      // ◇ una minaccia che cade nel vuoto si paga anche in casa
+      if (!out.prevented) this.popularity(-th.popularity[threat], "crises");
+    }
+    // ◇ fermare un'aggressione piace, tranne se si è agitata l'atomica
+    if (out.prevented && th.enabled && reaction !== "nuclearThreat") this.popularity(th.prevented * stakeOf(this.world, this.rules, this.player, p.target), "crises");
+    if (reaction === "none") this.popularity(-this.ignoredCost(p.target), "crises");
     const r = REACTIONS.indexOf(reaction);
     if (out.vetoed) this.report({ key: "sanctionsVetoed", actor: p.actor, country: p.target, action: p.code, reaction: r });
     if (out.prevented) this.report({ key: "reactionPrevented", actor: p.actor, country: p.target, action: p.code, reaction: r });
@@ -682,8 +826,9 @@ export class Simulation {
     }
     // dopo una minaccia l'aggressore può rispondere con l'atomica (a482:4698, a482:4eb4)
     const A = this.world.countries[p.actor]!;
-    if ((reaction === "militaryThreat" || reaction === "nuclearThreat") && hasNukes(A) && this.rng.int(1, 100) <= A.ambition) {
-      this.queueAction(p.actor, this.player, 24, 0, this.rng.int(1, 2), Math.trunc(A.ambition));
+    // ◇ con le minacce credibili il rischio mostrato è vero: l'attacco parte, non è un'allerta
+    if (threat && hasNukes(A) && this.rng.int(1, 100) <= threatRisk(this.rules, threat, A.ambition)) {
+      this.queueAction(p.actor, this.player, 24, 0, this.rng.int(1, 2), Math.trunc(A.ambition), th.enabled);
     }
     this.continueDay();
     return out;
@@ -721,16 +866,32 @@ export class Simulation {
    * nell'originale). Se non è ammessa restituisce il motivo e non tira dadi.
    */
   act(code: number, target: number, funding = 0): ActionOutcome | ActionRefusal {
+    return this.order(code, target, funding, false);
+  }
+
+  /** `free`: la risposta a una richiesta d'aiuto non costa capitale politico. */
+  private order(code: number, target: number, funding: number, free: boolean): ActionOutcome | ActionRefusal {
     // a partita finita, o mentre una scelta aspetta risposta, il giocatore non agisce
     if (this.gameOver || this.pending) return "inactive";
-    const refusal = actionRefusal(this.world, this.rules, this.player, target, code, this.day);
+    const refusal = free ? actionRefusal(this.world, this.rules, this.player, target, code, this.day) : this.playerRefusal(code, target);
     if (refusal) return refusal;
+    const cost = free ? 0 : this.actionCost(code, target);
+    const odds = this.actionOdds(code, target);
+    const answer = code === 24 && this.struck(target, this.player);
+    const gain = { success: this.actionPopularity(code, target), failure: this.actionPopularity(code, target, false) };
+    if (this.rules.capital.enabled) {
+      this.capital -= cost;
+      this.recent = this.recent.filter((r) => this.day - r.day < this.rules.capital.memoryDays);
+      this.recent.push({ code, target, day: this.day });
+      // ◇ i fondi di spionaggio e aiuti escono dal bilancio
+      if (this.budget && ACTIONS.some((a) => a.code === code && a.funded)) this.budget.debt -= Math.max(0, funding) * 1e6;
+    }
     const before = { aff: affinity(this.rules, this.world.countries[this.player]!, this.world.countries[target]!)[1], infl: this.world.countries[target]!.influence };
     const rel = relationLevel(this.world, this.rules, this.player, target, 0);
     // ◇ l'atomica del giocatore: quante testate indica `funding`, almeno una
-    const out = this.execute(this.player, target, code, code === 24 ? Math.max(1, funding) : funding);
+    const out = this.execute(this.player, target, code, code === 24 ? Math.max(1, funding) : funding, odds, answer);
     if (COVERT.has(code)) this.exposure(target, code, out.success, before.aff, before.infl, rel);
-    else this.popularity(actionPopularity(code, before.aff, before.infl, this.world.worldPeace), "actions");
+    else this.popularity(out.success ? gain.success : gain.failure, "actions");
     if (code !== 21 && code !== 24 && code !== 25) this.report({ key: out.success ? "actionSucceeded" : "actionFailed", country: target, action: code });
     this.retaliate(this.player, target, code, out.success);
     return out;
@@ -823,7 +984,10 @@ export class Simulation {
     if (!this.difficulty || !this.rules.crises.enabled) return;
     const level = this.rules.difficulty[this.difficulty];
     // in un mondo già agitato la quiete richiesta è più lunga
-    const quiet = level.quietDays * (1 + Math.max(0, level.peacePivot - this.world.worldPeace));
+    // ◇ una difesa americana smantellata incoraggia chi cerca la crisi
+    const floor = this.rules.budget.defenseFloor;
+    const weak = floor > 0 ? Math.min(1, Math.max(0.4, this.defenseRatio / floor)) : 1;
+    const quiet = level.quietDays * weak * (1 + Math.max(0, level.peacePivot - this.world.worldPeace));
     if (this.day - this.lastCrisisDay < quiet || this.rng.next() >= level.chance) return;
     const pair = pickCrisisPair(this.world, this.rules, this.rng, this.player);
     if (!pair) return;
@@ -905,7 +1069,7 @@ export class Simulation {
    * truppe vicine chiede la reazione all'inizio; lo schieramento che la prepara e il nuovo
    * tentativo dopo 14 giorni (`amount` = RETRY) non la chiedono più.
    */
-  private runAiAction(actor: number, target: number, code: number, reacted = false, amount?: number): void {
+  private runAiAction(actor: number, target: number, code: number, reacted = false, amount?: number, strike = false): void {
     const w = this.world;
     // il giocatore non agisce mai da solo: le sue azioni passano da act()
     if (actor === this.player) return;
@@ -945,7 +1109,7 @@ export class Simulation {
       if (refusal) return;
     } else if (actionRefusal(w, this.rules, actor, target, code, this.day)) return;
     const firstUse = this.rules.ai.nuclearOnlyWhenLosing && !this.losing(actor, target);
-    if (code === 24 && ((this.rules.ai.nuclearOnlyAtWar && !this.atWarWith(actor, target)) || firstUse)) {
+    if (code === 24 && !strike && ((this.rules.ai.nuclearOnlyAtWar && !this.atWarWith(actor, target)) || firstUse)) {
       // allerta nucleare: la minaccia scuote i due paesi ma nessuna testata parte; ◇ solo fra nemici
       if (relationLevel(w, this.rules, actor, target, 0) > this.rules.ai.nuclearAlertMaxRelation) return;
       for (const i of [actor, target]) w.countries[i]!.anxiety.nuclear = 100;
@@ -953,7 +1117,7 @@ export class Simulation {
       return;
     }
     if (ask) return askReaction();
-    const out = this.execute(actor, target, code, internal ? 10 : amount ?? (code === 24 ? 0 : 10));
+    const out = this.execute(actor, target, code, internal ? 10 : amount ?? (code === 24 ? 0 : 10), 1, strike);
     // un colpo di stato o un assassinio riuscito contro gli Stati Uniti chiude la partita, o
     // (◇ rules.player.coupCrisis) apre una crisi: popolarità e LER giù, malcontento su
     const hit = out.success && target === this.player && (code === 15 || code === 16);
@@ -1001,7 +1165,7 @@ export class Simulation {
         continue;
       }
       if (e.kind === "action") {
-        this.runAiAction(e.actor, e.target, e.code, false, e.amount);
+        this.runAiAction(e.actor, e.target, e.code, false, e.amount, e.strike);
         if (this.pending) {
           // il resto degli eventi di oggi aspetta la scelta del giocatore
           this.queue.push(...due.slice(k + 1));
@@ -1085,7 +1249,7 @@ export class Simulation {
     if (!p || p.kind !== "appeal") return null;
     this.pending = null;
     let out: ActionOutcome | ActionRefusal | null = null;
-    if (choice === "condemn") out = this.act(6, p.actor);
+    if (choice === "condemn") out = this.order(6, p.actor, 0, true);
     else if (choice === "troops") {
       // il paese minacciato ha chiesto aiuto: accoglie le truppe senza tiro
       const w = this.world;
@@ -1133,8 +1297,9 @@ export class Simulation {
     if (this.budget) {
       const P = this.world.countries[this.player]!;
       const before = this.budget.popularity;
-      monthlyBudget(this.budget, P);
+      monthlyBudget(this.budget, P, this.rules.budget);
       this.tally.causes.economy += this.budget.popularity - before;
+      this.capital = Math.min(this.rules.capital.max, this.capital + this.capitalIncome);
     }
     this.report({ key: "endOfMonth" });
     // ◇ la posta diplomatica del mese: le proposte di paesi che esistono ancora
@@ -1151,10 +1316,11 @@ export class Simulation {
     this.annals.push(this.currentYear());
     if (this.budget) {
       const before = this.budget.popularity;
-      applyBudget(this.budget, w.countries[this.player]!);   // bilancio del giocatore
+      applyBudget(this.budget, w.countries[this.player]!, r.budget);   // bilancio del giocatore
       this.budget.popularity = Math.min(100, Math.max(0, this.budget.popularity));
       this.tally = emptyTally();
       this.tally.causes.economy += this.budget.popularity - before;
+      this.weakDefense();
     } else this.tally = emptyTally();
     computeGrowth(w);                                  // 1  crescita
     computeMilitary(w, this.isPlayer);                 // 2  informazioni mondiali
@@ -1191,6 +1357,7 @@ export class Simulation {
       mailbagOn: this.mailbagOn, appealsOn: this.appealsOn, mail: this.mail, difficulty: this.difficulty, lastCrisisDay: this.lastCrisisDay,
       annals: this.annals, yearOpen: this.yearOpen, tally: this.tally, agenda: this.agenda,
       warTickDays: this.warTickDays, warsLost: this.warsLost,
+      capital: this.capital, recent: this.recent, threats: this.threats, strikes: this.strikes,
     });
   }
 
@@ -1235,6 +1402,10 @@ export class Simulation {
     sim.agenda = clone(s.agenda ?? null);
     sim.warTickDays = s.warTickDays ?? rules.war.tickEveryDays;
     sim.warsLost = s.warsLost ?? 0;
+    sim.capital = s.capital ?? rules.capital.start;
+    sim.recent = clone(s.recent ?? []);
+    sim.threats = clone(s.threats ?? []);
+    sim.strikes = clone(s.strikes ?? []);
     sim.rest = clone(s.rest ?? null);
     sim.rng.restore(s.rng);
     sim.queue = clone(s.queue);

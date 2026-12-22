@@ -25,9 +25,9 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | ![Rapporto sul 1990](docs/immagini/rapporto-anno.png) | ![Agenda presidenziale](docs/immagini/agenda.png) |
 | **Rapporto di fine anno**: popolarità e cause, PIL, pace, guerre, regimi caduti, amici e nemici | **Agenda presidenziale**: tre obiettivi per mandato, giudicati al voto, e un punteggio storico |
 | ![Posta diplomatica](docs/immagini/posta.png) | ![Menu delle azioni](docs/immagini/azioni.png) |
-| **Posta diplomatica**: le proposte minori del mese, tutte insieme, con il loro effetto | **Azioni**: diplomazia, commercio, operazioni coperte, forza militare e nucleare, con le probabilità di riuscita |
-| ![Bilancio federale](docs/immagini/bilancio.png) | ![Allarme: invasione in preparazione](docs/immagini/reazione.png) |
-| **Bilancio federale**: imposte e spese, con la proiezione di crescita, saldo e popolarità | **Allarme**: l'URSS si prepara a invadere la Turchia |
+| **Posta diplomatica**: le proposte minori del mese, tutte insieme, con il loro effetto | **Azioni**: diplomazia, commercio, operazioni coperte, forza militare e nucleare, con le probabilità di riuscita e il costo in capitale politico |
+| ![Bilancio federale](docs/immagini/bilancio.png) | ![Minaccia nucleare: credibilità e costo di un bluff](docs/immagini/reazione.png) |
+| **Bilancio federale**: imposte e spese, con la proiezione di crescita, saldo e popolarità | **Minacce credibili**: quanto vale la minaccia nucleare per il Kuwait, e quanto costa se cade nel vuoto |
 | ![Rapporto della Segretaria di Stato](docs/immagini/consigliera-stato.png) | ![Rapporto del Segretario alla Difesa](docs/immagini/consigliere-difesa.png) |
 | **Consiglieri**: sette collaboratori, ciascuno con il suo rapporto sul paese selezionato | **Difesa**: arsenali, truppe all'estero e grandi potenze |
 | ![Elenco dei paesi](docs/immagini/elenco.png) | ![Squadre e alleanze](docs/immagini/squadre.png) |
@@ -43,14 +43,15 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 - **26 azioni** con le probabilità di successo del modello originale: dagli inviati di pace agli aiuti d'emergenza, dall'embargo al colpo di stato, dallo schieramento di truppe all'attacco nucleare.
 - **Storia scritta e crisi.** Partendo nel 1990 la crisi del Golfo arriva alle sue date, come nello scenario originale, mentre Somalia ed Etiopia sono già in guerra; nel 2008 c'è la Georgia, nel 2026 la guerra fra Russia e Ucraina è in corso. Quando il mondo tace troppo a lungo, una coppia di paesi ostili entra in crisi: condanne, avviso della CIA, truppe al confine, forse l'invasione. Il paese minacciato può chiederti aiuto.
 - **Tre livelli di difficoltà** (tranquillo, storico, turbolento) e, a scelta, l'**agenda presidenziale**: tre obiettivi per mandato, un punteggio storico e la vittoria alle seconde elezioni o a fine 2026.
+- **Scelte che pesano.** Ogni azione consuma **capitale politico**, che cresce ogni mese con popolarità e LER; ripetere la stessa mossa costa di più e rende meno. Le minacce valgono quanto sono credibili, un bluff si paga, e abbandonare un amico aggredito costa popolarità.
 - **Un mondo che agisce da solo.** Ogni settimana i paesi IA scelgono bersagli e azioni; prima di un'aggressione il tempo si ferma e puoi reagire con proteste, sanzioni ONU (con il veto), tagli commerciali o minacce.
 - **Scelte leggibili.** Ogni reazione mostra la probabilità di fermare l'aggressore, il veto, il costo e il rischio atomico; ogni proposta il suo effetto; le proposte minori arrivano insieme nella posta diplomatica di fine mese. Le notizie si dividono in crisi, mondo e rumore, e il mese si ferma alla prima crisi.
 - **Rapporto di fine anno e consuntivo**: popolarità e le sue cause, PIL, pace mondiale, guerre, regimi caduti, amici e nemici, con ▲▼. Sulla carta, icone per guerre, truppe al confine e avvisi CIA, e la spia della pace mondiale.
 - **Guerre** con potenza dei lati, perdite, civili, danni economici, resa e annessione; alleati che difendono i paesi in cui hanno truppe; escalation nucleare di chi perde.
-- **Armi nucleari** con ricaduta regionale, crollo mondiale e ritorsioni.
+- **Armi nucleari** con ricaduta regionale, crollo mondiale e **deterrenza vera**: chi è colpito e ha ancora un arsenale risponde con l'atomica.
 - **Disordini sociali** in dieci stadi, dalle riunioni di protesta alla guerra civile, con cambi di regime.
 - **Disastri**: carestie, terremoti, alluvioni, incidenti; quelli provocati dall'uomo hanno un colpevole, che la CIA scopre.
-- **Il presidente**: bilancio federale con quattro imposte e quattro spese, popolarità, elezioni ogni quattro anni, rischio di destituzione sotto il 15% (con un mese di preavviso), vittoria dopo venticinque mandati o, con l'agenda, alle seconde elezioni. Golpe e attentati stranieri contro il presidente aprono una crisi invece di chiudere la partita, e la CIA permette di sventarli.
+- **Il presidente**: bilancio federale con quattro imposte e quattro spese che seguono il PIL, debito con interessi, una difesa che se smantellata allontana gli alleati, popolarità, elezioni ogni quattro anni, rischio di destituzione sotto il 15% (con un mese di preavviso), vittoria dopo venticinque mandati o, con l'agenda, alle seconde elezioni. Golpe e attentati stranieri contro il presidente aprono una crisi invece di chiudere la partita, e la CIA permette di sventarli.
 - **Sette consiglieri** con ritratti pixel-art e rapporti propri; la riunione di gabinetto prima di ogni decisione.
 - **Mondo persistente**: salvataggio automatico ogni mese nel browser, ripresa dalla schermata iniziale.
 - **Musica e suoni** originali in stile scheda audio anni '90 (sintesi FM e General MIDI).
@@ -112,11 +113,13 @@ npm run typecheck
 
 `npm run taratura` simula molte partite senza interfaccia e riassume il comportamento del mondo (guerre, annessioni, atomiche, decisioni vere, notizie significative, fini della partita per causa) per livello di difficoltà; le opzioni sono in testa a `tools/taratura_ia.ts`.
 
+`npm run strategie` fa giocare presidenti automatici con strategie diverse (stare fermi, ripetere una mossa, minacciare sempre l'atomica, azzerare la difesa, governare con prudenza) e confronta popolarità, PIL, debito e fine della partita: nessuna scorciatoia deve rendere più del buon governo. Le opzioni sono in testa a `tools/strategie.ts`.
+
 ## Struttura
 
 | percorso | contenuto |
 |---|---|
-| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; circa 200 test (oltre 230 con l'interfaccia) |
+| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 209 test (243 con l'interfaccia) |
 | `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo e sceneggiature storiche (1990, 2008, 2026) |
 | `packages/ui` | lo schermo 640×480 a palette: framebuffer, dithering, font bitmap, finestre, carta |
 | `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`), audio, mappa, ritratti, scenari |

@@ -21,10 +21,11 @@ export { worldFromPack, warheadsIn, type ScenarioPack, type WorldOptions } from 
 export { tileOwners, type Succession } from "./map.js";
 export { ACTIONS, actionThreshold, actionRefusal, performAction, affinity, type ActionDef, type ActionGroup, type ActionOutcome, type ActionRefusal } from "./systems/actions.js";
 export { planAiTurn, chooseActors, chooseTarget, chooseRow, chooseAction, tradeStep, adjustAction, restrained, type PlannedAction } from "./systems/ai.js";
-export { REACTIONS, DECISION_CODES, REACTION_CODES, resolveReaction, reactionOdds, type Reaction, type ReactionOutcome, type ReactionOdds } from "./systems/reaction.js";
+export { REACTIONS, DECISION_CODES, REACTION_CODES, resolveReaction, reactionOdds, threatFactor, threatRisk, type ThreatContext, type Reaction, type ReactionOutcome, type ReactionOdds } from "./systems/reaction.js";
 export { warOf, warsOf, canInvade, invasionTroops, startWar, warTick, endWar, annex, mobilize, peaceThreshold, reinforce } from "./systems/war.js";
 export { nuclearStrike, warEscalation, hasNukes, deterrent, regionalFallout, globalEffects, donorReactions, type StrikeOutcome, type Consequence } from "./systems/nuclear.js";
-export { initialBudget, evaluateBudget, applyBudget, monthlyBudget, actionPopularity, type PlayerBudget, type BudgetProjection, type Rates, type Spending } from "./systems/budget.js";
+export { initialBudget, evaluateBudget, applyBudget, monthlyBudget, debtInterest, indexProposal, actionPopularity, type PlayerBudget, type BudgetProjection, type Rates, type Spending } from "./systems/budget.js";
+export { capitalCost, monthlyCapital, repeatChance, repeatPopularity, defenseRatio, type RecentAction } from "./systems/capital.js";
 export { electionDay, nextElection, holdElection, unpopularityCheck, MAX_TERMS } from "./systems/term.js";
 export { ADVISORS, advisorReport, cabinetBriefing, type AdvisorId, type AdvisorLine, type AdvisorContext, type Opinion } from "./systems/advisors.js";
 export { applyDrift, driftSeed, type DriftOptions } from "./systems/drift.js";

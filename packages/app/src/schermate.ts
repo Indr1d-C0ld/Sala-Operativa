@@ -4,7 +4,7 @@
  * solo i comandi e i tocchi destinati a lei (vedi pila.ts).
  */
 import {
-  ACTIONS, ADVISORS, actionPopularity, actionRefusal, advisorReport, affinity, cabinetBriefing, newsLevel, type AdvisorId, type Report,
+  ACTIONS, ADVISORS, advisorReport, cabinetBriefing, deterrent, newsLevel, type AdvisorId, type Report,
 } from "@melchior/core";
 import { classicRules } from "@melchior/data";
 import { CELL_H, CELL_W, HEIGHT, RAMP, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
@@ -132,7 +132,7 @@ export class MenuAzioni implements Schermata {
 
   private rifiuto(code: number) {
     const sim = S.sim!;
-    return actionRefusal(sim.world, classicRules, sim.player, this.target, code, sim.day);
+    return sim.playerRefusal(code, this.target);
   }
 
   cmd(c: Cmd): void {
@@ -227,6 +227,16 @@ export class MenuAzioni implements Schermata {
     const current = ACTIONS[this.k]!;
     const why = this.rifiuto(current.code);
     const yb = area.y + area.h - CELL_H - 8;
+    // ◇ capitale politico e costo dell'azione scelta
+    if (classicRules.capital.enabled) {
+      const ripetuta = sim.actionOdds(current.code, target) < 1;
+      let y = yb - 4 * CELL_H - 10;
+      if (ripetuta) drawText(fb, font, { x: area.x + 4, y, w: area.w - 8 }, S.testi.azioneRipetuta, RAMP.amber + 14, { mode: "ellipsis" });
+      y += CELL_H;
+      drawText(fb, font, { x: area.x + 4, y, w: area.w - 8 }, fill(S.testi.capitaleMenu, {
+        v: num(Math.floor(sim.capital)), max: num(classicRules.capital.max), mese: num(Math.round(sim.capitalIncome)), costo: num(sim.actionCost(current.code, target)),
+      }), theme.text, { mode: "ellipsis" });
+    }
     if (why) drawText(fb, font, { x: area.x + 4, y: yb - 2 * CELL_H - 6, w: area.w - 8 }, S.testi.rifiuti[why], theme.textHighlight, { maxLines: 2 });
     else drawText(fb, font, { x: area.x + 4, y: yb - CELL_H - 6, w: area.w - 8 }, S.testi.toccaDiNuovo, theme.textDim, { mode: "ellipsis" });
     bottoniADestra(aree, area.x + area.w - 4, yb, [
@@ -253,18 +263,21 @@ function confermaAzione(code: number, target: number, funded: boolean, ordina: (
         { t: fill(t().confermaAzione, { azione: t().azioni[code] ?? "", ...np("paese", target) }), evidenza: true },
         { t: p === null ? t().confermaCerta : fill(t().confermaProb, { p: `${p}%` }) },
       ];
+      const costo = sim.actionCost(code, target);
+      if (costo) righe.push({ t: fill(t().confermaCapitale, { costo: num(costo), v: num(Math.floor(sim.capital)) }) });
       if (funded) righe.push({ t: fill(t().confermaCosto, { soldi: money(SPY_FUNDING * 1e6) }) });
       if (code >= 12 && code <= 16) {
         // la stampa la scopre se rand(1,100) > min(100·LER + 25, 90)
         const rischio = Math.max(0, 100 - Math.min(100 * P.ler + 25, 90));
         righe.push({ t: fill(t().confermaScandalo, { p: `${Math.round(rischio)}%` }), tenue: true });
       } else {
-        const v = actionPopularity(code, affinity(classicRules, P, T)[1], T.influence, w.worldPeace);
+        const v = sim.actionPopularity(code, target);
         const s = v > 0 ? `+${S.f.dec.format(v)}` : S.f.dec.format(v);
         righe.push({ t: fill(t().confermaPopolarita, { v: s }), colore: v < 0 ? RAMP.red + 13 : theme.text });
       }
       if (code === 21) righe.push({ t: t().confermaGuerra, tenue: true });
       if (code === 24) righe.push({ t: t().confermaNucleare, colore: RAMP.red + 13 });
+      if (code === 24 && classicRules.secondStrike.enabled && deterrent(T)) righe.push({ t: fill(t().confermaArsenale, { n: num(T.warheads) }), colore: RAMP.red + 13 });
       return righe;
     },
     scelte: () => t().scelteConferma,
@@ -371,6 +384,7 @@ export class Bilancio implements Schermata {
     y += CELL_H;
     line(t.entrate, money(p.totalRevenue));
     line(t.uscite, money(p.totalSpending));
+    if (Math.abs(p.interest) >= 5e9) line(t.interessi, money(p.interest), p.interest > 0 ? RAMP.red + 12 : theme.text);
     line(t.saldo, money(p.balance), p.balance < 0 ? RAMP.red + 12 : theme.text);
     line(t.debito, money(Math.abs(b.debt)));
     y += 6;
@@ -451,7 +465,7 @@ export class Consiglieri implements Schermata {
       return;
     }
     // riunione di gabinetto: un parere per consigliere
-    const brief = cabinetBriefing(ctx, v.target, v.code);
+    const brief = cabinetBriefing(ctx, v.target, v.code, sim.actionOdds(v.code, v.target));
     const ch = brief.chance === null ? t.sempre : `${brief.chance}%`;
     const sum = brief.opinions.reduce((s, x) => s + x.stance, 0);
     let y = area.y + 3;

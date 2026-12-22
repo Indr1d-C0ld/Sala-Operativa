@@ -71,7 +71,8 @@ describe.skipIf(!existsSync(PACK))("armi nucleari", () => {
     expect(sim.reports.map((r) => r.key)).toContain("nuclearStrike");
     expect(sim.reports.map((r) => r.key)).not.toContain("nuclearFallout");
     const kn = idx(w, "KN");
-    expect(sim.queue.filter((e) => e.kind === "action" && e.actor === kn && e.target === us)).toHaveLength(3);
+    // condanna, sabotaggio e assassinio; l'eventuale risposta atomica è a parte (scelte.test.ts)
+    expect(sim.queue.filter((e) => e.kind === "action" && e.actor === kn && e.target === us && e.code !== 24)).toHaveLength(3);
     sim.advanceDays(1);
     expect(sim.reports.map((r) => r.key)).toContain("nuclearFallout");
   });
