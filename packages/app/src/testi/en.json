@@ -651,7 +651,7 @@
     },
     {
       "titolo": "Political capital and threats",
-      "testo": "Every action spends political capital, which grows monthly with approval and LER. Repeating the same move costs more and yields less. Threats wear out too: they count when you or a friend are at stake, and a bluff has a price. Whoever holds an arsenal answers a nuclear strike in kind."
+      "testo": "Every action spends political capital, which grows monthly with approval and LER. Repeating the same move costs more and yields less. Threats wear out too: they count when you or a friend are at stake, and a bluff has a price. When a friend is attacked, voters look at the outcome, not the words. Whoever holds an arsenal answers a nuclear strike in kind."
     },
     {
       "titolo": "A world that remembers",
@@ -734,8 +734,10 @@
   "meseFermato": "Time stopped by a crisis: {notizia}",
   "archivioImportanti": "Important news ({n})",
   "legendaReazione": "Beside each: chance to stop it, LER lost on failure, nuclear risk.",
-  "reazioneSeRiesce": "If it works: the action is stopped · LER {ler}{pace}",
+  "reazioneSeRiesce": "If it works: the action is stopped · LER {ler}{pop}{pace}",
   "reazionePace": " · world peace {v}",
+  "reazionePopolarita": " · approval +{v}",
+  "reazioneNonBasta": "If it is not enough: approval -{v}.",
   "reazioneNessuna": "No reaction: the action goes ahead, at no cost to us.",
   "reazioneIndifferenza": "No reaction: abandoning a friend costs us {v} points of approval.",
   "reazioneVeto": "Security Council veto: sanctions impossible · LER {ler}",

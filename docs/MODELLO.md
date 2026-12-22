@@ -234,7 +234,7 @@ La [revisione](REVISIONE-2026-12-22.md) ha mostrato che le azioni erano gratuite
 
 - **Capitale politico** (`rules.capital`, `systems/capital.ts`): riserva 0–100, 60 all'inizio, con un'entrata mensile di 8 + 0,15·popolarità + 6·LER. Ogni azione ha un costo (scambio culturale 4, golpe 30, invasione 40). Per 180 giorni la stessa azione sullo stesso paese costa il 50% in più a ogni volta e riesce al 70%; la popolarità che porta si moltiplica per 0,6 contro chiunque, ed è zero se l'azione fallisce. I fondi di spionaggio e aiuti vanno nel debito. Le azioni militari e nucleari non costano contro chi è in guerra con noi o ci ha colpito con l'atomica negli ultimi 60 giorni; la condanna chiesta da un paese minacciato è gratuita.
 - **Seconda risposta nucleare** (`rules.secondStrike`): chi è colpito e ha ancora testate risponde entro poche ore, al 95% con un arsenale di livello ≥ 4, al 60% sotto. Lancia quante testate ha ricevuto, almeno la sua ambizione. Una risposta del giocatore può riceverne un'altra (35%). Il giocatore colpito perde 10 punti di popolarità, 25 se aveva lanciato o minacciato per primo. Le atomiche degli alleati del bersaglio restano allerte.
-- **Minacce credibili** (`rules.reaction.threats`): la soglia delle minacce si moltiplica per la posta (1 se l'aggredito siamo noi, 0,8 un amico, 0,5 chiunque altro) e per la credibilità, che cala a ogni minaccia (×0,5 la nucleare, per tre anni; ×0,92 la militare, per un anno). Sanzioni, tagli commerciali e minaccia militare guadagnano punti in proporzione al nostro peso. Un bluff costa popolarità (0,5 la militare, 5 la nucleare); fermare un'aggressione senza l'atomica ne porta fino a 1,5; non reagire per noi o per un amico ne costa altrettanta. Il rischio atomico mostrato ora è reale.
+- **Minacce credibili** (`rules.reaction.threats`): la soglia delle minacce si moltiplica per la posta (1 se l'aggredito siamo noi, 0,8 un amico, 0,5 chiunque altro) e per la credibilità, che cala a ogni minaccia (×0,5 la nucleare, per tre anni; ×0,92 la militare, per un anno; poi ×0,85: vedi 3.21). Sanzioni, tagli commerciali e minaccia militare guadagnano punti in proporzione al nostro peso. Un bluff costa popolarità (0,5 la militare, 5 la nucleare); fermare un'aggressione senza l'atomica ne porta fino a 1,5; non reagire per noi o per un amico ne costa altrettanta. Il rischio atomico mostrato ora è reale.
 - **Bilancio stabile** (`rules.budget`): la crescita torna ogni anno per metà verso quella di fondo (1,8–2,8%). Le spese proposte seguono il PIL, e aumenti e tagli si misurano rispetto a quelle. Il debito oltre la quota iniziale costa il 2%, di più sopra il 100% del PIL. Gli elettori si aspettano una crescita del 2%: sopra, la popolarità risale fino a 62. Tagliare la difesa costa consenso; sotto il 60% di quella iniziale calano il LER e gli alleati, e le crisi arrivano prima. L'esercito segue la difesa di metà ogni anno, quindi si può ricostruire.
 
 I salvataggi di prima restano validi: il capitale parte da 60.
@@ -408,7 +408,33 @@ Nel 1990 sembrava che stare fermi bastasse: 9 riconferme su 10. Le cause erano d
 
 Senza la regola, sulle stesse partite (16 per caso), nel 1990 chi seguiva la storia restava in carica 14 volte e il prudente 13; con la regola al 4% al mese, 4 e 11.
 
-Limiti: nel 2026 minacciare sempre con l'esercito riconferma quanto governare bene, anche se con meno popolarità e meno PIL. Partendo dal 2008 quasi solo chi governa con cura viene rieletto.
+Limiti: nel 2026 minacciare sempre con l'esercito riconferma quanto governare bene, anche se con meno popolarità e meno PIL (corretto dopo: vedi 3.21). Partendo dal 2008 quasi solo chi governa con cura viene rieletto.
+
+### 3.21 ◇ Gli elettori guardano il risultato (22 dicembre 2026)
+
+Nel 2026 minacciare sempre con l'esercito riconfermava 19 volte su 20, ma non era la minaccia il problema: anche protestare sempre, o chiedere sempre sanzioni, riconfermava 20 volte su 20 fermando solo il 5–25% delle aggressioni. Tacere quando un amico era attaccato costava 1,2 punti; dire qualcosa a vuoto, niente.
+
+**La regola** (`rules.reaction.threats`). Se un'aggressione contro di noi o un amico avviene lo stesso, chi ha reagito perde una quota (`failed`) di quello che costa tacere: tutta con una protesta, l'80% con sanzioni o tagli commerciali, il 60% con la minaccia militare, oltre al mezzo punto del bluff. La minaccia nucleare costava già 5 punti e resta così. Fermare un'aggressione vale di più: fino a 2,5 punti invece di 1,5 (2 per un amico). La minaccia militare si logora prima: ogni minaccia dell'ultimo anno ne moltiplica la credibilità per 0,85, prima 0,92. La finestra mostra guadagno e perdita di ogni reazione prima della scelta.
+
+**Misure.** `npm run strategie`, 9 anni, 30 partite per caso, partenze 1990 / 2008 / 2026:
+
+| strategia | in carica alla fine | popolarità |
+|---|---|---|
+| **prudente** | **23 / 22 / 30 su 30** | 55 / 53 / 60 |
+| fermo | 1 / 0 / 9 | 36 / 31 / 38 |
+| segue la storia | 9 / 0 / 10 | 39 / 35 / 39 |
+| storia, sempre la scelta decisa | 0 / 1 / 8 | 32 / 36 / 36 |
+| storia, mai un intervento | 0 / 0 / 8 | 29 / 33 / 36 |
+| protesta sempre | 13 / 0 / 17 | 41 / 37 / 41 |
+| sanzioni sempre | 8 / 0 / 17 | 38 / 35 / 41 |
+| minaccia militare sempre | 7 / 0 / 20 | 38 / 35 / 38 |
+| minaccia nucleare sempre | 0 / 0 / 0 | 9 / 27 / 11 |
+| 5 scambi culturali al mese | 5 / 0 / 9 | 39 / 32 / 38 |
+| difesa a zero | 0 / 0 / 0 | 21 / 16 / 24 |
+| tasse giù ogni anno | 0 / 0 / 0 | 16 / 26 / 14 |
+| golpe a raffica | 1 / 0 / 7 | 29 / 33 / 35 |
+
+Limiti: nel 2026 una reazione fissa riconferma ancora più della metà delle volte, ma con circa 20 punti di popolarità in meno del prudente, quindi al voto decide il dado. Partendo dal 2008 viene rieletto quasi solo chi governa con cura.
 
 ## 4. Difetti e stranezze dell'originale
 

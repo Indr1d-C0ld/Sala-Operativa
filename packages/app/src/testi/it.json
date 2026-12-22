@@ -651,7 +651,7 @@
     },
     {
       "titolo": "Capitale politico e minacce",
-      "testo": "Ogni azione consuma capitale politico, che cresce ogni mese con popolarità e LER. Ripetere la stessa mossa costa di più e rende meno. Anche le minacce si logorano: contano se in gioco ci sei tu o un amico, e un bluff si paga. Chi ha un arsenale risponde all'atomica con l'atomica."
+      "testo": "Ogni azione consuma capitale politico, che cresce ogni mese con popolarità e LER. Ripetere la stessa mossa costa di più e rende meno. Anche le minacce si logorano: contano se in gioco ci sei tu o un amico, e un bluff si paga. Se attaccano un amico gli elettori guardano il risultato, non le parole. Chi ha un arsenale risponde all'atomica con l'atomica."
     },
     {
       "titolo": "Un mondo che ricorda",
@@ -734,8 +734,10 @@
   "meseFermato": "Tempo fermo per una crisi: {notizia}",
   "archivioImportanti": "Notizie importanti ({n})",
   "legendaReazione": "Accanto: probabilità di fermarla, LER perso se fallisce, rischio atomico.",
-  "reazioneSeRiesce": "Se riesce: l'azione è fermata · LER {ler}{pace}",
+  "reazioneSeRiesce": "Se riesce: l'azione è fermata · LER {ler}{pop}{pace}",
   "reazionePace": " · pace mondiale {v}",
+  "reazionePopolarita": " · popolarità +{v}",
+  "reazioneNonBasta": "Se non basta: popolarità -{v}.",
   "reazioneNessuna": "Nessuna reazione: l'azione prosegue, senza costi per noi.",
   "reazioneIndifferenza": "Nessuna reazione: abbandonare un amico ci costa {v} punti di popolarità.",
   "reazioneVeto": "Veto nel Consiglio di sicurezza: sanzioni impossibili · LER {ler}",

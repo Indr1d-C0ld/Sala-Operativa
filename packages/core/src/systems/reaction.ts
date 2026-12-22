@@ -41,6 +41,13 @@ export function stakeOf(w: WorldState, rules: Rules, player: number, target?: nu
   return target === undefined || target === player ? s.self : relationLevel(w, rules, player, target, 0) >= 5 ? s.friend : s.other;
 }
 
+/** ◇ Popolarità che si perde a lasciare solo `target` (0 se non è il nostro paese né un amico). */
+export function ignoredCost(w: WorldState, rules: Rules, player: number, target: number): number {
+  const th = rules.reaction.threats;
+  const ours = target === player || relationLevel(w, rules, player, target, 0) >= 5;
+  return th.enabled && ours ? th.ignored * stakeOf(w, rules, player, target) : 0;
+}
+
 /** ◇ Fattore di una minaccia: posta in gioco × credibilità (1 con le formule dell'originale). */
 export function threatFactor(w: WorldState, rules: Rules, player: number, reaction: Reaction, ctx: ThreatContext = {}): number {
   const th = rules.reaction.threats;
@@ -190,7 +197,8 @@ export interface ReactionOdds {
   ethic: number;
   /** ◇ Credibilità della minaccia, 0–1 (1 per le altre reazioni). */
   credibility: number;
-  /** ◇ Punti di popolarità persi se la minaccia cade nel vuoto. */
+  /** ◇ Punti di popolarità presi se la reazione ferma l'aggressione, e persi se non basta. */
+  popularitySuccess: number;
   popularityFailure: number;
 }
 
@@ -216,8 +224,10 @@ export function reactionOdds(w: WorldState, rules: Rules, player: number, aggres
   const milEthic = P.ethic > 2.7 ? P.ethic * 0.95 : P.ethic;
   const nucAmb = P.ambition * 1.02;
   const nucEthic = P.ethic > 1.5 ? P.ethic * 0.75 : P.ethic;
-  const none = { vetoed: false, lerSuccess: 1, lerFailure: 1, peaceSuccess: 0, peaceFailure: 0, nuclearRisk: 0, ethic: 1, credibility: 1, popularityFailure: 0 };
-  return [
+  const none = { vetoed: false, lerSuccess: 1, lerFailure: 1, peaceSuccess: 0, peaceFailure: 0, nuclearRisk: 0, ethic: 1, credibility: 1, popularitySuccess: 0, popularityFailure: 0 };
+  const alone = ctx?.target === undefined ? 0 : ignoredCost(w, rules, player, ctx.target);
+  const gain = th.enabled ? th.prevented * stakeOf(w, rules, player, ctx?.target) : 0;
+  const odds: ReactionOdds[] = [
     { reaction: "none", chance: 0, ...none },
     {
       ...none, reaction: "protest", lerSuccess: k < 2 ? 1.01 : 0.95, lerFailure: 0.95,
@@ -248,4 +258,11 @@ export function reactionOdds(w: WorldState, rules: Rules, player: number, aggres
       chance: chance("nuclearThreat", (rel) => (P.nucShare * (nucAmb / (A.ambition + 1)) + 50 - A.nucShare * 0.02 + 2 * rel) * ((7 - nucEthic) / 3)),
     },
   ];
+  // gli elettori guardano il risultato: chi difende un amico senza riuscirci ne paga una parte
+  for (const o of odds) {
+    if (o.reaction === "none") continue;
+    o.popularityFailure += alone * th.failed[o.reaction];
+    if (o.reaction !== "nuclearThreat") o.popularitySuccess = gain;
+  }
+  return odds;
 }

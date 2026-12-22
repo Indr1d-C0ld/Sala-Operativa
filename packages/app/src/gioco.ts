@@ -455,14 +455,16 @@ function esitoReazione(k: number): string {
   // la pace mondiale cala di `peaceSuccess` (negativo: sale)
   const pace = Math.abs(o.peaceSuccess) >= 0.05
     ? fill(t.reazionePace, { v: `${o.peaceSuccess > 0 ? "-" : "+"}${S.f.dec.format(Math.abs(o.peaceSuccess))}` }) : "";
-  return fill(t.reazioneSeRiesce, { ler: segnato(Math.round((o.lerSuccess - 1) * 100)), pace });
+  const pop = o.popularitySuccess ? fill(t.reazionePopolarita, { v: S.f.dec.format(o.popularitySuccess) }) : "";
+  return fill(t.reazioneSeRiesce, { ler: segnato(Math.round((o.lerSuccess - 1) * 100)), pop, pace });
 }
 
-/** ◇ Per le minacce: quanto sono credibili, e quanto costa in popolarità un bluff. */
+/** ◇ Quanto costa in popolarità una reazione che non basta e, per le minacce, quanto sono credibili. */
 function credibilita(k: number): { t: string; tenue: true }[] {
   const o = S.sim!.pendingOdds()?.[k];
   if (!o || !o.popularityFailure) return [];
-  return [{ t: fill(S.testi.credibilita, { c: `${Math.round(o.credibility * 100)}%`, v: S.f.dec.format(o.popularityFailure) }), tenue: true }];
+  const minaccia = o.reaction === "militaryThreat" || o.reaction === "nuclearThreat";
+  return [{ t: fill(minaccia ? S.testi.credibilita : S.testi.reazioneNonBasta, { c: `${Math.round(o.credibility * 100)}%`, v: S.f.dec.format(o.popularityFailure) }), tenue: true }];
 }
 
 /** Effetto atteso di una proposta accettata, per il nostro paese. */

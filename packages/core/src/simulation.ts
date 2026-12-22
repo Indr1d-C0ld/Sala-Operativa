@@ -13,7 +13,7 @@ import { deterrent, donorReactions, globalEffects, hasNukes, nuclearStrike, regi
 import { actionPopularity, applyBudget, evaluateBudget, indexProposal, initialBudget, monthlyBudget, type BudgetProjection, type PlayerBudget, type Rates, type Spending } from "./systems/budget.js";
 import { affinity } from "./systems/actions.js";
 import { holdElection, MAX_TERMS, nextElection, unpopularityCheck } from "./systems/term.js";
-import { DECISION_CODES, REACTION_CODES, REACTIONS, reactionOdds, resolveReaction, stakeOf, threatRisk, type Reaction, type ReactionOdds, type ReactionOutcome, type ThreatContext } from "./systems/reaction.js";
+import { ignoredCost, DECISION_CODES, REACTION_CODES, REACTIONS, reactionOdds, resolveReaction, stakeOf, threatRisk, type Reaction, type ReactionOdds, type ReactionOutcome, type ThreatContext } from "./systems/reaction.js";
 import { capitalCost, defenseRatio, monthlyCapital, repeatChance, repeatPopularity, type RecentAction } from "./systems/capital.js";
 import { addAid, distributeAid } from "./systems/aid.js";
 import { covertPopularity, retaliation } from "./systems/retaliation.js";
@@ -1140,9 +1140,7 @@ export class Simulation {
 
   /** ◇ Popolarità che si perde a non reagire quando è aggredito `target` (0 se non ci riguarda). */
   ignoredCost(target: number): number {
-    const th = this.rules.reaction.threats;
-    const ours = target === this.player || relationLevel(this.world, this.rules, this.player, target, 0) >= 5;
-    return th.enabled && ours ? th.ignored * stakeOf(this.world, this.rules, this.player, target) : 0;
+    return ignoredCost(this.world, this.rules, this.player, target);
   }
 
   /** Probabilità e costi delle reazioni all'aggressione in attesa (null se non ce n'è una). */
@@ -1217,7 +1215,9 @@ export class Simulation {
     }
     // ◇ fermare un'aggressione piace, tranne se si è agitata l'atomica
     if (out.prevented && th.enabled && reaction !== "nuclearThreat") this.popularity(th.prevented * stakeOf(this.world, this.rules, this.player, p.target), "crises");
+    // ◇ un amico lasciato solo costa; averlo difeso senza riuscirci, un po' meno
     if (reaction === "none") this.popularity(-this.ignoredCost(p.target), "crises");
+    else if (!out.prevented) this.popularity(-this.ignoredCost(p.target) * th.failed[reaction], "crises");
     // ◇ chi è aggredito e chi aggredisce ricordano da che parte stava il presidente
     if (p.target !== this.player) {
       if (reaction === "none") { if (relationLevel(this.world, this.rules, this.player, p.target, 0) >= 5) this.recall(p.target, this.player, "ignored"); }

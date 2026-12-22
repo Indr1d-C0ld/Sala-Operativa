@@ -103,6 +103,32 @@ describe.skipIf(!existsSync(PACK))("scelte che pesano", () => {
     expect(dopo.nuclearRisk).toBeGreaterThan(0);
   });
 
+  it("gli elettori guardano il risultato: la popolarità si muove come mostra la finestra", () => {
+    const visti = new Set<string>();
+    for (let seme = 1; seme <= 40; seme++) {
+      const { w, sim, idx } = partita(rules, seme);
+      const [ru, amico] = [idx("RS"), idx("PL")];
+      const altro = w.countries.findIndex((c, i) => i !== ru && c.econPower > 0 && sim.ignoredCost(i) === 0);
+      const costo = sim.ignoredCost(amico);
+      expect(costo).toBeGreaterThan(0);
+      expect(altro).toBeGreaterThanOrEqual(0);
+      for (const target of [amico, altro]) {
+        const reaction = (["protest", "sanctions", "tradeCut", "militaryThreat"] as const)[seme % 4]!;
+        sim.pending = { kind: "reaction", actor: ru, target, code: 20 };
+        const o = sim.pendingOdds()!.find((x) => x.reaction === reaction)!;
+        // reagire e fallire costa meno che tacere, tranne la protesta, che vale come il silenzio
+        if (target === amico) expect(o.popularityFailure).toBeGreaterThan(0);
+        if (target === amico && reaction !== "militaryThreat") expect(o.popularityFailure).toBeLessThanOrEqual(costo);
+        const prima = sim.budget!.popularity;
+        const out = sim.react(reaction)!;
+        expect(sim.budget!.popularity - prima, `${reaction} ${out.prevented}`).toBeCloseTo(out.prevented ? o.popularitySuccess : -o.popularityFailure, 5);
+        visti.add(`${out.prevented}`);
+        if (sim.pending) break;
+      }
+    }
+    expect(visti.size).toBe(2);
+  });
+
   it("le spese seguono il PIL e la crescita torna verso quella di fondo", () => {
     const { sim, w, idx } = partita();
     const c = w.countries[idx("US")]!;

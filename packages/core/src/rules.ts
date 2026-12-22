@@ -350,6 +350,8 @@ export interface Rules {
    *  - `nuclearLer`: fattore del nostro LER se la minaccia nucleare riesce (1,1 nell'originale);
    *  - `popularity`: punti persi se la minaccia cade nel vuoto (un bluff);
    *  - `ignored`: punti persi se non si reagisce quando l'aggredito è il nostro paese o un amico;
+   *  - `failed`: quota di `ignored` persa lo stesso se si è reagito per noi o per un amico, ma
+   *    l'aggressione è avvenuta: gli elettori guardano il risultato, non le parole;
    *  - `prevented`: punti guadagnati se una reazione qualsiasi ferma l'aggressione, per la posta;
    *  - `nuclearRisk`: fattore della probabilità che l'aggressore risponda davvero con l'atomica.
    */
@@ -365,6 +367,7 @@ export interface Rules {
       nuclearLer: number;
       prevented: number;
       ignored: number;
+      failed: { protest: number; sanctions: number; tradeCut: number; militaryThreat: number; nuclearThreat: number };
       popularity: { militaryThreat: number; nuclearThreat: number };
       nuclearRisk: { militaryThreat: number; nuclearThreat: number };
     };

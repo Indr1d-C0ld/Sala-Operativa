@@ -102,6 +102,8 @@ const STRATEGIE: Record<string, Strategia> = {
   "tutto il capitale in scambi": { giorno: (sim) => { for (const t of paesi(sim, 30)) if (sim.act(3, t) === "noCapital") break; } },
   "minaccia atomica sempre": { reazione: () => "nuclearThreat" },
   "minaccia militare sempre": { reazione: () => "militaryThreat" },
+  "sanzioni sempre": { reazione: () => "sanctions" },
+  "protesta sempre": { reazione: () => "protest" },
   "difesa a zero": { giorno: (sim, g) => { if (autunno(g)) bilancio(sim, (_, s) => { s.defense = 0; }); } },
   "sociale +3% l'anno": { giorno: (sim, g) => { if (autunno(g)) bilancio(sim, (_, s) => { s.social *= 1.03; }); } },
   "sociale +10% l'anno": { giorno: (sim, g) => { if (autunno(g)) bilancio(sim, (_, s) => { s.social *= 1.1; }); } },
