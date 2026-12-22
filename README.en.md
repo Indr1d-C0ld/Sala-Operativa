@@ -30,6 +30,8 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | **History asks for a choice**: September 1990, Kuwait is occupied; coalition, sanctions or a fait accompli | **A world that changes shape**: in 1993 the USSR and Yugoslavia are gone; the padlock marks an occupied country |
 | ![Saved games](docs/immagini/en/partite.png) | ![Italy and the Gulf War](docs/immagini/en/italia.png) |
 | **Saved games**: the current game and eight slots, to load, export to a file or import from one | **History as seen from Rome**: the coalition attacks in Kuwait and asks Italy to contribute |
+| ![The Italian cabinet](docs/immagini/en/gabinetto-italia.png) | |
+| **The Italian cabinet**: the ministers and advisors of Palazzo Chigi, with their portraits | |
 
 ![A diplomatic proposal](docs/immagini/en/proposta.png)
 
@@ -117,7 +119,7 @@ The project is developed in Italian: code comments and documents ([the simulatio
 
 - **CIA World Factbook** 1990–2026 (public domain, a work of the US government), via [MilkMp/CIA-World-Factbooks-Archive-1990-2025](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025) and [factbook/factbook.json](https://github.com/factbook/factbook.json).
 - **Natural Earth** 1:50m country borders and the "Natural Earth I" shaded-relief raster (public domain).
-- **Pixel art**: map relief and advisor portraits generated with [PixelLab](https://www.pixellab.ai/) and reduced to the game palette.
+- **Pixel art**: map relief and advisor portraits generated with [PixelLab](https://www.pixellab.ai/) and reduced to the game palette; the Italian advisors come from other candidates of the same series, partly redrawn (`tools/build_portraits_it.py`).
 - **Sounds and music**: composed and synthesized for the project.
 
 ## Reverse engineering and rights

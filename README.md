@@ -42,6 +42,8 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | **Vista fisica**: il rilievo pixel-art sotto i confini | **Il mondo del 1990**: Unione Sovietica, Jugoslavia, le due Germanie |
 | ![Partite salvate](docs/immagini/partite.png) | ![L'Italia e la guerra del Golfo](docs/immagini/italia.png) |
 | **Partite salvate**: la partita in corso e otto posti, da caricare, portare su un file o riprendere da un file | **La storia vista da Roma**: la coalizione attacca in Kuwait e chiede un contributo all'Italia |
+| ![Il gabinetto italiano](docs/immagini/gabinetto-italia.png) | |
+| **Il gabinetto italiano**: ministri e consiglieri di Palazzo Chigi, con i loro ritratti | |
 
 ## Che cosa c'è nel gioco
 
@@ -67,7 +69,7 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 - **Disastri**: carestie, terremoti, alluvioni, incidenti; quelli provocati dall'uomo hanno un colpevole, che la CIA scopre.
 - **Elettori dalla memoria corta**: una guerra vinta o un grande evento spostano la popolarità, ma in un anno o due l'effetto svanisce; al voto contano economia, diplomazia e amici difesi. Quando un amico è attaccato conta il risultato: una protesta a vuoto costa quanto il silenzio.
 - **Il presidente**: bilancio federale con quattro imposte e quattro spese che seguono il PIL, debito con interessi, una difesa che se smantellata allontana gli alleati, popolarità, elezioni ogni quattro anni (cinque in Italia), rischio di destituzione sotto il 15% (con un mese di preavviso), vittoria dopo venticinque mandati o, con l'agenda, alle seconde elezioni. Golpe e attentati stranieri contro il presidente aprono una crisi invece di chiudere la partita, e la CIA permette di sventarli.
-- **Sette consiglieri** con ritratti pixel-art e rapporti propri; la riunione di gabinetto prima di ogni decisione.
+- **Sette consiglieri** per ogni paese, con ritratti pixel-art e rapporti propri; la riunione di gabinetto prima di ogni decisione.
 - **Partite salvate**: quella in corso si salva da sola ogni mese; altre otto si conservano nel browser, e ciascuna si può esportare in un file, come copia o per continuare su un altro dispositivo.
 - **Installabile e senza rete**: dal menu del browser il gioco si installa come un'app, su computer e telefono. Alla prima visita scarica i suoi file (circa 30 MB, 5 compressi) e da lì funziona anche senza connessione.
 - **Musica e suoni** originali in stile scheda audio anni '90 (sintesi FM e General MIDI).
@@ -140,7 +142,7 @@ A ogni push su `main` e a ogni pull request, GitHub rigenera gli scenari ed eseg
 
 | percorso | contenuto |
 |---|---|
-| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 264 test (324 in tutto) |
+| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 264 test (325 in tutto) |
 | `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo, sceneggiature (1990, 2008, 2026), eventi storici, stati che nascono e schede dei paesi giocabili (oggi si guidano Stati Uniti e Italia; gli altri sono in lavorazione: `docs/PIANO-PAESI.md`) |
 | `packages/ui` | lo schermo 640×480 a palette: framebuffer, dithering, font bitmap, finestre, carta |
 | `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`, frasi diverse per paese guidato in `varianti/`), audio, mappa, ritratti, scenari, partite salvate e il service worker per giocare senza rete |
@@ -153,7 +155,7 @@ A ogni push su `main` e a ogni pull request, GitHub rigenera gli scenari ed eseg
 
 - **CIA World Factbook** 1990–2026 (pubblico dominio, opera del governo USA), tramite l'archivio [MilkMp/CIA-World-Factbooks-Archive-1990-2025](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025) e [factbook/factbook.json](https://github.com/factbook/factbook.json).
 - **Natural Earth** 1:50m, confini degli stati e raster "Natural Earth I" con rilievo ombreggiato (pubblico dominio), per la carta politica e per il rilievo della vista ingrandita.
-- **Grafica pixel-art**: rilievo della carta e ritratti dei consiglieri generati con [PixelLab](https://www.pixellab.ai/) e ridotti alla palette del gioco.
+- **Grafica pixel-art**: rilievo della carta e ritratti dei consiglieri generati con [PixelLab](https://www.pixellab.ai/) e ridotti alla palette del gioco; i consiglieri italiani sono ricavati da altri candidati della stessa serie, ridisegnati in parte (`tools/build_portraits_it.py`).
 - **Suoni e musiche**: composti e sintetizzati per il progetto (`tools/build_audio.py`).
 - **Contingenti militari e arsenali nucleari** di partenza: stime pubbliche arrotondate, nelle regole di generazione.
 

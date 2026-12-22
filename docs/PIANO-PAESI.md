@@ -1,6 +1,6 @@
 # Piano: altri paesi giocabili
 
-22 dicembre 2026. È l'ultimo punto della fase 4 di [REVISIONE-2026-12-22.md](REVISIONE-2026-12-22.md). Piano approvato; la tappa 1 è fatta, la tappa 2 è fatta tranne i ritratti dei consiglieri.
+22 dicembre 2026. È l'ultimo punto della fase 4 di [REVISIONE-2026-12-22.md](REVISIONE-2026-12-22.md). Piano approvato; le tappe 1 e 2 sono fatte.
 
 ## In breve
 
@@ -79,7 +79,7 @@ Le date vere non sono sempre regolari: si usa la cadenza, partendo dall'ultimo v
 - Circa 6 eventi storici con scelte italiane, per esempio golfo 1990, Kosovo 1999, Iraq 2003, crisi del 2008, Libia 2011, Ucraina 2022.
 - Agenda, annali, guida e aiuto adattati.
 
-Fatta il 22 dicembre 2026, con dieci eventi invece di sei e in più la crisi di governo in Parlamento. Restano i **ritratti**: fino ad allora dei consiglieri italiani si vedono le iniziali. Regole e misure in [MODELLO.md](MODELLO.md) 3.23.
+Fatta il 22 dicembre 2026, con dieci eventi invece di sei e in più la crisi di governo in Parlamento. I **ritratti** non sono costati crediti: vengono dai candidati PixelLab mai usati per i consiglieri americani, con altre pose, ricolorati e in parte ridisegnati (`tools/build_portraits_it.py`). Restano 98 candidati, utili anche per la tappa 3. Regole e misure in [MODELLO.md](MODELLO.md) 3.23.
 
 ### Tappa 3: Regno Unito
 

@@ -13,16 +13,21 @@ i pixel trasparenti diventano neri.
 Scrive anche data/sources/consiglieri/anteprima.png (i sette ritratti ricostruiti dagli
 indici, ingranditi 3×) per controllare la conversione.
 
-Uso: python3 tools/build_portraits.py
+I consiglieri di un altro paese giocabile stanno nella sottocartella con il suo codice (IT), nelle
+sorgenti e in public/consiglieri.
+
+Uso: python3 tools/build_portraits.py [paese]
 """
+import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "data/sources/consiglieri"
-OUT = ROOT / "packages/app/public/consiglieri"
+PAESE = sys.argv[1] if len(sys.argv) > 1 else ""
+SRC = ROOT / "data/sources/consiglieri" / PAESE
+OUT = ROOT / "packages/app/public/consiglieri" / PAESE
 SIZE = 64
 # Stesso ordine di ADVISORS in packages/core/src/systems/advisors.ts
 ADVISORS = ["chief", "security", "state", "defense", "press", "intelligence", "economy"]

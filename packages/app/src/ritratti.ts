@@ -9,7 +9,7 @@ import { S, fb, font, theme } from "./stato.js";
 export const PORTRAIT = 64;
 export const FACE = 32;
 /** ◇ Paesi con i ritratti già disegnati; per gli altri si vedono le iniziali. */
-const CON_RITRATTI = ["US"];
+const CON_RITRATTI = ["US", "IT"];
 type Serie = Partial<Record<AdvisorId, Uint8Array>>;
 const serie: Record<string, { ritratti: Serie; volti: Serie }> = {};
 const nostri = () => serie[S.paese] ?? { ritratti: {}, volti: {} };

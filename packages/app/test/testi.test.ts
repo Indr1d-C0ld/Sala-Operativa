@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ADVISORS } from "@melchior/core";
 import it_ from "../src/testi/it.json";
 import en from "../src/testi/en.json";
 import paesiIt from "../src/testi/paesi.json";
@@ -35,6 +38,16 @@ describe("◇ le varianti dei paesi giocabili", () => {
     for (const n of Object.values(classicRules.nations).filter((x) => x.ready)) {
       for (const c of [it_, en]) expect(c.paesiGiocabili, n.code).toHaveProperty(n.code);
       if (n.code !== "US") expect(VARIANTI, n.code).toHaveProperty(n.code);
+    }
+  });
+
+  it("ogni paese che si può scegliere ha i sette ritratti, 64×64 e con i colori della palette", () => {
+    for (const n of Object.values(classicRules.nations).filter((x) => x.ready)) {
+      for (const id of ADVISORS) {
+        const b = readFileSync(resolve(import.meta.dirname, "../public/consiglieri", n.code === "US" ? "" : n.code, `${id}.bin`));
+        expect(b.length, `${n.code} ${id}`).toBe(64 * 64);
+        expect(b.every((x) => x === 0 || (x >= 16 && x < 160)), `${n.code} ${id}`).toBe(true);
+      }
     }
   });
 
