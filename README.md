@@ -2,6 +2,8 @@
 
 *[English version](README.en.md)*
 
+[![Controlli](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml/badge.svg)](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml)
+
 > **In English.** *Sala Operativa* ("the situation room") is a pixel-art geopolitical simulation set between 1990 and 2026. You are the President of the United States in a world of more than two hundred countries built from the real CIA World Factbook: diplomacy, covert operations, wars, the federal budget, elections and nuclear crises, on a 640×480 screen in the style of 1990s SVGA games. It runs in the browser, in English or Italian: [play online](https://timrouter.dns.army/sala-operativa/?lang=en) (press **L** on the start screen to switch language) or read the full [English README](README.en.md).
 
 **Una simulazione geopolitica in pixel-art, dal 1990 al 2026.** Sei il presidente degli Stati Uniti: governi un mondo di oltre duecento paesi costruito sui dati reali del CIA World Factbook, fra diplomazia, operazioni coperte, guerre, bilancio federale, elezioni e crisi nucleari. Ogni partita parte dall'anno che scegli e può restare fedele alla storia o deviare verso un mondo alternativo.
@@ -38,6 +40,8 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | **Scheda paese**: economia, forze armate, ideologia, leadership e malcontento | **Alleanze**: la carta colorata per squadre (o per regioni) |
 | ![Vista fisica](docs/immagini/vista-fisica.png) | ![L'Unione Sovietica selezionata](docs/immagini/mappa-urss.png) |
 | **Vista fisica**: il rilievo pixel-art sotto i confini | **Il mondo del 1990**: Unione Sovietica, Jugoslavia, le due Germanie |
+| ![Partite salvate](docs/immagini/partite.png) | |
+| **Partite salvate**: la partita in corso e otto posti, da caricare, portare su un file o riprendere da un file | |
 
 ## Che cosa c'è nel gioco
 
@@ -62,7 +66,8 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 - **Disastri**: carestie, terremoti, alluvioni, incidenti; quelli provocati dall'uomo hanno un colpevole, che la CIA scopre.
 - **Il presidente**: bilancio federale con quattro imposte e quattro spese che seguono il PIL, debito con interessi, una difesa che se smantellata allontana gli alleati, popolarità, elezioni ogni quattro anni, rischio di destituzione sotto il 15% (con un mese di preavviso), vittoria dopo venticinque mandati o, con l'agenda, alle seconde elezioni. Golpe e attentati stranieri contro il presidente aprono una crisi invece di chiudere la partita, e la CIA permette di sventarli.
 - **Sette consiglieri** con ritratti pixel-art e rapporti propri; la riunione di gabinetto prima di ogni decisione.
-- **Mondo persistente**: salvataggio automatico ogni mese nel browser, ripresa dalla schermata iniziale.
+- **Partite salvate**: quella in corso si salva da sola ogni mese; altre otto si conservano nel browser, e ciascuna si può esportare in un file, come copia o per continuare su un altro dispositivo.
+- **Installabile e senza rete**: dal menu del browser il gioco si installa come un'app, su computer e telefono. Alla prima visita scarica i suoi file (circa 30 MB, 5 compressi) e da lì funziona anche senza connessione.
 - **Musica e suoni** originali in stile scheda audio anni '90 (sintesi FM e General MIDI).
 
 ## Come si gioca
@@ -83,6 +88,7 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | **Z**, rotella | ingrandisci la mappa: mondo, regione, paese (trascinala per spostarti) |
 | **M** / **U** | musica / effetti sonori |
 | **F5** / **F9** | salva / ricarica la partita salvata (con conferma) |
+| **S** | partite salvate: Invio carica, **S** conserva nel posto scelto, **E** esporta, **I** importa, **Canc** elimina |
 | **Esc** | torna al menu iniziale |
 | **L** | italiano o inglese; anche con `?lang=it` o `?lang=en` nell'indirizzo |
 
@@ -120,6 +126,8 @@ npm test
 npm run typecheck
 ```
 
+A ogni push su `main` e a ogni pull request, GitHub rigenera gli scenari ed esegue tipi, test e build ([controlli.yml](.github/workflows/controlli.yml)). I 75 test che leggono i file del gioco originale lì si saltano, perché quei file non sono nel repository.
+
 `npm run taratura` simula molte partite senza interfaccia e riassume il comportamento del mondo (guerre, annessioni, atomiche, decisioni vere, notizie significative, fini della partita per causa) per livello di difficoltà; le opzioni sono in testa a `tools/taratura_ia.ts`.
 
 `npm run strategie` fa giocare presidenti automatici con strategie diverse (stare fermi, ripetere una mossa, minacciare sempre l'atomica, azzerare la difesa, governare con prudenza) e confronta popolarità, PIL, debito e fine della partita: nessuna scorciatoia deve rendere più del buon governo. Le opzioni sono in testa a `tools/strategie.ts`.
@@ -130,10 +138,10 @@ npm run typecheck
 
 | percorso | contenuto |
 |---|---|
-| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 243 test (280 in tutto) |
+| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 243 test (288 in tutto) |
 | `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo, sceneggiature (1990, 2008, 2026), eventi storici e stati che nascono |
 | `packages/ui` | lo schermo 640×480 a palette: framebuffer, dithering, font bitmap, finestre, carta |
-| `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`), audio, mappa, ritratti, scenari |
+| `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`), audio, mappa, ritratti, scenari, partite salvate e il service worker per giocare senza rete |
 | `data/` | `worldbook.sqlite`: il CIA World Factbook 1990–2026 normalizzato ([data/README.md](data/README.md)) |
 | `tools/` | strumenti Python: costruzione del database, esportazione degli scenari, carta, rilievo, ritratti, audio, reverse engineering |
 | `docs/` | [MODELLO.md](docs/MODELLO.md) (il modello di simulazione), [MOTORE.md](docs/MOTORE.md) (motore e architettura), [STATO.md](docs/STATO.md) (diario dei lavori) |
@@ -153,7 +161,7 @@ Il modello di simulazione è stato ricostruito studiando l'eseguibile di *Shadow
 
 ## Stato
 
-Il gioco è un **prototipo giocabile** completo nei sistemi principali. Fra i passi possibili: altri paesi giocabili oltre agli Stati Uniti, più salvataggi, un'app Android. Le scelte di modello ancora provvisorie sono segnate con ◇ in [MODELLO.md](docs/MODELLO.md); il diario completo è in [STATO.md](docs/STATO.md).
+Il gioco è un **prototipo giocabile** completo nei sistemi principali. Fra i passi possibili: altri paesi giocabili oltre agli Stati Uniti, un'app Android. Le scelte di modello ancora provvisorie sono segnate con ◇ in [MODELLO.md](docs/MODELLO.md); il diario completo è in [STATO.md](docs/STATO.md).
 
 ## Licenza
 

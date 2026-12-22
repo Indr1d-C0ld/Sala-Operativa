@@ -21,6 +21,8 @@ export interface Formati {
   data: Intl.DateTimeFormat;
   giornoMese: Intl.DateTimeFormat;
   dataBreve: Intl.DateTimeFormat;
+  /** Data e ora vere, nel fuso di chi gioca (quando una partita è stata salvata). */
+  dataOra: Intl.DateTimeFormat;
   regioni: Intl.DisplayNames;
 }
 
@@ -33,6 +35,7 @@ function formati(l: Lingua): Formati {
     data: new Intl.DateTimeFormat(loc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
     giornoMese: new Intl.DateTimeFormat(loc, { day: "2-digit", month: "2-digit", timeZone: "UTC" }),
     dataBreve: new Intl.DateTimeFormat(loc, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }),
+    dataOra: new Intl.DateTimeFormat(loc, { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
     regioni: new Intl.DisplayNames([l], { type: "region" }),
   };
 }

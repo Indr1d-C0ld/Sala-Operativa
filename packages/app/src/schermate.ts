@@ -510,7 +510,7 @@ export class Consiglieri implements Schermata {
 // ---------------------------------------------------------------------------------------------
 const RIGHE_AIUTO: (Cmd | "scorri" | "guida")[] = [
   "giorno", "mese", "scorri", "azioni", "bilancio", "consiglieri", "notizie", "guerre", "agenda", "vista", "colori", "rilievo", "zoom",
-  "salva", "carica", "musica", "suoni", "lingua", "guida", "indietro",
+  "salva", "carica", "partite", "musica", "suoni", "lingua", "guida", "indietro",
 ];
 
 export class Aiuto implements Schermata {
@@ -544,7 +544,7 @@ export class Aiuto implements Schermata {
       if (c !== "scorri") aree.add({ x: area.x, y, w: area.w, h: CELL_H }, () => this.esegui(c as Cmd | "guida"));
       y += CELL_H;
     }
-    y += 6;
+    y += 2;
     drawText(fb, font, { x: area.x + 6, y, w: area.w - 12, h: area.y + area.h - y - CELL_H - 10 }, t.spiegaLer, theme.textDim);
     bottoniADestra(aree, area.x + area.w - 4, area.y + area.h - CELL_H - 8, [[t.bottoni.chiudi, () => chiudi(this)]]);
   }

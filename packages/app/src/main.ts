@@ -13,6 +13,7 @@ import { loadMap } from "./mappa.js";
 import { SOUND_OF, SOUND_RANK, notizieVere, reportText } from "./notizie.js";
 import { Titolo, infoBarra } from "./partita.js";
 import { Aree, R, base, cima, pila } from "./pila.js";
+import { registraRete } from "./rete.js";
 import { carica as caricaRitratti } from "./ritratti.js";
 import { S, audio, fb, font, prendiSuono, theme } from "./stato.js";
 
@@ -255,4 +256,4 @@ base(new Titolo());
 aggiornaBarra();
 adatta();
 render();
-void loadMap().then(caricaRitratti).then(() => R.ridisegna(), () => undefined);
+void loadMap().then(caricaRitratti).then(() => R.ridisegna(), () => undefined).then(registraRete);

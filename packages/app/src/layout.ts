@@ -25,7 +25,7 @@ const SOTTO = MAP_Y + CARTA_H + 4;
 const ALTO_SOTTO = BARRA_BASSO.y - 4 - SOTTO;
 
 export const F = {
-  titolo: { x: 72, y: 30, w: 496, h: 420 },
+  titolo: { x: 72, y: 28, w: 496, h: 424 },
   schedaMappa: { x: 8, y: SOTTO, w: 220, h: ALTO_SOTTO },
   notizieMappa: { x: 236, y: SOTTO, w: 396, h: ALTO_SOTTO },
   elenco: { x: 8, y: 28, w: 264, h: 300 },
@@ -40,7 +40,8 @@ export const F = {
   posta: { x: 40, y: 40, w: 560, h: 400 },
   agenda: { x: 40, y: 48, w: 560, h: 372 },
   guerre: { x: 8, y: 28, w: 624, h: 422 },
-  aiuto: { x: 24, y: 28, w: 592, h: 422 },
+  aiuto: { x: 24, y: 28, w: 592, h: 424 },
+  partite: { x: 8, y: 28, w: 624, h: 422 },
   archivio: { x: 8, y: 28, w: 624, h: 422 },
   guida: { x: 72, y: 90, w: 496, h: 250 },
 } satisfies Record<string, Rett>;
@@ -60,3 +61,5 @@ export const COLONNE_AZIONE = Math.floor((Math.floor(interno(F.menu).w / 2) - 12
 export const COLONNE_VOCE_BILANCIO = 21;
 /** Colonne per il nome nell'elenco dei paesi (il PIL occupa le ultime 12 più uno spazio). */
 export const COLONNE_NOME_ELENCO = Math.floor(interno(F.elenco).w / CELL_W) - 13;
+/** Colonne dell'elenco delle partite: posto, data di gioco, inizio, difficoltà, popolarità, salvata il. */
+export const COLONNE_PARTITE = [10, 13, 8, 13, 13, 18] as const;

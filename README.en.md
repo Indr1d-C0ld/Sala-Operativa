@@ -2,6 +2,8 @@
 
 *[Versione italiana](README.md)*
 
+[![Checks](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml/badge.svg)](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml)
+
 **A pixel-art geopolitical simulation, from 1990 to 2026.** You are the President of the United States, governing a world of more than two hundred countries built on real data from the CIA World Factbook: diplomacy, covert operations, wars, the federal budget, elections and nuclear crises. Each game starts from the year you choose and can stay true to history or drift toward an alternate world.
 
 The game is in **English and Italian** and is inspired by *Shadow President* (D.C. True, 1993), whose simulation model was reconstructed through reverse engineering for study purposes. The name, graphics, sounds and texts are original, and nothing from the original game is distributed.
@@ -15,7 +17,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | | |
 |---|---|
 | ![Start screen](docs/immagini/en/titolo.png) | ![World map with the latest news](docs/immagini/en/mappa.png) |
-| **New game**: starting year, world seed, historical drift, elections and disasters; L switches language (older screenshot: difficulty, scripted history, agenda and war pace are new) | **The situation room**: political map by ideology and news from the world |
+| **New game**: starting year, world seed, difficulty, scripted history, drift, elections, disasters, agenda and war pace; L switches language | **The situation room**: political map by ideology and news from the world |
 | ![Region view](docs/immagini/en/regione.png) | ![Cabinet meeting](docs/immagini/en/gabinetto.png) |
 | **Region view**: the zoomed pixel-art relief of Europe, with Germany selected | **Cabinet meeting**: the advisors' opinions before sending a peace envoy to Moscow |
 | ![Year-end report](docs/immagini/en/rapporto-anno.png) | ![War room](docs/immagini/en/sala-guerra.png) |
@@ -26,6 +28,8 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | **Ties with us**: friends in green, hostile countries in red | **A world that remembers**: the Secretary of State says what a country remembers about us |
 | ![The Gulf crisis: Kuwait is occupied](docs/immagini/en/storia.png) | ![The world at the end of 1993](docs/immagini/en/mappa-1993.png) |
 | **History asks for a choice**: September 1990, Kuwait is occupied; coalition, sanctions or a fait accompli | **A world that changes shape**: in 1993 the USSR and Yugoslavia are gone; the padlock marks an occupied country |
+| ![Saved games](docs/immagini/en/partite.png) | |
+| **Saved games**: the current game and eight slots, to load, export to a file or import from one | |
 
 ![A diplomatic proposal](docs/immagini/en/proposta.png)
 
@@ -50,7 +54,8 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 - **Countries that are born, fall and rise again**: 27 new states redraw the map. A conquered country stays occupied: its resistance wears the occupier down and may set it free.
 - **Wars with a front line** that moves both ways, an aim (territory, regime change, conquest, liberation), supply lines, reinforcements and truces.
 - **Nuclear weapons, unrest and disasters**, the federal budget (spending tracks GDP, debt bears interest, a gutted defense drives allies away), approval, elections every four years, seven advisors and the cabinet meeting. Below 15% approval you risk removal, with a month's warning; foreign coups and assassination attempts against the president open a crisis instead of ending the game, and the CIA lets you foil them.
-- **Saves stay in your browser**: one game per browser, saved every month and resumed from the start screen.
+- **Saved games**: the current one saves itself every month; eight more can be kept in the browser, and each can be exported to a file, as a copy or to carry on with another device.
+- **Installable and playable offline**: install it as an app from the browser menu, on a computer or a phone. On the first visit it downloads its files (about 30 MB, 5 compressed) and from then on it works without a connection.
 
 ## How to play
 
@@ -70,6 +75,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | **Z**, mouse wheel | zoom the map: world, region, country (drag to move) |
 | **M** / **U** | music / sound effects |
 | **F5** / **F9** | save / reload the saved game (with confirmation) |
+| **S** | saved games: Enter loads, **S** keeps the game in the chosen slot, **E** exports, **I** imports, **Del** deletes |
 | **Esc** | back to the start menu |
 | **L** | English or Italian; also `?lang=en` or `?lang=it` in the address |
 
@@ -99,7 +105,7 @@ npm run scenari
 npm run dev
 ```
 
-The game opens at http://localhost:5173. `npm run scenari` builds the starting packages for the 37 years (about 20 MB) from the Factbook database in the repository; `npm run build` produces the static version in `packages/app/dist/`; `npm test` and `npm run typecheck` check everything.
+The game opens at http://localhost:5173. `npm run scenari` builds the starting packages for the 37 years (about 20 MB) from the Factbook database in the repository; `npm run build` produces the static version in `packages/app/dist/`; `npm test` and `npm run typecheck` check everything. GitHub runs scenarios, types, tests and build on every push to `main` and on every pull request ([controlli.yml](.github/workflows/controlli.yml)); the 75 tests that read the original game's files are skipped there, because those files are not in the repository.
 
 ## Documentation
 

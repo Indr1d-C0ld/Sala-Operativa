@@ -77,6 +77,8 @@ La base tecnica è solida: una partita salvata e ripresa dà lo stesso risultato
 - CI su GitHub con test, tipi e build.
 - Più avanti, altri paesi giocabili: serve prima il bilancio della fase 1.
 
+*Fatta il 22 dicembre 2026, salvo gli altri paesi giocabili: vedi [MOTORE.md](MOTORE.md), "Partite salvate, gioco senza rete e controlli".*
+
 ## Dati delle prove
 
 | Strategia | 1990 | 2026 |

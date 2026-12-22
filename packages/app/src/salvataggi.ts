@@ -1,10 +1,11 @@
 /**
- * Salvataggi nel browser (localStorage). Il salvataggio registra la versione degli scenari: i
+ * La partita in corso, salvata nel browser (localStorage), e il formato di tutte le partite salvate:
+ * quelle conservate nei posti (archivio.ts) e quelle su file sono uguali a questa. Il salvataggio registra la versione degli scenari: i
  * codici dei paesi nell'ordine del pacchetto, perché la partita usa gli indici dei paesi e dopo un
  * aggiornamento del sito gli indici potrebbero non coincidere più. Gli errori sono distinti, così
  * il giocatore sa che cosa è successo.
  */
-import type { ScenarioPack, Simulation } from "@melchior/core";
+import { DIFFICULTIES, Simulation, type Difficulty, type Rules, type ScenarioPack } from "@melchior/core";
 import type { Setup } from "./stato.js";
 
 const SAVE_KEY = "melchior-partita";
@@ -23,6 +24,8 @@ export type ErroreCaricamento =
   | "scenario"         // lo scenario dell'anno non c'è sul server
   | "rete"             // rete o server non raggiungibili
   | "incompatibile"    // salvataggio fatto con un'altra versione degli scenari
+  | "file"             // il file scelto non è una partita di Sala Operativa
+  | "archivio"         // l'archivio delle partite conservate non è disponibile o è pieno
   | "interno";         // errore inatteso nel ricostruire la partita
 
 export class ErroreGioco extends Error {
@@ -50,6 +53,29 @@ export function compatibile(g: SavedGame, p: ScenarioPack): boolean {
   return cs.length === p.countries.length && cs.every((c, i) => c.key === p.countries[i]?.code);
 }
 
+const oggetto = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const intero = (x: unknown, da: number, a: number): x is number => Number.isInteger(x) && (x as number) >= da && (x as number) <= a;
+
+/**
+ * Controlla la forma di una partita letta dal browser o da un file e ne tiene solo i campi noti.
+ * Lancia un errore se non è una partita di Sala Operativa.
+ */
+export function controlla(x: unknown): SavedGame {
+  if (!oggetto(x) || (x["version"] !== 1 && x["version"] !== 2)) throw new Error("versione");
+  const { setup: s, snapshot: n, scenario } = x;
+  if (!oggetto(s) || !intero(s["year"], 1990, 2026) || !intero(s["seed"], 0, Number.MAX_SAFE_INTEGER) || !intero(s["drift"], 0, 4)) throw new Error("scelte");
+  if (!oggetto(n) || !intero(n["day"], 7305, 200_000) || !Number.isFinite(n["rng"]) || !Array.isArray(n["reports"]) || !Array.isArray(n["queue"])) throw new Error("stato");
+  const w = n["world"];
+  if (!oggetto(w) || !["regions", "regionState", "neighbours", "donors", "teamLeaders"].every((k) => Array.isArray(w[k])) || !oggetto(w["totals"])) throw new Error("mondo");
+  const paesi = w["countries"];
+  if (!Array.isArray(paesi) || !paesi.length || !paesi.every((c) => oggetto(c) && typeof c["key"] === "string")) throw new Error("paesi");
+  if (!intero(n["player"], -1, paesi.length - 1)) throw new Error("giocatore");
+  const setup: Setup = { year: s["year"], seed: s["seed"], drift: s["drift"], elections: s["elections"] !== false };
+  for (const k of ["disasters", "storia", "agenda", "classicWarTick"] as const) if (typeof s[k] === "boolean") setup[k] = s[k];
+  if (DIFFICULTIES.includes(s["difficulty"] as Difficulty)) setup.difficulty = s["difficulty"] as Difficulty;
+  return { version: x["version"], setup, ...(typeof scenario === "string" ? { scenario } : {}), snapshot: n as unknown as SavedGame["snapshot"] };
+}
+
 /** Legge il salvataggio; null se non c'è, ErroreGioco("illeggibile") se è rovinato. */
 export function leggiSalvataggio(): SavedGame | null {
   let raw: string | null;
@@ -60,9 +86,7 @@ export function leggiSalvataggio(): SavedGame | null {
   }
   if (!raw) return null;
   try {
-    const g = JSON.parse(raw) as SavedGame;
-    if ((g?.version !== 1 && g?.version !== 2) || !g.snapshot?.world?.countries || !g.setup) throw new Error();
-    return g;
+    return controlla(JSON.parse(raw));
   } catch {
     throw new ErroreGioco("illeggibile");
   }
@@ -77,15 +101,71 @@ export function giornoSalvato(): number | null {
   }
 }
 
-/** Salva la partita (le notizie più vecchie si scartano per stare nello spazio). Restituisce l'esito. */
-export function scriviSalvataggio(sim: Simulation, setup: Setup, pack: ScenarioPack): boolean {
+/** La partita com'è adesso, pronta da salvare (le notizie più vecchie si scartano per stare nello spazio). */
+export function fotografa(sim: Simulation, setup: Setup, pack: ScenarioPack): SavedGame {
   const snapshot = sim.save();
   snapshot.reports = snapshot.reports.filter((r) => r.key !== "endOfMonth").slice(-300);
+  return { version: 2, setup, scenario: impronta(pack), snapshot };
+}
+
+/** Scrive la partita in corso nel browser. Restituisce l'esito. */
+export function scriviSalvataggio(g: SavedGame): boolean {
   try {
-    const g: SavedGame = { version: 2, setup, scenario: impronta(pack), snapshot };
     localStorage.setItem(SAVE_KEY, JSON.stringify(g));
     return true;
   } catch {
     return false;
+  }
+}
+
+/** Quello che l'elenco delle partite mostra senza rileggere tutto il salvataggio. */
+export interface Scheda {
+  /** Data di gioco (giorni dal 1970) e momento vero del salvataggio (ms). */
+  giorno: number;
+  salvata: number;
+  anno: number;
+  difficolta: Difficulty;
+  popolarita: number | null;
+  finita: boolean;
+  /** Impronta dello stato: due copie della stessa partita allo stesso punto hanno la stessa firma. */
+  firma: string;
+}
+
+export function schedaDi(g: SavedGame, salvata: number): Scheda {
+  const n = g.snapshot;
+  let h = 0x811c9dc5;
+  const testo = JSON.stringify([g.setup.year, g.setup.seed, n.day, n.rng, n.world, n.budget, n.capital, n.pending]);
+  for (let k = 0; k < testo.length; k++) h = Math.imul(h ^ testo.charCodeAt(k), 0x01000193) >>> 0;
+  return {
+    giorno: n.day, salvata, anno: g.setup.year, difficolta: g.setup.difficulty ?? "historical",
+    popolarita: n.budget ? Math.round(n.budget.popularity) : null, finita: !!n.gameOver, firma: h.toString(16),
+  };
+}
+
+// ---- file ----
+/** Oltre questa misura un file non è una partita (una vera pesa mezzo megabyte). */
+export const FILE_MASSIMO = 20_000_000;
+const FORMATO = "sala-operativa";
+
+export const nomeFile = (g: SavedGame): string =>
+  `sala-operativa-${g.setup.year}-${new Date(g.snapshot.day * 86_400_000).toISOString().slice(0, 10)}.json`;
+
+export const inFile = (g: SavedGame): string => JSON.stringify({ formato: FORMATO, ...g });
+
+/**
+ * Legge una partita da un file. Un file può venire da chiunque: oltre alla forma si prova a
+ * ricostruire la partita e a farla avanzare di un giorno, su una copia. ErroreGioco("file") se non va.
+ */
+export function daFile(testo: string, rules: Rules): SavedGame {
+  try {
+    const x: unknown = JSON.parse(testo);
+    if (!oggetto(x) || x["formato"] !== FORMATO) throw new Error("formato");
+    const g = controlla(x);
+    const sim = Simulation.load(g.snapshot, rules);
+    if (!sim.pending && !sim.gameOver) sim.advanceDay();
+    if (!sim.world.countries.every((c) => Number.isFinite(c.econPower) && Number.isFinite(c.population))) throw new Error("valori");
+    return g;
+  } catch (e) {
+    throw new ErroreGioco("file", String(e));
   }
 }

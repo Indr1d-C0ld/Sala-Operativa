@@ -52,7 +52,7 @@ melchior-shadow/
   re/, docs/                reverse engineering e documentazione (fuori dalle build)
 ```
 
-- **Strumenti:** npm workspaces, Vite per il gioco, Vitest per i test, ESLint e Prettier. Salvataggi in IndexedDB nel browser e in file esportabili.
+- **Strumenti:** npm workspaces, Vite per il gioco, Vitest per i test, ESLint e Prettier. La partita in corso sta in `localStorage`, le altre otto in IndexedDB; tutte si esportano in un file JSON.
 - **Simulazione:** il motore avanza per giorni. Gli eventi vengono letti dalla coda in ordine di data, poi girano i cicli di fine mese e fine anno. Lo stato è serializzabile per intero, così salvataggi e replay sono gratuiti.
 - **Prestazioni:** 200 paesi × un centinaio di campi per pochi cicli al mese sono un carico trascurabile anche su un telefono.
 - **Fedeltà come opzione:** un profilo di regole "classico" riproduce l'originale, compresi i difetti che danno carattere; un profilo "nuovo" applica le correzioni proposte in [MODELLO.md](MODELLO.md).
@@ -100,3 +100,10 @@ melchior-shadow/
    Le musiche sono loop esatti: la coda che supera l'ultima battuta si somma all'inizio. I livelli sono equilibrati: loudness momentanea di picco −14 dBFS per gli eventi, da −18 a −24 per l'interfaccia, −20 dBFS RMS per le musiche, picco sempre sotto −1 dBFS. Lo script scrive Vorbis mono a 44,1 kHz (`ffmpeg`, qualità 4) e lascia MIDI e WAV in `data/sources/audio/`. Il rumore usa un seme per nome, quindi `python3 tools/build_audio.py <nome>` rifà un solo file identico.
 
 La grafica pixel-art (ritratti dei consiglieri, icone, mappa, elementi d'interfaccia) si genera con PixelLab, riducendo poi i colori alla palette del gioco.
+
+## Partite salvate, gioco senza rete e controlli
+
+- **Un solo formato** (`packages/app/src/salvataggi.ts`): la partita in corso, quelle conservate e i file hanno la stessa forma, `SavedGame`. `controlla` ne verifica i campi e tiene solo le scelte note. Per un file, `daFile` ricostruisce anche la partita e la fa avanzare di un giorno su una copia, prima di accettarla.
+- **Archivio** (`archivio.ts`): otto posti in IndexedDB, con le schede dell'elenco separate dalle partite e scritte nella stessa transazione. La `firma` di una scheda dice se la partita in corso è già conservata: se non lo è, una nuova partita o un caricamento propongono di conservarla.
+- **Senza rete** (`sw.js`, `rete.ts`, `vite.config.ts`): la build scrive nel service worker l'elenco dei file con l'impronta SHA-256. Il gioco e la carta si scaricano all'installazione, scenari e musica subito dopo in secondo piano (non con il risparmio dati). Nella cache ogni file sta sotto percorso e impronta, quindi una versione nuova riscarica solo ciò che è cambiato e un file inatteso non entra. La versione nuova aspetta che il giocatore la scelga nella schermata iniziale, o che il gioco venga chiuso. `version.json` passa sempre dalla rete. In sviluppo il service worker non si registra: si prova con `npm run build` e il server `build` di `.claude/launch.json` (porta 4173).
+- **Controlli su GitHub** (`.github/workflows/controlli.yml`): scenari, tipi, test e build a ogni push su `main` e a ogni pull request, con le azioni fissate per commit e permessi di sola lettura.

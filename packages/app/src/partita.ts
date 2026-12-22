@@ -5,14 +5,16 @@
 import { ADVISORS, DIFFICULTIES, alliancesOf, newsLevel, occupationOf, opinion, teamLeader, warOf, type Simulation } from "@melchior/core";
 import { classicRules, sceneggiature } from "@melchior/data";
 import { CELL_H, CELL_W, HEIGHT, RAMP, WIDTH, drawGauge, drawList, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
-import { avanzaGiorno, avanzaMese, chiediRicarica, comando, loadSaved, newGame, riprendi, salva, savedGameDay, tornaAlTitolo } from "./gioco.js";
+import { avanzaGiorno, avanzaMese, chiediRicarica, comando, lasciandoLaPartita, loadSaved, newGame, riprendi, salva, savedGameDay, tornaAlTitolo } from "./gioco.js";
 import type { Cmd } from "./input.js";
 import { COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_VALORE_TITOLO, F, MAP_Y } from "./layout.js";
 import { M, MAP_STYLE, centerOn, disegnaCarta, disegnaTensioni, paeseSotto, rapporto, setZoom, trascina } from "./mappa.js";
 import { dataNotizia, nomeAlleanza, reportText } from "./notizie.js";
 import { R, apri, type Aree, type Schermata } from "./pila.js";
 import { AgendaPresidenziale, SalaGuerra } from "./finestre.js";
-import { Archivio, Bilancio, Consiglieri, Dialogo, MenuAzioni } from "./schermate.js";
+import { Partite } from "./partite.js";
+import { aggiorna, rete } from "./rete.js";
+import { Archivio, Bilancio, Consiglieri, MenuAzioni } from "./schermate.js";
 import {
   DRIFT_LEVELS, S, completaSetup, fb, font, ideologyName, money, nomeBreve, num, pct, randomSeed, regionName, scelto, theme, ui,
 } from "./stato.js";
@@ -125,7 +127,10 @@ export class Partita implements Schermata {
     else if (c === "zoom" && S.view === "mappa") setZoom((M.zoom + 1) % 3, R.ridisegna);
     else if (c === "salva") salva(true);
     else if (c === "carica") chiediRicarica();
-    else if (c === "indietro") tornaAlTitolo();
+    else if (c === "partite") {
+      apri(new Partite());
+      ui("apri");
+    } else if (c === "indietro") tornaAlTitolo();
   }
 
   tap(x: number, y: number): void {
@@ -358,28 +363,26 @@ export class Titolo implements Schermata {
       const saved = savedGameDay();
       if (saved !== null) out.push([fill(t.continua, { data: S.f.dataBreve.format(new Date(saved * 86_400_000)) }), () => void loadSaved()]);
     }
+    out.push([t.partiteTitolo, () => this.partite()]);
+    if (rete.nuovaVersione) out.push([t.aggiorna, () => aggiorna()]);
     return out;
   }
 
-  private inizia(): void {
-    const saved = savedGameDay();
-    if (saved === null) {
-      void newGame(completaSetup(S.setup));
-      return;
-    }
-    // una partita salvata non si perde senza conferma
+  private partite(): void {
+    apri(new Partite());
     ui("apri");
-    apri(new Dialogo({
-      titolo: () => S.testi.nuovaTitolo,
-      righe: () => [{ t: fill(S.testi.nuovaTesto, { data: S.f.dataBreve.format(new Date(saved * 86_400_000)) }) }],
-      scelte: () => S.testi.scelteNuova,
-      scelta: 1,
-      conferma: (k) => {
-        if (k === 0) void newGame(completaSetup(S.setup));
-        else ui("chiudi");
-      },
-      annulla: () => ui("chiudi"),
-    }));
+  }
+
+  /** Nota sotto le voci: dove sta la partita, e se il gioco è pronto anche senza rete. */
+  private nota(): string {
+    const t = S.testi;
+    if (rete.pronta) return t.notaSenzaRete;
+    return rete.scaricati === null ? t.notaSalvataggio : fill(t.notaScarico, { p: String(rete.scaricati) });
+  }
+
+  /** Una nuova partita prende il posto di quella in corso: prima si propone di conservarla. */
+  private inizia(): void {
+    void lasciandoLaPartita(() => void newGame(completaSetup(S.setup)));
   }
 
   private regola(step: number, row = this.row): void {
@@ -415,6 +418,7 @@ export class Titolo implements Schermata {
       if (this.row < n) this.row = n;
       else this.azioni()[this.row - n]?.[1]();
     } else if (c === "carica") void loadSaved();
+    else if (c === "partite") this.partite();
     else if (c === "indietro" && S.sim && !S.sim.gameOver) riprendi();
   }
 
@@ -493,20 +497,21 @@ export class Titolo implements Schermata {
     drawText(fb, font, { x: area.x + 16, y, w: area.w - 32 }, this.spiegazione(), theme.textDim, { maxLines: 3 });
     // le partite non vanno sul server: ciascuno ha la sua, nel proprio browser
     const azioni = this.azioni();
-    y = area.y + area.h - (CELL_H + 8) * azioni.length - CELL_H - 10;
-    center(t.notaSalvataggio, theme.textDim);
-    y += 6;
+    const passo = CELL_H + 6;
+    y = area.y + area.h - passo * azioni.length - CELL_H - 8;
+    center(this.nota(), theme.textDim);
+    y += 4;
     azioni.forEach(([label, on], k) => {
       const row = VOCI_TITOLO.length + k;
       const sel = this.row === row;
       if (sel) fb.fillRect(area.x + 8, y - 2, area.w - 16, CELL_H + 4, theme.selection);
       drawText(fb, font, { x: area.x + 8, y, w: area.w - 16 }, sel ? `► ${label} ◄` : label, sel ? theme.textHighlight : theme.text,
         { align: "center", mode: "ellipsis" });
-      aree.add({ x: area.x, y: y - 4, w: area.w, h: CELL_H + 8 }, () => {
+      aree.add({ x: area.x, y: y - 3, w: area.w, h: passo }, () => {
         this.row = row;
         on();
       });
-      y += CELL_H + 8;
+      y += passo;
     });
   }
 }

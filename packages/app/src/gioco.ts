@@ -16,7 +16,7 @@ import { plurale } from "./i18n.js";
 import { carica as caricaRitratti } from "./ritratti.js";
 import { R, apri, base, chiudi, cima, pila, type Schermata } from "./pila.js";
 import {
-  ErroreGioco, compatibile, giornoSalvato, leggiSalvataggio, scriviSalvataggio, type ErroreCaricamento,
+  ErroreGioco, compatibile, fotografa, giornoSalvato, leggiSalvataggio, schedaDi, scriviSalvataggio, type ErroreCaricamento, type SavedGame, type Scheda,
 } from "./salvataggi.js";
 import {
   DRIFT_LEVELS, S, audio, completaSetup, computeNames, nomeBreve, np, num, pct, setLingua, sortCountries, ui, type Setup,
@@ -25,6 +25,7 @@ import { fill } from "./testo.js";
 import { Dialogo, Fine, Guida, Aiuto } from "./schermate.js";
 import { Posta, Rapporto } from "./finestre.js";
 import { Caricamento, Partita, Titolo } from "./partita.js";
+import { elencoPosti, leggiPosto, scriviPosto } from "./archivio.js";
 
 export const partita = new Partita();
 
@@ -40,7 +41,7 @@ export function savedGameDay(): number | null {
 export function salva(avviso: boolean): boolean {
   const { sim, pack } = S;
   if (!sim || !pack) return false;
-  const ok = scriviSalvataggio(sim, S.setup, pack);
+  const ok = scriviSalvataggio(fotografa(sim, S.setup, pack));
   S.saveFailed = !ok;
   if (ok) savedDay = sim.day;
   if (!ok || avviso) {
@@ -49,6 +50,66 @@ export function salva(avviso: boolean): boolean {
   }
   if (avviso) ui(ok ? "salvataggio" : "rifiuto");
   return ok;
+}
+
+/** La partita in corso: quella in memoria o, se non c'è, quella salvata nel browser. */
+export function partitaAttuale(): SavedGame | null {
+  const { sim, pack } = S;
+  if (sim && pack) return fotografa(sim, S.setup, pack);
+  try {
+    return leggiSalvataggio();
+  } catch {
+    return null;
+  }
+}
+
+/** Mostra un errore nella barra in basso, senza cambiare schermata. */
+export function avvisaErrore(e: unknown): void {
+  if (!(e instanceof ErroreGioco)) console.error(e);
+  S.notice = messaggioErrore(e instanceof ErroreGioco ? e.tipo : "interno");
+  R.annuncia(S.notice);
+  ui("rifiuto");
+  R.ridisegna();
+}
+
+/**
+ * Prima di prendere il posto della partita in corso (nuova partita, partita conservata): se non è
+ * fra quelle conservate, si propone di conservarla nel primo posto libero.
+ */
+export async function lasciandoLaPartita(poi: () => void): Promise<void> {
+  const g = partitaAttuale();
+  if (!g || g.snapshot.gameOver) return poi();
+  let posti: (Scheda | undefined)[] = [];
+  try {
+    posti = await elencoPosti();
+  } catch {
+    // senza archivio resta la scelta fra proseguire e annullare
+  }
+  const firma = schedaDi(g, 0).firma;
+  if (posti.some((s) => s?.firma === firma)) return poi();
+  const libero = posti.findIndex((s) => !s);
+  const conserva = libero >= 0;
+  ui("apri");
+  apri(new Dialogo({
+    titolo: () => S.testi.nuovaTitolo,
+    righe: () => [
+      { t: fill(S.testi.nuovaTesto, { data: S.f.dataBreve.format(new Date(g.snapshot.day * 86_400_000)) }) },
+      ...(conserva ? [] : [{ t: S.testi.nuovaSenzaPosto, tenue: true }]),
+    ],
+    scelte: () => {
+      const [si = "", no = "", annulla = ""] = S.testi.scelteNuova;
+      return conserva ? [fill(si, { n: String(libero + 1) }), no, annulla] : [no, annulla];
+    },
+    scelta: conserva ? 0 : 1,
+    conferma: (k) => {
+      const scelta = conserva ? k : k + 1;
+      if (scelta === 0) void scriviPosto(libero, g).then(poi, avvisaErrore);
+      else if (scelta === 1) poi();
+      else ui("chiudi");
+    },
+    annulla: () => ui("chiudi"),
+  }));
+  R.ridisegna();
 }
 
 // ---- caricamento ----
@@ -169,6 +230,23 @@ export async function loadSaved(): Promise<void> {
     R.ridisegna();
     return;
   }
+  await apriPartita(g);
+}
+
+/** Apre una partita conservata, che diventa quella in corso. */
+export async function caricaPosto(k: number): Promise<void> {
+  let g: SavedGame;
+  try {
+    g = await leggiPosto(k);
+  } catch (e) {
+    avvisaErrore(e);
+    return;
+  }
+  if (await apriPartita(g)) salva(false);
+}
+
+async function apriPartita(g: SavedGame): Promise<boolean> {
+  let aperta = false;
   base(new Caricamento());
   R.ridisegna();
   try {
@@ -196,10 +274,12 @@ export async function loadSaved(): Promise<void> {
     S.sim = sim;
     S.setup = setup;
     dopoIlCaricamento();
+    aperta = true;
   } catch (e) {
     fallito(e, g.setup.year);
   }
   R.ridisegna();
+  return aperta;
 }
 
 const GUIDA_KEY = "melchior-guida";

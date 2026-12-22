@@ -400,7 +400,7 @@
   "no": "no",
   "inizia": "Begin the presidency",
   "continua": "Continue the saved game ({data})",
-  "aiutoTitolo": "↑↓ item  ←→ change  R new seed  Enter confirm  H help  M music",
+  "aiutoTitolo": "↑↓ item  ←→ change  R new seed  S saves  Enter confirm  H help",
   "salvato": "Game saved.",
   "salvataggioFallito": "Cannot save: browser storage is full or blocked.",
   "paeseConquistato": "The United States has been conquered. Game over.",
@@ -465,17 +465,20 @@
     "scenario": "The {anno} scenario was not found on the server.",
     "rete": "Network unavailable: try again shortly.",
     "incompatibile": "The saved game is from an older version and cannot be loaded.",
-    "interno": "Unexpected error while preparing the game."
+    "interno": "Unexpected error while preparing the game.",
+    "file": "This file is not a Sala Operativa game, or it is damaged.",
+    "archivio": "The browser does not allow keeping games, or storage is full."
   },
   "nonSalvata": "NOT SAVED",
   "barraGiorno": "Space day",
   "barraMese": "Enter month",
   "zoomEtichetta": "Zoom: {z}",
   "tornaPartita": "Back to the current game ({data})",
-  "nuovaTitolo": "Replace the saved game?",
-  "nuovaTesto": "The saved game (at {data}) will be deleted.",
+  "nuovaTitolo": "Keep the current game?",
+  "nuovaTesto": "The game at {data} is not among the ones you kept: if you go on, it is lost.",
   "scelteNuova": [
-    "New game",
+    "Keep it in slot {n} and go on",
+    "Go on without keeping it",
     "Cancel"
   ],
   "ricaricaTitolo": "Reload the saved game?",
@@ -522,7 +525,13 @@
     "conferma": "Confirm",
     "tutteSi": "Accept all",
     "tutteNo": "Refuse all",
-    "avanzaSvolta": "Advance to the turning point"
+    "avanzaSvolta": "Advance to the turning point",
+    "carica": "Load",
+    "salvaQui": "Save here",
+    "esporta": "Export",
+    "importa": "Import",
+    "elimina": "Delete",
+    "sostituisci": "Replace"
   },
   "aiutoTitoloFinestra": "Commands",
   "aiutoAiuto": "Click or tap a command to run it  Esc close",
@@ -606,6 +615,10 @@
     "agenda": [
       "O",
       "Presidential agenda: goals and score"
+    ],
+    "partite": [
+      "S",
+      "Saved games: keep, export, import"
     ]
   },
   "spiegaLer": "LER: a government's grip on its country (if it falls: unrest, coups). Approval: the voters' support; below 30% the election is at risk.",
@@ -649,6 +662,10 @@
     {
       "titolo": "Crises, wars and agenda",
       "testo": "Enter stops on the first day of a crisis. Minor news stays in the archive (N, then F to filter it). W opens the war room: troops, strength and losses of every war, and the command to advance to the next turning point. With the presidential agenda, O shows the goals of the term. Every New Year brings the report on the year just closed."
+    },
+    {
+      "titolo": "Saved games and offline play",
+      "testo": "The current game saves itself. With S you can keep others in eight slots and turn them into files, to have a copy or to carry on with another device. The game can also be installed, from the browser menu: when the start screen says so, it works offline."
     }
   ],
   "barra": {
@@ -1278,5 +1295,32 @@
     "noTroops": "No reserve troops left at home.",
     "inactive": "A decision is needed first."
   },
-  "treguaFirmata": "Truce signed."
+  "treguaFirmata": "Truce signed.",
+  "nuovaSenzaPosto": "There is no free slot to keep it: free one, or export it to a file, from the saved games.",
+  "annulla": "Cancel",
+  "partiteTitolo": "Saved games",
+  "aiutoPartite": "↑↓ row  Enter load  S save here  E export  I import  Del delete",
+  "colonnePartite": [
+    "Slot",
+    "Date",
+    "Start",
+    "Difficulty",
+    "Approval",
+    "Saved on"
+  ],
+  "partitaInCorso": "Current",
+  "partitaFinita": "over",
+  "libero": "free",
+  "spiegaPartite": "Games stay in this browser. Export turns one into a file, to keep as a copy or to move to another device with Import.",
+  "postoLibero": "There is no game here.",
+  "nessunPosto": "No free slot: delete a game before importing.",
+  "nonEliminabile": "The current game cannot be deleted: a new one replaces it.",
+  "conservata": "Game kept in slot {n}.",
+  "importata": "Game imported into slot {n}: Enter to load it.",
+  "esportata": "File ready: {file}",
+  "sostituirePosto": "Slot {n} holds a game at {data}. Replace it?",
+  "eliminarePosto": "Delete the game in slot {n}, at {data}? This cannot be undone.",
+  "aggiorna": "New version of the game: update",
+  "notaSenzaRete": "Games in this browser · playable offline",
+  "notaScarico": "Games in this browser · getting ready for offline: {p}%"
 }

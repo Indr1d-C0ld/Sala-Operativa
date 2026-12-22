@@ -400,7 +400,7 @@
   "no": "no",
   "inizia": "Inizia la presidenza",
   "continua": "Continua la partita salvata ({data})",
-  "aiutoTitolo": "↑↓ voce  ←→ cambia  R nuovo seme  Invio conferma  H aiuto  M musica",
+  "aiutoTitolo": "↑↓ voce  ←→ cambia  R nuovo seme  S partite  Invio conferma  H aiuto",
   "salvato": "Partita salvata.",
   "salvataggioFallito": "Impossibile salvare: lo spazio del browser è pieno o bloccato.",
   "paeseConquistato": "Gli Stati Uniti sono stati conquistati. Fine della partita.",
@@ -465,17 +465,20 @@
     "scenario": "Scenario del {anno} non trovato sul server.",
     "rete": "Rete non disponibile: riprova fra poco.",
     "incompatibile": "Il salvataggio è di una versione precedente e non si può caricare.",
-    "interno": "Errore inatteso nel preparare la partita."
+    "interno": "Errore inatteso nel preparare la partita.",
+    "file": "Questo file non è una partita di Sala Operativa, o è rovinato.",
+    "archivio": "Il browser non permette di conservare partite, o lo spazio è finito."
   },
   "nonSalvata": "NON SALVATA",
   "barraGiorno": "Spazio giorno",
   "barraMese": "Invio mese",
   "zoomEtichetta": "Zoom: {z}",
   "tornaPartita": "Torna alla partita in corso ({data})",
-  "nuovaTitolo": "Sostituire la partita salvata?",
-  "nuovaTesto": "La partita salvata (al {data}) verrà cancellata.",
+  "nuovaTitolo": "Conservare la partita in corso?",
+  "nuovaTesto": "La partita al {data} non è fra quelle conservate: proseguendo si perde.",
   "scelteNuova": [
-    "Nuova partita",
+    "Conservala al posto {n} e prosegui",
+    "Prosegui senza conservarla",
     "Annulla"
   ],
   "ricaricaTitolo": "Ricaricare la partita salvata?",
@@ -522,7 +525,13 @@
     "conferma": "Conferma",
     "tutteSi": "Accetta tutte",
     "tutteNo": "Respingi tutte",
-    "avanzaSvolta": "Avanza fino alla svolta"
+    "avanzaSvolta": "Avanza fino alla svolta",
+    "carica": "Carica",
+    "salvaQui": "Salva qui",
+    "esporta": "Esporta",
+    "importa": "Importa",
+    "elimina": "Elimina",
+    "sostituisci": "Sostituisci"
   },
   "aiutoTitoloFinestra": "Comandi",
   "aiutoAiuto": "Clic o tocco su un comando per eseguirlo  Esc chiudi",
@@ -606,6 +615,10 @@
     "agenda": [
       "O",
       "Agenda presidenziale: obiettivi e punteggio"
+    ],
+    "partite": [
+      "S",
+      "Partite salvate: conserva, esporta, importa"
     ]
   },
   "spiegaLer": "LER: la presa di un governo sul paese (se scende: disordini, golpe). Popolarità: consenso degli elettori; sotto il 30% il voto è a rischio.",
@@ -649,6 +662,10 @@
     {
       "titolo": "Crisi, guerre e agenda",
       "testo": "Invio si ferma al primo giorno di crisi. Le notizie minori restano nell'archivio (N, poi F per filtrarle). W apre la sala della guerra: truppe, forza e perdite di ogni guerra, e il comando per avanzare fino alla prossima svolta. Con l'agenda presidenziale, O mostra gli obiettivi del mandato. A ogni capodanno arriva il rapporto sull'anno chiuso."
+    },
+    {
+      "titolo": "Partite salvate e gioco senza rete",
+      "testo": "La partita in corso si salva da sola. Con S ne conservi altre in otto posti e le porti su un file, per tenerne una copia o continuare su un altro dispositivo. Il gioco si può anche installare, dal menu del browser: quando la schermata iniziale lo dice, funziona senza rete."
     }
   ],
   "barra": {
@@ -1278,5 +1295,32 @@
     "noTroops": "Non restano truppe di riserva in patria.",
     "inactive": "Serve prima una decisione."
   },
-  "treguaFirmata": "Tregua firmata."
+  "treguaFirmata": "Tregua firmata.",
+  "nuovaSenzaPosto": "Non c'è un posto libero per conservarla: liberane uno, o portala su un file, dalle partite salvate.",
+  "annulla": "Annulla",
+  "partiteTitolo": "Partite salvate",
+  "aiutoPartite": "↑↓ riga  Invio carica  S salva qui  E esporta  I importa  Canc elimina",
+  "colonnePartite": [
+    "Posto",
+    "Data",
+    "Inizio",
+    "Difficoltà",
+    "Popolarità",
+    "Salvata il"
+  ],
+  "partitaInCorso": "In corso",
+  "partitaFinita": "finita",
+  "libero": "libero",
+  "spiegaPartite": "Le partite restano in questo browser. Con Esporta ne fai un file, da tenere come copia o da portare su un altro dispositivo con Importa.",
+  "postoLibero": "Qui non c'è nessuna partita.",
+  "nessunPosto": "Nessun posto libero: eliminane una prima di importare.",
+  "nonEliminabile": "La partita in corso non si elimina: la sostituisce una nuova.",
+  "conservata": "Partita conservata al posto {n}.",
+  "importata": "Partita importata al posto {n}: Invio per caricarla.",
+  "esportata": "File pronto: {file}",
+  "sostituirePosto": "Al posto {n} c'è una partita al {data}. Sostituirla?",
+  "eliminarePosto": "Eliminare la partita al posto {n}, al {data}? Non si può annullare.",
+  "aggiorna": "Nuova versione del gioco: aggiorna",
+  "notaSenzaRete": "Partite in questo browser · si gioca anche senza rete",
+  "notaScarico": "Partite in questo browser · per giocare senza rete: {p}%"
 }
