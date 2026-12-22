@@ -1,4 +1,37 @@
-# Post per X: Sala Operativa, le scelte pesano (22 dicembre 2026)
+# Post per X: Sala Operativa, un mondo che ricorda (22 dicembre 2026)
+
+Un solo post con italiano e inglese insieme, senza limite di caratteri. Immagini da allegare, nell'ordine, in `docs/post-x/` (1280×960, pixel raddoppiati): `sala-operativa-alleato.png`, `sala-operativa-rapporti.png`, `sala-operativa-memoria.png`.
+
+## Post
+
+```text
+🧠 Sala Operativa: un mondo che ricorda · a world that remembers
+
+🇮🇹 Nella simulazione geopolitica in pixel-art dove sei il presidente degli Stati Uniti, dal 1990 al 2026, ora il mondo ricorda quello che fai. Ogni paese conserva fiducia o rancore, che sfumano solo con gli anni e guidano le sue scelte. NATO, Patto di Varsavia e altre alleanze, con i membri di ogni anno, difendono chi viene invaso; quando tocca a te decidi se mandare truppe, limitarti a un embargo o tradire il patto. Embarghi, petrolio e rifugiati legano le economie. Ho simulato sei volte l'invasione della Polonia nel 2026: con il patto onorato si salva sempre, con il patto tradito cade sempre. Gratis, nel browser, anche dal telefono, in italiano e in inglese. Codice libero.
+
+🇬🇧 In the pixel-art geopolitical sim where you are President of the United States, from 1990 to 2026, the world now remembers what you do. Every country keeps trust or a grudge, which fade only over the years and guide its choices. NATO, the Warsaw Pact and other alliances, with each year's members, defend whoever is invaded; when it is your turn, you decide whether to send troops, settle for an embargo or betray the pact. Embargoes, oil and refugees tie economies together. I simulated the invasion of Poland in 2026 six times: with the pact honored it always survives, with the pact betrayed it always falls. Free, in your browser, on phones too, in Italian and English. Open source.
+
+▶️ https://timrouter.dns.army/sala-operativa/
+💾 https://github.com/Indr1d-C0ld/Sala-Operativa
+
+#pixelart #indiegame #gamedev #retrogaming #strategygame #geopolitics #browsergame #simulation #opensource #giochi #videogiochi
+```
+
+## Immagini
+
+1. La Russia invade la Polonia e il patto NATO ci chiama: truppe, embargo o nessun aiuto.
+2. La carta dei rapporti con noi: verde gli amici, rosso gli ostili.
+3. La Segretaria di Stato racconta che cosa ricorda la Polonia.
+
+Testo alternativo (per l'accessibilità), da incollare su ciascuna immagine:
+
+1. Pixel-art strategy game: a window says Russia has invaded Poland, a NATO ally, with three choices: honor the pact with troops, impose only an embargo, or give no help.
+2. Pixel-art world map colored by ties with the United States: friendly countries in green, hostile ones in red.
+3. Pixel-art report by the Secretary of State on Poland: its opinion of the United States and what it remembers, such as an honored pact.
+
+---
+
+# Post precedente: le scelte pesano (22 dicembre 2026)
 
 Un solo post con italiano e inglese insieme, senza limite di caratteri. Immagini da allegare, nell'ordine, in `docs/post-x/` (1280×960, pixel raddoppiati): `sala-operativa-minaccia.png`, `sala-operativa-azioni-capitale.png`, `sala-operativa-bilancio.png`.
 
