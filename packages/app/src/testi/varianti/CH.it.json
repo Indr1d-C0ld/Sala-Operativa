@@ -1,0 +1,145 @@
+{
+  "presidenteUcciso": "Il segretario generale è stato assassinato. Fine della partita.",
+  "presidenteDestituito": "Il Politburo ha scelto un altro segretario. Fine della partita.",
+  "avvisoCia": "Servizi: attacco in preparazione da parte {attore_di} contro {paese_il}",
+  "avvisoCiaOperazione": "Servizi: complotto {attore_di} contro {paese_il} ({azione})",
+  "scandaloCoperta": "Scandalo: la stampa straniera svela un'operazione segreta cinese contro {paese_il}",
+  "bilancio": "Bilancio dello Stato: proposta per il prossimo anno",
+  "giorniElezioni": "Congresso {n} g",
+  "rielezione": "Il congresso ti conferma: inizia il mandato n. {n}",
+  "sconfittaElettorale": "Il congresso sceglie un altro segretario: giudizio {v} su 100",
+  "mandatiCompleti": "Venticinque congressi: la storia è nostra",
+  "fineTitolo": "Fine del mandato",
+  "fineMotivo": {
+    "electionLost": "Il congresso ha scelto un altro segretario.",
+    "playerOusted": "Il Politburo ha scelto un altro segretario.",
+    "playerKilled": "Il segretario generale è stato assassinato.",
+    "termsCompleted": "Venticinque congressi: una guida leggendaria.",
+    "agendaComplete": "Piano compiuto: il mandato entra nei libri di storia."
+  },
+  "consiglieri": {
+    "chief": {
+      "nome": "Shen Yulan",
+      "ruolo": "Direttrice dell'Ufficio generale"
+    },
+    "security": {
+      "nome": "Gao Mingde"
+    },
+    "state": {
+      "nome": "Lin Qiuwen",
+      "ruolo": "Ministra degli Esteri",
+      "breve": "Esteri"
+    },
+    "defense": {
+      "nome": "Qin Baoshan",
+      "ruolo": "Ministro della Difesa"
+    },
+    "press": {
+      "nome": "Tang Weilin",
+      "ruolo": "Portavoce del governo"
+    },
+    "intelligence": {
+      "nome": "Fang Ruolan",
+      "ruolo": "Ministra della Sicurezza di Stato",
+      "breve": "Servizi"
+    },
+    "economy": {
+      "nome": "Xu Dehua"
+    }
+  },
+  "inizia": "Inizia il mandato",
+  "paeseConquistato": "La Cina è stata conquistata. Fine della partita.",
+  "resaRifiutata": "Richiesta di resa della Cina: rifiuto {attore_di}",
+  "titoloControspionaggio": "Servizi: complotto contro il governo",
+  "giorniControspionaggio": "Giorni all'operazione, secondo i Servizi: {n}",
+  "operazioneSventata": "Servizi: sventato il complotto {attore_di} contro la Cina ({azione})",
+  "crisiPresidente": "Crisi a Zhongnanhai: {azione} {attore_di}, popolarità -{v}",
+  "colpevole": " (i Servizi accusano {colpevole_il})",
+  "comandi": {
+    "bilancio": {
+      "1": "Bilancio dello Stato: tasse e spese"
+    },
+    "agenda": {
+      "1": "Piano quinquennale: obiettivi e punteggio"
+    }
+  },
+  "spiegaLer": "LER: la presa del governo sul paese. Popolarità: il consenso della gente. Il congresso del Partito pesa l'una, l'altra e la crescita.",
+  "guida": {
+    "0": {
+      "testo": "È il 1° gennaio {anno}. Sei il segretario generale del Partito comunista cinese. Il tuo compito è restare alla guida: far crescere il paese e tenerlo unito, mentre il resto del mondo, Washington per prima, guarda con sospetto quanto pesi."
+    },
+    "3": {
+      "testo": "I tasti da 1 a 7 chiamano ministri e consiglieri, ognuno con un rapporto sul paese scelto. Nel menu delle azioni, G riunisce il gabinetto sull'azione evidenziata. B apre il bilancio dello Stato: tasse e spese decidono crescita e popolarità."
+    },
+    "4": {
+      "testo": "Non ci sono elezioni: ogni cinque anni giudica il congresso del Partito, con popolarità, LER (la presa del governo sul paese) e crescita. Il primo rapporto (1) dice a quanto sei: sotto 40 punti hai perso, da 50 sei confermato. Se scendi prima, i dirigenti chiedono un congresso straordinario. Chi non può votare protesta: se tocca a te rispondere, la forza costa vite, consenso e fiducia."
+    },
+    "5": {
+      "testo": "Ogni azione consuma capitale politico, che cresce ogni mese con popolarità e LER. Ripetere la stessa mossa costa di più e rende meno. Anche le minacce si logorano: contano se in gioco ci sei tu o un amico, e un bluff si paga. Abbiamo testate nucleari: chi le ha risponde all'atomica con l'atomica."
+    },
+    "6": {
+      "testo": "Ogni paese ricorda quello che gli fai: fiducia e rancore sfumano solo con gli anni. Washington è il tuo avversario: più pesiamo, più diffida. Se si fida poco limita il commercio, poi porta con sé gli alleati; con la diplomazia si può farle cambiare idea. La sicurezza nazionale (2) dice a che punto è, la ministra degli Esteri (3) che cosa ricorda."
+    },
+    "8": {
+      "testo": "Invio si ferma al primo giorno di crisi. Le notizie minori restano nell'archivio (N, poi F per filtrarle). W apre la sala della guerra: truppe, forza e perdite di ogni guerra, e il comando per avanzare fino alla prossima svolta. Con il piano quinquennale, O mostra gli obiettivi del mandato. A ogni capodanno arriva il rapporto sull'anno chiuso."
+    }
+  },
+  "barraAria": {
+    "bilancio": "Bilancio dello Stato",
+    "agenda": "Piano quinquennale"
+  },
+  "voceElezioni": "Congresso",
+  "voceAgenda": "Piano quinquennale",
+  "spiegaVoci": {
+    "elezioni": "Ogni cinque anni il congresso del Partito pesa popolarità, LER e crescita: sotto 40 punti si perde.",
+    "agenda": "Tre obiettivi per mandato, giudicati al congresso, con un punteggio: finito il piano, la partita è vinta (O lo mostra)."
+  },
+  "testoAppello": "Appello {paese_di} alla Cina: minaccia d'invasione da parte {attore_di}.",
+  "annali": {
+    "agenda": "Piano",
+    "agendaMandato": "mandato {n}: {k}/{m} obiettivi, {p} punti"
+  },
+  "agendaCompiuta": "Piano quinquennale compiuto: punteggio {v}",
+  "agendaTitolo": "Piano quinquennale · mandato {n}",
+  "agendaNonAttiva": "Nessun piano quinquennale in questa partita.",
+  "agendaVerifica": "Obiettivi giudicati al congresso del {data}",
+  "agendaFine": "Fine del piano: {data}",
+  "pericoloPopolarita": "Popolarità al {v}%: nel Politburo si cerca già un altro segretario. Primo esame a fine mese.",
+  "alleanzaRisposta": {
+    "0": "{alleanza}: patto onorato, {n} soldati cinesi per la difesa {paese_di}",
+    "1": "{alleanza}: solo un embargo cinese per la difesa {paese_di}",
+    "2": "{alleanza}: patto tradito, nessun aiuto cinese per la difesa {paese_di}"
+  },
+  "titoloFiducia": "Il Partito mormora",
+  "testoFiducia": "Con il giudizio a {v} punti molti dirigenti vogliono un altro segretario, e chiedono un congresso straordinario.",
+  "scelteFiducia": {
+    "0": "Convincere il Comitato centrale",
+    "1": "Accettare il congresso"
+  },
+  "spiegaFiducia": {
+    "0": "Costa {c} punti di capitale politico: ne abbiamo {n}. I dirigenti restano con te.",
+    "1": "Il congresso è fra {n} giorni, con il giudizio di allora."
+  },
+  "fiduciaOttenuta": "Il Comitato centrale conferma la fiducia al segretario generale",
+  "votoAnticipato": "I dirigenti si ribellano: congresso straordinario fra {n} giorni",
+  "testoProtesta": "In molte città operai e contadini protestano per salari non pagati, terre tolte e funzionari corrotti. Aspettano una risposta.",
+  "rapporti": {
+    "chiefBlame": "Punti persi per sconfitte ed eventi recenti: {v0}. Col tempo si dimenticano.",
+    "chiefElection": "Manca {v0} giorno al congresso del Partito.|Mancano {v0} giorni al congresso del Partito.",
+    "chiefJudgement": "Giudizio del congresso, se fosse oggi: {v0} punti su 100. Sotto 40 è perso, da 50 è vinto.",
+    "chiefGrowth": "Crescita, tolti embarghi e petrolio: {v}%. Il Partito ne aspetta {v2}%."
+  },
+  "storia": {
+    "mutui": {
+      "esiti": {
+        "regole": "Washington dà nuove regole alle banche: meno crescita, meno rischi."
+      }
+    },
+    "pandemia": {
+      "esiti": {
+        "chiuso": "Pandemia: chiudono anche gli Stati Uniti, l'economia mondiale si ferma.",
+        "aperto": "Pandemia: gli Stati Uniti restano aperti, i morti sono moltissimi."
+      }
+    }
+  }
+}

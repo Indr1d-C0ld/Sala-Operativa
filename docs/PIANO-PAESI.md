@@ -1,6 +1,6 @@
 # Piano: altri paesi giocabili
 
-22 dicembre 2026. È l'ultimo punto della fase 4 di [REVISIONE-2026-12-22.md](REVISIONE-2026-12-22.md). Piano approvato; le tappe 1, 2 e 3 sono fatte.
+22 dicembre 2026. È l'ultimo punto della fase 4 di [REVISIONE-2026-12-22.md](REVISIONE-2026-12-22.md). Piano approvato; le tappe 1, 2 e 3 sono fatte, e della 4 è fatta la Cina.
 
 ## In breve
 
@@ -94,6 +94,10 @@ I sette ritratti vengono ancora dai candidati PixelLab mai usati (`tools/build_p
 - Il giudizio senza elezioni: il congresso del partito per la Cina, un voto in cui pesa la tenuta del paese per la Russia.
 - Gli eventi visti dall'altra parte: per la Russia, Crimea e Ucraina diventano scelte del giocatore, con costi e conseguenze veri; per la Cina, Hong Kong, la crisi del 2008, la pandemia.
 - Reazioni e proposte riviste: gli Stati Uniti sono un avversario guidato dal computer, e deve comportarsi in modo credibile.
+
+**Cina fatta** il 22 dicembre 2026; la Russia viene dopo, e si pubblica da sola. Regole e misure in [MODELLO.md](MODELLO.md) 3.25. Congresso del Partito, proteste di piazza e Washington avversaria sono campi della scheda: la Russia può usarli con altri numeri. Quattordici eventi cinesi.
+
+I sette ritratti vengono ancora dai candidati mai usati (`tools/build_portraits_ch.py`), senza spendere crediti: ne restano 84, quasi tutti in pose già viste.
 
 ### Tappa 5: equilibrio e pubblicazione completa
 

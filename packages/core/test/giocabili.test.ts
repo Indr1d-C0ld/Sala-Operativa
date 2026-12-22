@@ -43,7 +43,7 @@ describe("calendario del voto", () => {
       if (n.vote === "november") continue;
       expect(n.vote.dates.map(giorno).every(Number.isInteger)).toBe(true);
       expect([...n.vote.dates].sort()).toEqual(n.vote.dates);
-      if (n.judge) expect(n.judge.popularity + n.judge.ler).toBeCloseTo(1);
+      if (n.judge) expect(n.judge.popularity + n.judge.ler + (n.judge.growth ?? 0)).toBeCloseTo(1);
     }
   });
 });
@@ -84,9 +84,9 @@ describe.skipIf(!existsSync(file(1990)))("guidare un altro paese", () => {
   });
 
   it("dove la scheda lo dice, nel giudizio pesa anche il LER", () => {
-    const cina = partita("CH");
-    const ler = cina.world.countries[cina.player]!.ler;
-    expect(cina.judgement).toBeCloseTo(0.5 * cina.budget!.popularity + 50 * ler);
+    const russia = partita("RS", 2008);
+    const { popularity, ler } = rules.nations["RS"]!.judge!;
+    expect(russia.judgement).toBeCloseTo(popularity * russia.budget!.popularity + 100 * ler * russia.world.countries[russia.player]!.ler);
     const usa = partita("US");
     expect(usa.judgement).toBe(usa.budget!.popularity);
   });

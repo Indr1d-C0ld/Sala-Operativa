@@ -41,6 +41,12 @@ export interface AdvisorContext {
   daysToElection: number | null;
   /** ◇ Punti di popolarità passeggeri, da guerre ed eventi storici (rules.rally). */
   rally?: number;
+  /** ◇ Dove non giudica il solo consenso: il giudizio 0–100, la crescita che si sente e quella attesa. */
+  judgement?: number;
+  growth?: number;
+  expects?: number;
+  /** ◇ L'avversario (`Nation.rival`): quanto stringe, 0–2, e quanto si fida di noi. */
+  rival?: { country: number; stage: number; trust: number };
   /** Ultime notizie (come Report: key, country, actor, action). */
   news: { key: string; day: number; country?: number; actor?: number; action?: number; stage?: number; value?: number }[];
   /** Azioni IA in coda (la CIA le intercetta). */
@@ -66,6 +72,8 @@ export function advisorReport(ctx: AdvisorContext, who: AdvisorId, t: number): A
   switch (who) {
     case "chief": {
       if (ctx.popularity !== null) lines.push({ key: "chiefPopularity", value: ctx.popularity });
+      if (ctx.judgement !== undefined) lines.push({ key: "chiefJudgement", value: ctx.judgement });
+      if (ctx.growth !== undefined) lines.push({ key: "chiefGrowth", value: 100 * ctx.growth, value2: 100 * (ctx.expects ?? 0) });
       const onda = ctx.rally ?? 0;
       if (rules.rally.fade > 0 && Math.abs(onda) >= 1) lines.push({ key: onda > 0 ? "chiefRally" : "chiefBlame", value: Math.abs(onda) });
       if (ctx.daysToElection !== null) lines.push({ key: "chiefElection", value: ctx.daysToElection });
@@ -82,6 +90,7 @@ export function advisorReport(ctx: AdvisorContext, who: AdvisorId, t: number): A
     case "security": {
       if (t !== p) lines.push({ key: "securityMood", country: t, value: 8 - relationLevel(w, rules, p, t, 0) });
       lines.push({ key: "securityAlignment", country: t, value: T.team, value2: T.influence });
+      if (ctx.rival) lines.push({ key: `securityRival_${ctx.rival.stage}`, country: ctx.rival.country, value: ctx.rival.trust });
       const threats = all.filter((i) => i !== p).map((i) => ({ i, rel: relationLevel(w, rules, p, i, 0) }))
         .filter((x) => x.rel <= 2);
       for (const x of top(threats, (x) => w.countries[x.i]!.milShare + w.countries[x.i]!.nucShare, 3)) {

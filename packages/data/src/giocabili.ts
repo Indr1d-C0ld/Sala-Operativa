@@ -5,7 +5,7 @@ import type { Nation } from "@melchior/core";
  * del giudizio. `ready: false`: la scheda serve alle misure, ma il gioco non la offre ancora.
  *
  * Le date sono quelle vere; una partita parte dall'ultima prima del suo inizio e poi segue la cadenza.
- * Il giudizio della Cina e della Russia è provvisorio: si tara nella tappa 4.
+ * Il giudizio della Russia è provvisorio: si tara nella tappa 4.
  */
 export const giocabili: Record<string, Nation> = {
   US: { code: "US", ready: true, government: "elections", vote: "november" },
@@ -47,14 +47,30 @@ export const giocabili: Record<string, Nation> = {
     },
   },
 
-  // congressi del Partito comunista, dal tredicesimo al ventesimo
+  /*
+   * Cina: niente elettori. Ogni cinque anni giudica il congresso del Partito comunista (dal tredicesimo
+   * al ventesimo le date sono vere), che guarda consenso, tenuta del paese e crescita; fra un congresso
+   * e l'altro i dirigenti possono chiederne uno straordinario. Il malcontento, senza voto, va in piazza:
+   * trattare costa capitale, la forza costa vite, consenso e la fiducia delle democrazie. Washington è
+   * l'avversario: più la Cina pesa e più ne diffida.
+   */
   CH: {
-    code: "CH", ready: false, government: "congress",
+    code: "CH", ready: true, government: "congress",
+    objectives: ["growth", "popularity", "peace", "debt", "rival"], growthGoal: 0.028,
+    expects: [[1990, 0.03], [2004, 0.02], [2016, 0.028]], burden: 0.6,
+    confidence: { below: 40, chance: 0.2, cost: 30, days: 90, pause: 540, judged: true },
+    protests: {
+      outcry: 45, popularity: 45, chance: 0.12, pause: 365,
+      talk: { cost: 20, popularity: 3, ler: -0.03, debt: 0.004 },
+      wait: { popularity: -2, ler: -0.06 },
+      force: { popularity: -6, ler: 0.02, toll: [20, 600], opinion: -12 },
+    },
+    rival: { code: "US", allies: ["JA", "UK", "GM", "FR", "AS"], fear: 40, steps: [-35, -60], ease: 12, weights: [0.25, 0.4], chance: 0.15, pause: 120 },
     vote: {
       dates: ["1987-10-25", "1992-10-12", "1997-09-12", "2002-11-08", "2007-10-15", "2012-11-08", "2017-10-18", "2022-10-16"],
       years: [[1987, 5]],
     },
-    judge: { popularity: 0.5, ler: 0.5 },
+    judge: { popularity: 0.4, ler: 0.3, growth: 0.3 },
   },
 
   // elezioni presidenziali: cinque anni il primo mandato, poi quattro, sei dal 2012

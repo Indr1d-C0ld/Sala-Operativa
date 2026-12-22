@@ -39,8 +39,11 @@ export interface Nation {
   from?: number;
   government: "elections" | "congress";
   vote: VoteCalendar;
-  /** Pesi del giudizio finale su popolarità e LER (0–100); senza, conta solo la popolarità. */
-  judge?: { popularity: number; ler: number };
+  /**
+   * Pesi del giudizio finale su popolarità, LER e crescita (0–100); senza, conta solo la popolarità.
+   * La crescita vale 50 punti quando è quella attesa (`expects`), e 25 in più o in meno per ogni punto.
+   */
+  judge?: { popularity: number; ler: number; growth?: number };
   /** Obiettivi possibili dell'agenda (senza, tutti) e crescita annua chiesta (senza, `rules.agenda.growth`). */
   objectives?: ObjectiveId[];
   growthGoal?: number;
@@ -57,16 +60,43 @@ export interface Nation {
   /**
    * Il governo deve avere la fiducia del parlamento: sotto `below` punti di popolarità ogni mese c'è
    * la probabilità `chance` di una crisi. Si supera con `cost` di capitale politico, o si vota dopo
-   * `days` giorni; passata la crisi non se ne apre un'altra per `pause` giorni.
+   * `days` giorni; passata la crisi non se ne apre un'altra per `pause` giorni. Con `judged` conta il
+   * giudizio intero (`judge`) e non la sola popolarità: è il partito, non il parlamento, a mormorare.
    */
-  confidence?: { below: number; chance: number; cost: number; days: number; pause: number };
+  confidence?: { below: number; chance: number; cost: number; days: number; pause: number; judged?: boolean };
   /**
    * Il capo del governo può indire le elezioni quando vuole, da `after` giorni dopo l'ultimo voto fino
    * a `days` × 3 giorni dal prossimo: costa `cost` di capitale politico, si vota dopo `days` giorni e
    * la campagna sposta la popolarità di un numero a caso fra −`swing` e +`swing` / 2.
    */
   snap?: { after: number; cost: number; days: number; swing: number };
+  /**
+   * Dove il voto non dà voce al malcontento, la voce è la piazza: ogni mese, con malcontento da `outcry`
+   * in su o popolarità sotto `popularity`, c'è la probabilità `chance` di una protesta che chiede una
+   * risposta (`PROTEST_CHOICES`); poi `pause` giorni senza altre. Ogni risposta sposta popolarità, LER
+   * e debito; la forza (`force`) fa anche morti, da `toll[0]` a `toll[1]`, e raffredda le democrazie.
+   */
+  protests?: {
+    outcry: number; popularity: number; chance: number; pause: number;
+    talk: ProtestAnswer & { cost: number };
+    wait: ProtestAnswer;
+    force: ProtestAnswer & { toll: [number, number]; opinion: number };
+  };
+  /**
+   * L'avversario guidato dal computer. La sua diffidenza è l'opinione che ha di noi meno `fear` × il
+   * rapporto fra la nostra influenza e la sua (al massimo 1): sotto `steps[0]` limita il commercio
+   * (embargo di peso `weights[0]`), sotto `steps[1]` stringe con gli alleati (`weights[1]`). Un gradino
+   * alla volta, ogni mese con probabilità `chance`; torna indietro quando la diffidenza cala di `ease`.
+   * Le sue proposte arrivano al più ogni `pause` giorni.
+   */
+  rival?: {
+    code: string; allies: string[]; fear: number; steps: [number, number]; ease: number;
+    weights: [number, number]; chance: number; pause: number;
+  };
 }
+
+/** ◇ Che cosa costa, o frutta, una risposta alla piazza: punti di popolarità, LER (frazione), debito (quota del PIL). */
+export interface ProtestAnswer { popularity: number; ler: number; debt?: number }
 
 /** ◇ La scheda di un paese; quelli che non ne hanno una votano come gli Stati Uniti. */
 export const nationOf = (nations: Record<string, Nation>, code: string): Nation =>

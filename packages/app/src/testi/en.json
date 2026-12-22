@@ -338,7 +338,12 @@
     "economyLinks": "Embargoes and oil cost us {vp} of GDP a year.",
     "economyOil": "{paese}: {v}% of the world's oil.",
     "economyOilPrice": "Oil price: {vp} above normal.",
-    "economyRefugees": "Refugees hosted {paese_in}: {v0}."
+    "economyRefugees": "Refugees hosted {paese_in}: {v0}.",
+    "chiefJudgement": "The verdict, if it came today: {v0} points out of 100. Below 40 is lost, from 50 is won.",
+    "chiefGrowth": "Growth, net of embargoes and oil: {v}%. {v2}% is expected.",
+    "securityRival_0": "Trust {paese_di} in us: {v0}. No limits on trade.",
+    "securityRival_1": "Trust {paese_di} in us: {v0}. Trade is restricted.",
+    "securityRival_2": "Trust {paese_di} in us: {v0}. Trade is restricted, along with its allies."
   },
   "umori": [
     "harmony of interests",
@@ -397,6 +402,11 @@
       "nome": "United Kingdom",
       "sigla": "GBR",
       "spiega": "A nuclear power in Washington's shadow: you choose when to call elections, but if you look weak your own party seeks another leader."
+    },
+    "CH": {
+      "nome": "China",
+      "sigla": "CHN",
+      "spiega": "The growing giant: no elections, but the Party congress wants growth and order, and Washington distrusts you."
     }
   },
   "voceSeme": "World seed",
@@ -1650,6 +1660,212 @@
         "coperto": "A small, funded tax cut: the markets approve.",
         "rinuncia": "No tax cut: the economy stays flat, and so do the accounts."
       }
+    },
+    "ch_giugno": {
+      "titolo": "One year after Tiananmen",
+      "testo": "On June 4, 1989 the army killed hundreds of people, perhaps more. Many are still in prison, and Washington is about to decide on trade with us.",
+      "scelte": {
+        "verita": "Open a public inquiry",
+        "rilascia": "Release some of the detainees",
+        "silenzio": "Say nothing"
+      },
+      "esiti": {
+        "ascolto": "An inquiry into June 4: families finally have the names of the dead.",
+        "scontro": "The inquiry into June 4 splits the Party: its leaders accuse one another.",
+        "rilasci": "Beijing releases 211 detainees. Nothing is said about the victims.",
+        "silenzio": "Beijing stays silent on June 4: sanctions remain and investment slows."
+      }
+    },
+    "ch_sud": {
+      "titolo": "The southern tour",
+      "testo": "The old leader visits Shenzhen and asks for more market, faster. Part of the Party fears high prices and shuttered state factories.",
+      "scelte": {
+        "accelera": "Open to the market now",
+        "gradi": "Open one province at a time",
+        "piano": "Defend the state plan"
+      },
+      "esiti": {
+        "boom": "The south takes off: factories, ports and millions of workers from the countryside.",
+        "inflazione": "The economy races ahead, prices race faster, and people protest.",
+        "gradi": "Reform moves on, one province at a time.",
+        "piano": "The plan stays as it is: investors look elsewhere."
+      }
+    },
+    "ch_stretto": {
+      "titolo": "The Taiwan Strait",
+      "testo": "In two weeks Taiwan elects its president for the first time. The generals propose firing missiles into the sea off its ports.",
+      "scelte": {
+        "missili": "Fire the missiles into the sea",
+        "parole": "Protest in words",
+        "dialogo": "Reopen talks with Taipei"
+      },
+      "esiti": {
+        "portaerei": "Missiles off Taiwan: two US carriers arrive, and the island votes anyway.",
+        "timore": "Missiles off Taiwan: the island votes in fear.",
+        "parole": "Beijing protests, Taiwan votes. Nobody fires in the Strait.",
+        "dialogo": "Beijing and Taipei talk again: flights, mail and business across the Strait."
+      }
+    },
+    "ch_hongkong": {
+      "titolo": "Hong Kong has returned",
+      "testo": "After a century and a half the British flag has come down. We promised the city fifty years of its own laws and freedoms.",
+      "scelte": {
+        "voto": "Give everyone the vote",
+        "patto": "One country, two systems",
+        "stringi": "Rule it from Beijing"
+      },
+      "esiti": {
+        "voto": "Hong Kong will elect its own government: a first under Beijing.",
+        "patto": "One country, two systems: Hong Kong keeps its courts and its newspapers.",
+        "stretta": "Beijing takes charge of Hong Kong: those who can move money and family abroad."
+      }
+    },
+    "ch_belgrado": {
+      "titolo": "Bombs on the embassy",
+      "testo": "American planes have hit our embassy in Belgrade. Three Chinese journalists are dead. Washington says it was a mistake.",
+      "scelte": {
+        "cortei": "Allow marches and demand an apology",
+        "calma": "Accept the apology and calm things",
+        "rompi": "Break off military contacts"
+      },
+      "esiti": {
+        "scuse": "Marches in Beijing. Washington apologizes and compensates the families.",
+        "assalto": "The marches get out of hand: stones and fire against foreign embassies.",
+        "calma": "Beijing accepts the apology for Belgrade. In the streets many call it weakness.",
+        "rottura": "Beijing cuts all military contact with Washington."
+      }
+    },
+    "ch_omc": {
+      "titolo": "Into world trade",
+      "testo": "After fifteen years of talks we can join the World Trade Organization. Tariffs will fall, and many state factories will not survive.",
+      "scelte": {
+        "entra": "Join now",
+        "tutele": "Join, with aid for those laid off",
+        "fuori": "Stay out"
+      },
+      "esiti": {
+        "dentro": "China joins world trade: more exports, more layoffs.",
+        "tutele": "China joins world trade and helps those who lose their jobs.",
+        "rinvio": "China stays out of the World Trade Organization."
+      }
+    },
+    "ch_sars": {
+      "titolo": "An unknown pneumonia",
+      "testo": "Beijing's hospitals hold far more patients than declared. An old army doctor is ready to tell the foreign press.",
+      "scelte": {
+        "subito": "Publish the true figures today",
+        "tardi": "Play for time, then correct them",
+        "nega": "Deny everything"
+      },
+      "esiti": {
+        "fermata": "SARS: true figures and quarantines. The epidemic dies out within weeks.",
+        "tardi": "SARS: after weeks of silence the minister falls. Almost 350 dead.",
+        "negata": "SARS: the hidden outbreak reaches the provinces. Thousands dead."
+      }
+    },
+    "ch_stimolo": {
+      "titolo": "The crisis reaches the ports",
+      "testo": "American banks have collapsed and the world is buying less. In the south factories are closing, and millions of workers go back to their villages.",
+      "scelte": {
+        "cantieri": "Four trillion yuan in public works",
+        "famiglie": "Health care and pensions for all",
+        "attendi": "Wait for the recovery"
+      },
+      "esiti": {
+        "cantieri": "Railways and concrete: China picks up again, with far more debt.",
+        "famiglie": "Doctors and pensions in the countryside: families start spending again.",
+        "lento": "Health care and pensions grow, but the economy picks up slowly.",
+        "fermo": "Factories close without help: protests across the south."
+      }
+    },
+    "ch_isole": {
+      "titolo": "The disputed reefs",
+      "testo": "In the South China Sea the dredgers are ready: they can turn a reef into an island with a runway. The Philippines and Vietnam say it is theirs.",
+      "scelte": {
+        "costruisci": "Build the islands",
+        "codice": "A common code with the neighbors",
+        "lascia": "Leave things as they are"
+      },
+      "esiti": {
+        "isole": "Runways and radars on the disputed reefs: the neighbors turn to Washington.",
+        "codice": "A code for the South China Sea is signed: fishing and shipping go on in peace.",
+        "stallo": "Nothing changes on the disputed reefs: everyone keeps their own."
+      }
+    },
+    "ch_dazi": {
+      "titolo": "American tariffs",
+      "testo": "From today Washington puts 25% tariffs on $34 billion of Chinese goods, and threatens more. It accuses us of copying its technology.",
+      "scelte": {
+        "rispondi": "Equal tariffs on their goods",
+        "tratta": "Negotiate a deal",
+        "mercati": "Look for other markets",
+        "incassa": "Do not respond"
+      },
+      "esiti": {
+        "dazi": "Tariffs against tariffs between China and the United States: both lose.",
+        "accordo": "A deal with Washington: more American goods bought, fewer tariffs.",
+        "mercati": "China buys and sells elsewhere: soybeans from Brazil, factories in Vietnam.",
+        "incassa": "Beijing does not answer the tariffs: at home it looks like surrender."
+      }
+    },
+    "ch_piazza": {
+      "titolo": "Hong Kong in the streets",
+      "testo": "Hundreds of thousands of people protest against a law that would let them be tried in China. Police fire tear gas and rubber bullets.",
+      "scelte": {
+        "ritira": "Withdraw the law and negotiate",
+        "sicurezza": "A national security law",
+        "esercito": "Send in the army"
+      },
+      "esiti": {
+        "ritirata": "Hong Kong: the law is withdrawn, talks on voting begin. The streets empty.",
+        "legge": "Hong Kong: arrests, newspapers closed, parties dissolved. The city falls silent.",
+        "esercito": "The army enters Hong Kong: hundreds dead. The world remembers 1989."
+      }
+    },
+    "ch_virus": {
+      "titolo": "A virus in Wuhan",
+      "testo": "Pneumonia cases are multiplying in Wuhan. Police have reprimanded doctors who spoke of it. In three weeks all of China will be traveling for the New Year.",
+      "scelte": {
+        "avverti": "Warn the world today",
+        "chiudi": "Study the cases, then close Wuhan",
+        "taci": "Order silence"
+      },
+      "esiti": {
+        "avvertiti": "China raises the alarm: doctors speak, other countries have time.",
+        "wuhan": "Wuhan is closed after three weeks: eleven million people at home.",
+        "taciuto": "The virus rides the New Year trains: full hospitals, 300,000 dead."
+      }
+    },
+    "ch_ucraina": {
+      "titolo": "Moscow's war",
+      "testo": "Russia has invaded Ukraine three weeks after promising us a friendship without limits. Moscow asks for help, Europe asks which side we are on.",
+      "scelte": {
+        "ambigua": "Abstain, and buy Russian gas",
+        "media": "Try to mediate",
+        "condanna": "Condemn the invasion",
+        "sostieni": "Help Moscow"
+      },
+      "esiti": {
+        "ambigua": "China abstains: it does not condemn Moscow, and buys its gas.",
+        "corridoi": "Chinese mediation opens corridors for civilians and grain.",
+        "vana": "Chinese mediation fails: neither side wants to stop.",
+        "condanna": "China condemns the invasion of Ukraine: a hard blow for Moscow.",
+        "sostegno": "China supplies the Russian army. The West will not forget."
+      }
+    },
+    "ch_case": {
+      "titolo": "The unfinished homes",
+      "testo": "The country's largest developer is not paying its debts. A million and a half families have paid for homes that may never be finished.",
+      "scelte": {
+        "acquirenti": "Finish the homes with public money",
+        "sgonfia": "Deflate the sector gradually",
+        "fallisca": "Let it fail"
+      },
+      "esiti": {
+        "consegnate": "The state finishes the homes: families move in, debt goes up.",
+        "lenta": "Real estate deflates slowly, and growth with it.",
+        "crollo": "Developers fail one after another: families protest outside the building sites."
+      }
     }
   },
   "storiaCosto": "{scelta} · capital {c}",
@@ -1726,5 +1942,28 @@
   "eliminarePosto": "Delete the game in slot {n}, at {data}? This cannot be undone.",
   "aggiorna": "New version of the game: update",
   "notaSenzaRete": "Games in this browser · playable offline",
-  "notaScarico": "Games in this browser · getting ready for offline: {p}%"
+  "notaScarico": "Games in this browser · getting ready for offline: {p}%",
+  "titoloProtesta": "Protests in the streets",
+  "testoProtesta": "In many cities people are in the streets over wages, prices and the abuses of those in charge. They are waiting for an answer.",
+  "scelteProtesta": [
+    "Negotiate and give some ground",
+    "Wait for it to pass",
+    "Send in the police"
+  ],
+  "spiegaProtesta": [
+    "It costs {c} points of political capital: we have {n}. Approval {v}, LER {ler}%: listening means giving something up.",
+    "Approval {v}, LER {ler}%. Sooner or later people go home, but they remember the silence.",
+    "Approval {v}, LER {ler}%. There will be deaths and arrests, and democracies will trust us less."
+  ],
+  "protestaRisposta": [
+    "The government negotiates with the protesters and meets some of their demands",
+    "The protests die down without an answer from the government",
+    "Police break up the protests by force: {n} dead"
+  ],
+  "avversario": [
+    "{attore_il}: new limits on trade with {paese_il}",
+    "Tougher limits on trade with {paese_il}: the allies {attore_di} join in",
+    "The allies {attore_di} lift their limits on trade with {paese_il}",
+    "{attore_il}: no more limits on trade with {paese_il}"
+  ]
 }

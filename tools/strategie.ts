@@ -33,6 +33,8 @@ interface Strategia {
   alleanza?: import("@melchior/core").AllianceChoice;
   /** ◇ Davanti a un evento storico: la scelta vera (predefinita), la più costosa o la più economica. */
   storia?: "vera" | "decisa" | "assente";
+  /** ◇ Davanti alla piazza (`Nation.protests`): trattare se il capitale basta (predefinita), o la forza. */
+  piazza?: "force";
 }
 /** ◇ Risponde a un evento storico; se il capitale non basta, con la scelta gratuita. */
 function storia(sim: Simulation, come: NonNullable<Strategia["storia"]>): void {
@@ -106,6 +108,8 @@ const STRATEGIE: Record<string, Strategia> = {
       if (g % 30 === 0 && sim.budget!.popularity >= 58 && !sim.snapRefusal()) sim.callSnap();
     },
   },
+  /** ◇ Come il prudente, ma alla piazza risponde sempre con la forza (`Nation.protests`). */
+  "piazza: sempre la forza": { reazione: cauta, piazza: "force", giorno: (sim, g) => STRATEGIE["prudente"]!.giorno!(sim, g) },
   "storia: sempre decisa": { reazione: cauta, storia: "decisa" },
   "storia: mai": { reazione: cauta, storia: "assente" },
   "5 scambi al mese": { giorno: (sim, g) => { if (g % 30 === 0) for (const t of paesi(sim, 5)) sim.act(3, t); } },
@@ -153,6 +157,7 @@ function gioca(anno: number, seme: number, st: Strategia) {
       else if (p.kind === "mailbag") sim.decideMailbag([]);
       else if (p.kind === "alliance") sim.decideAlliance(st.alleanza ?? "honor");
       else if (p.kind === "confidence") { if (st.storia === "assente" || !sim.decideConfidence("trust")) sim.decideConfidence("early"); }
+      else if (p.kind === "protest") { if (st.piazza === "force") sim.decideProtest("force"); else if (st.storia === "assente" || !sim.decideProtest("talk")) sim.decideProtest("wait"); }
       else if (p.kind === "history") storia(sim, st.storia ?? "vera");
       else sim.decideAppeal("none");
     }

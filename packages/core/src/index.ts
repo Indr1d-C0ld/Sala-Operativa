@@ -19,7 +19,7 @@ export { dampGrowth, computeGrowth, computeMilitary, computeQualityOfLife, compu
 export { aidAmount, distributeAid, addAid } from "./systems/aid.js";
 export { distributeSpies } from "./systems/spies.js";
 export { leadershipRecovery, planSocialEvents, resolveSocialEvent, changeRegime } from "./systems/social.js";
-export { Simulation, updateLeaderEthic, type GameEvent, type Report, type GameOver, type PendingChoice, type MailItem, type SurrenderChoice, APPEAL_CHOICES, type AppealChoice, ALLIANCE_CHOICES, CONFIDENCE_CHOICES, type ConfidenceChoice, type SnapRefusal, type AllianceChoice, WAR_AIMS, type Deed, COUNTER_INTEL_CHOICES, type CounterIntelChoice, type CounterIntelOutcome, type SimulationSnapshot, type SimulationOptions } from "./simulation.js";
+export { Simulation, updateLeaderEthic, type GameEvent, type Report, type GameOver, type PendingChoice, type MailItem, type SurrenderChoice, APPEAL_CHOICES, type AppealChoice, ALLIANCE_CHOICES, CONFIDENCE_CHOICES, type ConfidenceChoice, PROTEST_CHOICES, type ProtestChoice, type SnapRefusal, type AllianceChoice, WAR_AIMS, type Deed, COUNTER_INTEL_CHOICES, type CounterIntelChoice, type CounterIntelOutcome, type SimulationSnapshot, type SimulationOptions } from "./simulation.js";
 export { worldFromPack, linkWorld, warheadsIn, type ScenarioPack, type WorldOptions } from "./scenario.js";
 export { tileOwners, type Succession } from "./map.js";
 export { ACTIONS, actionThreshold, actionRefusal, performAction, affinity, type ActionDef, type ActionGroup, type ActionOutcome, type ActionRefusal } from "./systems/actions.js";
@@ -29,7 +29,7 @@ export { warOf, warsOf, canInvade, invasionTroops, startWar, warTick, endWar, an
 export { nuclearStrike, warEscalation, hasNukes, deterrent, regionalFallout, globalEffects, donorReactions, type StrikeOutcome, type Consequence } from "./systems/nuclear.js";
 export { initialBudget, evaluateBudget, applyBudget, monthlyBudget, debtInterest, indexProposal, actionPopularity, type PlayerBudget, type BudgetProjection, type Rates, type Spending } from "./systems/budget.js";
 export { capitalCost, monthlyCapital, repeatChance, repeatPopularity, defenseRatio, type RecentAction } from "./systems/capital.js";
-export { electionDay, nextElection, holdElection, unpopularityCheck, MAX_TERMS, nationOf, voteAnchor, nextVote, lastVote, type Nation, type VoteCalendar } from "./systems/term.js";
+export { electionDay, nextElection, holdElection, unpopularityCheck, MAX_TERMS, nationOf, voteAnchor, nextVote, lastVote, type Nation, type ProtestAnswer, type VoteCalendar } from "./systems/term.js";
 export { ADVISORS, advisorReport, cabinetBriefing, type AdvisorId, type AdvisorLine, type AdvisorContext, type Opinion } from "./systems/advisors.js";
 export { applyDrift, driftSeed, type DriftOptions } from "./systems/drift.js";
 export { homeTroops, deploymentsIn, deployTroops, defaultContingent, hostChance, growDeployments, hasForwardTroops, releaseDeployments, type DeployOutcome } from "./systems/troops.js";

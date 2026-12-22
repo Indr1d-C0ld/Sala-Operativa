@@ -338,7 +338,12 @@
     "economyLinks": "Embarghi e petrolio ci costano {vp} del PIL l'anno.",
     "economyOil": "{paese}: {v}% del petrolio mondiale.",
     "economyOilPrice": "Prezzo del petrolio: {vp} sopra la norma.",
-    "economyRefugees": "Rifugiati accolti {paese_in}: {v0}."
+    "economyRefugees": "Rifugiati accolti {paese_in}: {v0}.",
+    "chiefJudgement": "Il giudizio, se fosse oggi: {v0} punti su 100. Sotto 40 è perso, da 50 è vinto.",
+    "chiefGrowth": "Crescita, tolti embarghi e petrolio: {v}%. Se ne aspettano {v2}%.",
+    "securityRival_0": "Fiducia {paese_di} in noi: {v0}. Nessun limite al commercio.",
+    "securityRival_1": "Fiducia {paese_di} in noi: {v0}. Limita il commercio.",
+    "securityRival_2": "Fiducia {paese_di} in noi: {v0}. Limita il commercio insieme agli alleati."
   },
   "umori": [
     "armonia di interessi",
@@ -397,6 +402,11 @@
       "nome": "Regno Unito",
       "sigla": "GBR",
       "spiega": "Una potenza nucleare all'ombra di Washington: indici tu le elezioni, ma se sei debole il tuo partito cerca un altro capo."
+    },
+    "CH": {
+      "nome": "Cina",
+      "sigla": "CHN",
+      "spiega": "Il gigante che cresce: niente elezioni, ma il congresso del Partito vuole crescita e ordine, e Washington diffida di te."
     }
   },
   "voceSeme": "Seme del mondo",
@@ -1650,6 +1660,212 @@
         "coperto": "Taglio delle tasse piccolo e coperto: i mercati approvano.",
         "rinuncia": "Niente taglio delle tasse: l'economia resta ferma, i conti pure."
       }
+    },
+    "ch_giugno": {
+      "titolo": "Un anno dopo Tienanmen",
+      "testo": "Il 4 giugno 1989 l'esercito ha ucciso centinaia di persone, forse di più. Molti sono ancora in carcere, e Washington sta per decidere sul commercio con noi.",
+      "scelte": {
+        "verita": "Aprire un'inchiesta pubblica",
+        "rilascia": "Liberare una parte dei detenuti",
+        "silenzio": "Non parlarne"
+      },
+      "esiti": {
+        "ascolto": "Un'inchiesta sul 4 giugno: le famiglie hanno finalmente i nomi dei morti.",
+        "scontro": "L'inchiesta sul 4 giugno spacca il Partito: i vertici si accusano a vicenda.",
+        "rilasci": "Pechino libera 211 detenuti. Delle vittime non si parla.",
+        "silenzio": "Pechino tace sul 4 giugno: le sanzioni restano e gli investimenti rallentano."
+      }
+    },
+    "ch_sud": {
+      "titolo": "Il viaggio nel sud",
+      "testo": "Il vecchio leader visita Shenzhen e chiede più mercato, più in fretta. Una parte del Partito teme prezzi alti e fabbriche di Stato chiuse.",
+      "scelte": {
+        "accelera": "Aprire subito al mercato",
+        "gradi": "Aprire una provincia alla volta",
+        "piano": "Difendere il piano statale"
+      },
+      "esiti": {
+        "boom": "Il sud corre: fabbriche, porti e milioni di lavoratori arrivati dalle campagne.",
+        "inflazione": "L'economia corre, ma i prezzi corrono di più e la gente protesta.",
+        "gradi": "Le riforme avanzano una provincia alla volta.",
+        "piano": "Il piano resta com'è: gli investitori guardano altrove."
+      }
+    },
+    "ch_stretto": {
+      "titolo": "Lo Stretto di Taiwan",
+      "testo": "Fra due settimane Taiwan elegge per la prima volta il suo presidente. I generali propongono di lanciare missili in mare davanti ai suoi porti.",
+      "scelte": {
+        "missili": "Lanciare i missili in mare",
+        "parole": "Protestare a parole",
+        "dialogo": "Riaprire il dialogo con Taipei"
+      },
+      "esiti": {
+        "portaerei": "Missili davanti a Taiwan: arrivano due portaerei, e l'isola vota lo stesso.",
+        "timore": "Missili davanti a Taiwan: l'isola vota nella paura.",
+        "parole": "Pechino protesta, Taiwan vota. Nello Stretto nessuno spara.",
+        "dialogo": "Pechino e Taipei tornano a parlarsi: voli, posta e affari attraverso lo Stretto."
+      }
+    },
+    "ch_hongkong": {
+      "titolo": "Hong Kong è tornata",
+      "testo": "Dopo un secolo e mezzo la bandiera britannica è scesa. Abbiamo promesso alla città cinquant'anni di leggi e libertà sue.",
+      "scelte": {
+        "voto": "Concedere il voto a tutti",
+        "patto": "Un paese, due sistemi",
+        "stringi": "Governarla da Pechino"
+      },
+      "esiti": {
+        "voto": "Hong Kong potrà eleggere il suo governo: una prima volta sotto Pechino.",
+        "patto": "Un paese, due sistemi: Hong Kong tiene i suoi tribunali e i suoi giornali.",
+        "stretta": "Pechino prende in mano Hong Kong: chi può porta via soldi e famiglia."
+      }
+    },
+    "ch_belgrado": {
+      "titolo": "Bombe sull'ambasciata",
+      "testo": "Aerei americani hanno colpito la nostra ambasciata a Belgrado. Tre giornalisti cinesi sono morti. Washington dice che è stato un errore.",
+      "scelte": {
+        "cortei": "Permettere i cortei e chiedere scuse",
+        "calma": "Accettare le scuse e calmare tutti",
+        "rompi": "Rompere i contatti militari"
+      },
+      "esiti": {
+        "scuse": "Cortei a Pechino. Washington si scusa e paga i danni alle famiglie.",
+        "assalto": "I cortei sfuggono di mano: sassi e fuoco contro le ambasciate straniere.",
+        "calma": "Pechino accetta le scuse per Belgrado. In strada molti la chiamano debolezza.",
+        "rottura": "Pechino chiude ogni contatto militare con Washington."
+      }
+    },
+    "ch_omc": {
+      "titolo": "Nel commercio mondiale",
+      "testo": "Dopo quindici anni di trattative possiamo entrare nell'Organizzazione mondiale del commercio. I dazi caleranno, e molte fabbriche di Stato non reggeranno.",
+      "scelte": {
+        "entra": "Entrare subito",
+        "tutele": "Entrare, con aiuti ai licenziati",
+        "fuori": "Restarne fuori"
+      },
+      "esiti": {
+        "dentro": "La Cina entra nel commercio mondiale: esporta di più, licenzia di più.",
+        "tutele": "La Cina entra nel commercio mondiale e aiuta chi perde il lavoro.",
+        "rinvio": "La Cina resta fuori dall'Organizzazione mondiale del commercio."
+      }
+    },
+    "ch_sars": {
+      "titolo": "Una polmonite sconosciuta",
+      "testo": "Negli ospedali di Pechino i malati sono molti più di quelli dichiarati. Un vecchio medico militare è pronto a dirlo ai giornali stranieri.",
+      "scelte": {
+        "subito": "Dire i numeri veri, oggi",
+        "tardi": "Prendere tempo, poi correggere",
+        "nega": "Negare tutto"
+      },
+      "esiti": {
+        "fermata": "SARS: numeri veri e quarantene. L'epidemia si spegne in poche settimane.",
+        "tardi": "SARS: dopo settimane di silenzio cade il ministro. Quasi 350 morti.",
+        "negata": "SARS: il contagio nascosto arriva nelle province. Migliaia di morti."
+      }
+    },
+    "ch_stimolo": {
+      "titolo": "La crisi arriva nei porti",
+      "testo": "Le banche americane sono crollate e il mondo compra meno. Nel sud le fabbriche chiudono, e milioni di lavoratori tornano nei villaggi.",
+      "scelte": {
+        "cantieri": "Quattromila miliardi in grandi opere",
+        "famiglie": "Sanità e pensioni per tutti",
+        "attendi": "Aspettare la ripresa"
+      },
+      "esiti": {
+        "cantieri": "Ferrovie e cemento: la Cina riparte, con molti più debiti.",
+        "famiglie": "Medici e pensioni nelle campagne: le famiglie tornano a spendere.",
+        "lento": "Sanità e pensioni crescono, ma l'economia riparte piano.",
+        "fermo": "Le fabbriche chiudono senza aiuti: proteste in tutto il sud."
+      }
+    },
+    "ch_isole": {
+      "titolo": "Gli scogli contesi",
+      "testo": "Nel Mar Cinese Meridionale le draghe sono pronte: possono fare di uno scoglio un'isola con una pista. Filippine e Vietnam dicono che è casa loro.",
+      "scelte": {
+        "costruisci": "Costruire le isole",
+        "codice": "Un codice comune con i vicini",
+        "lascia": "Lasciare tutto com'è"
+      },
+      "esiti": {
+        "isole": "Piste e radar sugli scogli contesi: i vicini si rivolgono a Washington.",
+        "codice": "Firmato un codice per il Mar Cinese Meridionale: si pesca e si naviga in pace.",
+        "stallo": "Sugli scogli contesi non cambia nulla: ognuno tiene i suoi."
+      }
+    },
+    "ch_dazi": {
+      "titolo": "I dazi americani",
+      "testo": "Da oggi Washington mette dazi del 25% su 34 miliardi di dollari di merci cinesi, e ne minaccia altri. Ci accusa di copiare la sua tecnologia.",
+      "scelte": {
+        "rispondi": "Dazi uguali sulle loro merci",
+        "tratta": "Trattare un accordo",
+        "mercati": "Cercare altri mercati",
+        "incassa": "Non rispondere"
+      },
+      "esiti": {
+        "dazi": "Dazi contro dazi fra Cina e Stati Uniti: ci perdono tutti e due.",
+        "accordo": "Accordo con Washington: più acquisti americani, meno dazi.",
+        "mercati": "La Cina compra e vende altrove: soia dal Brasile, fabbriche in Vietnam.",
+        "incassa": "Pechino non risponde ai dazi: in patria sembra una resa."
+      }
+    },
+    "ch_piazza": {
+      "titolo": "Hong Kong in piazza",
+      "testo": "Centinaia di migliaia di persone protestano contro una legge che permette di processarle in Cina. La polizia usa lacrimogeni e proiettili di gomma.",
+      "scelte": {
+        "ritira": "Ritirare la legge e trattare",
+        "sicurezza": "Una legge sulla sicurezza nazionale",
+        "esercito": "Mandare l'esercito"
+      },
+      "esiti": {
+        "ritirata": "Hong Kong: la legge è ritirata e si tratta sul voto. La piazza si svuota.",
+        "legge": "Hong Kong: arresti, giornali chiusi, partiti sciolti. La città tace.",
+        "esercito": "L'esercito entra a Hong Kong: centinaia di morti. Il mondo ricorda il 1989."
+      }
+    },
+    "ch_virus": {
+      "titolo": "Un virus a Wuhan",
+      "testo": "A Wuhan si moltiplicano le polmoniti. La polizia ha richiamato i medici che ne parlavano. Fra tre settimane tutta la Cina sarà in viaggio per il Capodanno.",
+      "scelte": {
+        "avverti": "Avvertire il mondo oggi",
+        "chiudi": "Studiare il caso, poi chiudere Wuhan",
+        "taci": "Ordinare il silenzio"
+      },
+      "esiti": {
+        "avvertiti": "La Cina dà l'allarme: i medici parlano, gli altri paesi hanno tempo.",
+        "wuhan": "Wuhan chiusa dopo tre settimane: undici milioni di persone in casa.",
+        "taciuto": "Il virus corre con i treni del Capodanno: ospedali pieni, 300.000 morti."
+      }
+    },
+    "ch_ucraina": {
+      "titolo": "La guerra di Mosca",
+      "testo": "La Russia ha invaso l'Ucraina tre settimane dopo averci promesso un'amicizia senza limiti. Mosca chiede aiuto, l'Europa chiede da che parte stiamo.",
+      "scelte": {
+        "ambigua": "Astenersi, e comprare il gas russo",
+        "media": "Provare a mediare",
+        "condanna": "Condannare l'invasione",
+        "sostieni": "Aiutare Mosca"
+      },
+      "esiti": {
+        "ambigua": "La Cina si astiene: non condanna Mosca e compra il suo gas.",
+        "corridoi": "La mediazione cinese apre corridoi per i civili e per il grano.",
+        "vana": "La mediazione cinese fallisce: nessuno dei due vuole fermarsi.",
+        "condanna": "La Cina condanna l'invasione dell'Ucraina: a Mosca è un colpo duro.",
+        "sostegno": "La Cina rifornisce l'esercito russo. L'Occidente non lo dimentica."
+      }
+    },
+    "ch_case": {
+      "titolo": "Le case mai finite",
+      "testo": "Il più grande costruttore del paese non paga i debiti. Un milione e mezzo di famiglie ha già pagato case che forse nessuno finirà.",
+      "scelte": {
+        "acquirenti": "Finire le case con soldi pubblici",
+        "sgonfia": "Sgonfiare il settore poco a poco",
+        "fallisca": "Lasciarlo fallire"
+      },
+      "esiti": {
+        "consegnate": "Lo Stato finisce le case: le famiglie entrano, il debito sale.",
+        "lenta": "Il mattone si sgonfia piano, e con lui la crescita.",
+        "crollo": "I costruttori falliscono uno dopo l'altro: famiglie in strada davanti ai cantieri."
+      }
     }
   },
   "storiaCosto": "{scelta} · capitale {c}",
@@ -1726,5 +1942,28 @@
   "eliminarePosto": "Eliminare la partita al posto {n}, al {data}? Non si può annullare.",
   "aggiorna": "Nuova versione del gioco: aggiorna",
   "notaSenzaRete": "Partite in questo browser · si gioca anche senza rete",
-  "notaScarico": "Partite in questo browser · per giocare senza rete: {p}%"
+  "notaScarico": "Partite in questo browser · per giocare senza rete: {p}%",
+  "titoloProtesta": "La piazza protesta",
+  "testoProtesta": "In molte città la gente è in strada per i salari, i prezzi e gli abusi di chi comanda. Aspetta una risposta.",
+  "scelteProtesta": [
+    "Trattare e cedere qualcosa",
+    "Aspettare che passi",
+    "Mandare la polizia"
+  ],
+  "spiegaProtesta": [
+    "Costa {c} punti di capitale politico: ne abbiamo {n}. Popolarità {v}, LER {ler}%: chi ascolta concede qualcosa.",
+    "Popolarità {v}, LER {ler}%. Prima o poi la gente torna a casa, ma ricorda il silenzio.",
+    "Popolarità {v}, LER {ler}%. Ci saranno morti e arresti, e le democrazie si fideranno meno di noi."
+  ],
+  "protestaRisposta": [
+    "Il governo tratta con chi protesta e accoglie una parte delle richieste",
+    "Le proteste si spengono senza una risposta del governo",
+    "La polizia disperde le proteste con la forza: {n} morti"
+  ],
+  "avversario": [
+    "Nuovi limiti {attore_di} al commercio con {paese_il}",
+    "Limiti più duri al commercio con {paese_il}: gli alleati {attore_di} si uniscono",
+    "Gli alleati {attore_di} tolgono i limiti al commercio con {paese_il}",
+    "Fine dei limiti {attore_di} al commercio con {paese_il}"
+  ]
 }

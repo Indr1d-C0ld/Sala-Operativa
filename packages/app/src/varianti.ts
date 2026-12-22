@@ -1,9 +1,11 @@
 /**
  * ◇ I testi del paese guidato. Il catalogo di base (testi/it.json, en.json) parla degli Stati Uniti;
  * per un altro paese gli si sovrappone la sua variante (testi/varianti/<paese>.<lingua>.json), che
- * contiene solo le frasi diverse: cariche, parlamento, servizi segreti, legge di bilancio. Le voci
+ * contiene solo le frasi diverse: cariche, parlamento o partito, servizi segreti, legge di bilancio. Le voci
  * di un elenco si indicano con la loro posizione ("guida": { "0": … }).
  */
+import varChEn from "./testi/varianti/CH.en.json";
+import varChIt from "./testi/varianti/CH.it.json";
 import varItEn from "./testi/varianti/IT.en.json";
 import varItIt from "./testi/varianti/IT.it.json";
 import varUkEn from "./testi/varianti/UK.en.json";
@@ -14,6 +16,7 @@ export interface Variante { [chiave: string]: string | Variante }
 export const VARIANTI: Record<string, Record<Lingua, Variante>> = {
   IT: { it: varItIt, en: varItEn },
   UK: { it: varUkIt, en: varUkEn },
+  CH: { it: varChIt, en: varChEn },
 };
 
 /** Copia di `base` con le frasi di `v` al posto delle sue. */

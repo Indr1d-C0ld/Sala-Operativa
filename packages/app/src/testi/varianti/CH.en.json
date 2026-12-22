@@ -1,0 +1,145 @@
+{
+  "presidenteUcciso": "The General Secretary has been assassinated. Game over.",
+  "presidenteDestituito": "The Politburo has chosen another leader. Game over.",
+  "avvisoCia": "MSS: {attore_il} is preparing an attack on {paese_il}",
+  "avvisoCiaOperazione": "MSS: {attore_il} is plotting against {paese_il} ({azione})",
+  "scandaloCoperta": "Scandal: the foreign press uncovers a secret Chinese operation against {paese_il}",
+  "bilancio": "State budget: proposal for next year",
+  "giorniElezioni": "Congress {n} d",
+  "rielezione": "The congress confirms you: term no. {n} begins",
+  "sconfittaElettorale": "The congress picks another leader: verdict {v} out of 100",
+  "mandatiCompleti": "Twenty-five congresses: history is ours",
+  "fineTitolo": "End of the term",
+  "fineMotivo": {
+    "electionLost": "The congress chose another leader.",
+    "playerOusted": "The Politburo has chosen another leader.",
+    "playerKilled": "The General Secretary has been assassinated.",
+    "termsCompleted": "Twenty-five congresses: a legendary leadership.",
+    "agendaComplete": "Plan complete: your leadership goes into the history books."
+  },
+  "consiglieri": {
+    "chief": {
+      "nome": "Shen Yulan",
+      "ruolo": "Director of the General Office"
+    },
+    "security": {
+      "nome": "Gao Mingde"
+    },
+    "state": {
+      "nome": "Lin Qiuwen",
+      "ruolo": "Foreign Minister",
+      "breve": "Foreign"
+    },
+    "defense": {
+      "nome": "Qin Baoshan",
+      "ruolo": "Defense Minister"
+    },
+    "press": {
+      "nome": "Tang Weilin",
+      "ruolo": "Government Spokesman"
+    },
+    "intelligence": {
+      "nome": "Fang Ruolan",
+      "ruolo": "Minister of State Security",
+      "breve": "MSS"
+    },
+    "economy": {
+      "nome": "Xu Dehua"
+    }
+  },
+  "inizia": "Begin the term",
+  "paeseConquistato": "China has been conquered. Game over.",
+  "resaRifiutata": "{attore_il} rejects China's demand for surrender",
+  "titoloControspionaggio": "MSS: plot against the government",
+  "giorniControspionaggio": "Days to the operation, according to the MSS: {n}",
+  "operazioneSventata": "MSS: {azione} plot by {attore_il} against China foiled",
+  "crisiPresidente": "Crisis in Zhongnanhai: {azione} by {attore_il}, approval -{v}",
+  "colpevole": " (the MSS blames {colpevole_il})",
+  "comandi": {
+    "bilancio": {
+      "1": "State budget: taxes and spending"
+    },
+    "agenda": {
+      "1": "Five-year plan: goals and score"
+    }
+  },
+  "spiegaLer": "LER: a government's grip on its country (if it falls: unrest, coups). Approval: the people's support. The congress weighs both, and growth.",
+  "guida": {
+    "0": {
+      "testo": "It is January 1, {anno}. You are the General Secretary of the Chinese Communist Party. Your task is to stay in charge: make the country grow and hold it together, while the rest of the world, Washington first, watches your weight with suspicion."
+    },
+    "3": {
+      "testo": "Keys 1 to 7 call your ministers and advisors, each with a report on the selected country. In the actions menu, G convenes the cabinet on the highlighted action. B opens the state budget: taxes and spending drive growth and approval."
+    },
+    "4": {
+      "testo": "There are no elections: every five years the Party congress judges you on approval, LER (the government's grip on the country) and growth. The first report (1) shows where you stand: below 40 points you lose, from 50 you are confirmed. If you slip earlier, the leaders ask for an extraordinary congress. People who cannot vote protest: when you must answer, force costs lives, approval and trust."
+    },
+    "5": {
+      "testo": "Every action spends political capital, which grows monthly with approval and LER. Repeating the same move costs more and yields less. Threats wear out too: they count when you or a friend are at stake, and a bluff has a price. We have nuclear warheads: those who have them answer a nuclear strike in kind."
+    },
+    "6": {
+      "testo": "Every country remembers what you do to it: trust and grudges fade only over the years. Washington is your adversary: the more weight we have, the warier it gets. When trust is low it limits trade, then brings its allies along; diplomacy can change its mind. National security (2) says where it stands, the Foreign Minister (3) what it remembers."
+    },
+    "8": {
+      "testo": "Enter stops on the first day of a crisis. Minor news stays in the archive (N, then F to filter it). W opens the war room: troops, strength and losses of every war, and the command to advance to the next turning point. With the five-year plan, O shows the goals of the term. Every New Year brings the report on the year just closed."
+    }
+  },
+  "barraAria": {
+    "bilancio": "State budget",
+    "agenda": "Five-year plan"
+  },
+  "voceElezioni": "Congress",
+  "voceAgenda": "Five-year plan",
+  "spiegaVoci": {
+    "elezioni": "Every five years the Party congress weighs approval, LER and growth: below 40 points you lose.",
+    "agenda": "Three goals per term, judged at the congress, with a score: finish the plan and you win (O shows it)."
+  },
+  "testoAppello": "Appeal {paese_da} to China: invasion threat {attore_da}.",
+  "annali": {
+    "agenda": "Plan",
+    "agendaMandato": "term {n}: {k}/{m} goals, {p} points"
+  },
+  "agendaCompiuta": "Five-year plan complete: score {v}",
+  "agendaTitolo": "Five-year plan · term {n}",
+  "agendaNonAttiva": "No five-year plan in this game.",
+  "agendaVerifica": "Goals judged at the congress on {data}",
+  "agendaFine": "End of the plan: {data}",
+  "pericoloPopolarita": "Approval at {v}%: the Politburo is already looking for another leader. First review at month's end.",
+  "alleanzaRisposta": {
+    "0": "{alleanza}: pact honored, {n} Chinese soldiers for the defense {paese_di}",
+    "1": "{alleanza}: only a Chinese embargo for the defense {paese_di}",
+    "2": "{alleanza}: pact betrayed, no Chinese help for the defense {paese_di}"
+  },
+  "titoloFiducia": "The Party is murmuring",
+  "testoFiducia": "With the verdict at {v} points many leaders want another General Secretary, and ask for an extraordinary congress.",
+  "scelteFiducia": {
+    "0": "Win over the Central Committee",
+    "1": "Accept the congress"
+  },
+  "spiegaFiducia": {
+    "0": "It costs {c} points of political capital: we have {n}. The leaders stay with you.",
+    "1": "The congress is in {n} days, with the verdict of that day."
+  },
+  "fiduciaOttenuta": "The Central Committee renews its trust in the General Secretary",
+  "votoAnticipato": "Party leaders rebel: extraordinary congress in {n} days",
+  "testoProtesta": "In many cities workers and farmers protest over unpaid wages, seized land and corrupt officials. They are waiting for an answer.",
+  "rapporti": {
+    "chiefBlame": "Points lost to recent defeats and events: {v0}. In time they are forgotten.",
+    "chiefElection": "{v0} day to the Party congress.|{v0} days to the Party congress.",
+    "chiefJudgement": "The congress's verdict, if it met today: {v0} points out of 100. Below 40 is lost, from 50 is won.",
+    "chiefGrowth": "Growth, net of embargoes and oil: {v}%. The Party expects {v2}%."
+  },
+  "storia": {
+    "mutui": {
+      "esiti": {
+        "regole": "Washington gives banks new rules: less growth, less risk."
+      }
+    },
+    "pandemia": {
+      "esiti": {
+        "chiuso": "Pandemic: the United States closes too, the world economy stops.",
+        "aperto": "Pandemic: the United States stays open, the dead are very many."
+      }
+    }
+  }
+}

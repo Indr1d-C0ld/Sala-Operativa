@@ -440,7 +440,7 @@ Limiti: nel 2026 una reazione fissa riconferma ancora più della metà delle vol
 
 Prima tappa di [PIANO-PAESI.md](PIANO-PAESI.md): il motore smette di dare per scontato che si guidino gli Stati Uniti. Il gioco offre ancora solo quelli.
 
-- **La scheda** (`rules.nations`, dati in `packages/data/src/giocabili.ts`): anni disponibili, elezioni o congresso, calendario, pesi del giudizio, obiettivi possibili dell'agenda. Ci sono Stati Uniti, Italia, Regno Unito, Cina e Russia; solo la prima è `ready`. Un paese senza scheda vota come gli Stati Uniti.
+- **La scheda** (`rules.nations`, dati in `packages/data/src/giocabili.ts`): anni disponibili, elezioni o congresso, calendario, pesi del giudizio, obiettivi possibili dell'agenda. Ci sono Stati Uniti, Italia, Regno Unito, Cina e Russia; dopo la tappa 4 manca solo la Russia (`ready`). Un paese senza scheda vota come gli Stati Uniti.
 - **Il calendario.** Si parte dall'ultimo voto vero prima dell'inizio e si conta la cadenza: 5 anni per Italia, Regno Unito e Cina; per la Russia 5 dal 1991, 4 dal 1996, 6 dal 2012. Gli Stati Uniti tengono il martedì di novembre degli anni multipli di 4.
 - **Il giudizio.** Le soglie restano 40 e 50. Il punteggio è la popolarità, o una media pesata con il LER: metà e metà per la Cina, 70 e 30 per la Russia. Sono pesi provvisori, da tarare nella tappa 4.
 - **Gli eventi storici** hanno un paese che decide (`decides`, senza: gli Stati Uniti). Popolarità, capitale politico e debito degli esiti vanno solo a lui; guerre, embarghi, opinioni ed economia restano per tutti.
@@ -505,6 +505,33 @@ Terza tappa di [PIANO-PAESI.md](PIANO-PAESI.md). Il Regno Unito usa le regole de
 Indire il voto quando la popolarità è alta non rende più del buon governo: è una scelta, non una scorciatoia. Con un'attesa sola per tutti gli anni (1,8%) chi stava fermo arrivava in fondo 20 volte su 20 nel 1999, e il prudente solo 7 su 20 nel 2026.
 
 **Corretto anche per l'Italia.** Se a fine mese arrivava la posta diplomatica, la crisi di governo non veniva nemmeno valutata. Ora si valuta prima, e la posta aspetta il mese dopo. Succedeva in non più di un mese su sei; le misure della 3.23, rifatte, sono uguali.
+
+### 3.25 ◇ La Cina giocabile (22 dicembre 2026)
+
+Prima metà della quarta tappa di [PIANO-PAESI.md](PIANO-PAESI.md). È il primo paese guidato senza elezioni e senza Washington come amica. Le regole nuove stanno in tre campi della scheda, che la Russia potrà riusare. Le partite americane restano identiche.
+
+- **Il congresso del Partito** (`judge.growth`). Ogni cinque anni il giudizio pesa popolarità (40%), LER (30%) e crescita (30%). La crescita attesa vale 50 punti, ogni punto percentuale in più o in meno ne sposta 25. Sotto 40 punti si perde, da 50 si vince. Il Partito si aspetta il 3% dal 1990, il 2% dal 2004 e il 2,8% dal 2016: sono le attese tarate sulla crescita del modello, non quelle vere. Contano i risultati del governo: il danno di embarghi e petrolio si toglie dal conto.
+- **Il Partito mormora** (`confidence.judged`). Fra un congresso e l'altro i dirigenti guardano il giudizio intero, non la sola popolarità. Sotto 40 punti, a fine mese, c'è il 20% di probabilità: si convince il Comitato centrale con 30 di capitale politico, o si accetta un congresso straordinario dopo 90 giorni.
+- **La piazza** (`protests`). Chi non può votare protesta. Con il malcontento da 45 in su o la popolarità sotto 45, ogni mese c'è il 12% di probabilità, al massimo una volta l'anno. Tre risposte:
+  - trattare: 20 di capitale politico, popolarità +3, LER -3%, un po' di debito;
+  - aspettare: popolarità -2, LER -6%;
+  - la forza: popolarità -6, LER +2%, da 20 a 600 morti, e le democrazie si fidano meno (-12).
+- **Washington avversaria** (`rival`). La fiducia degli Stati Uniti parte dalla loro memoria e cala quando il nostro peso si avvicina al loro. A -35 limitano il commercio, a -60 lo fanno anche Giappone, Regno Unito, Germania, Francia e Australia. Si sale un gradino alla volta, e si scende quando la fiducia risale di 12 punti. Mentre stringono non offrono amicizia, e fra due loro proposte passano almeno 120 giorni. Non bombardano una potenza nucleare: al posto dell'attacco chirurgico fanno manovre.
+- **Quattordici eventi** (`storia-cina.ts`), dall'anno dopo Tienanmen alla crisi delle case: il viaggio al sud, lo Stretto nel 1996, Hong Kong nel 1997, Belgrado, l'ingresso nell'OMC, la SARS, lo stimolo del 2008, gli scogli contesi, i dazi, Hong Kong nel 2019, il virus, l'Ucraina. I testi dicono i morti e gli arresti. Tacere o reprimere costa consenso, presa sul paese o fiducia. Effetti e pesi degli esiti sono nostri.
+
+**Misure**, 9 anni, 20 partite per caso. Partite finite in carica:
+
+| strategia | 1990 | 1999 | 2008 | 2026 |
+|---|---|---|---|---|
+| fermo | 0 | 0 | 0 | 0 |
+| segue la storia | 20 | 0 | 6 | 3 |
+| prudente | 19 | 19 | 12 | 19 |
+| prudente, ma in piazza sempre la forza | 20 | 18 | 4 | 19 |
+| minaccia atomica sempre | 0 | 0 | 0 | 0 |
+
+Prima di questa tappa chi stava fermo arrivava in fondo 19 volte su 20 nel 1990 e 20 su 20 nel 2026. La forza in piazza non conviene mai: nel 2008 fa perdere due partite su tre fra quelle vinte dal prudente, negli altri anni non cambia il risultato, perché chi governa bene ha poche proteste.
+
+**Washington**, 8 semi per caso: con una politica mite nel 1990 e nel 1999 non stringe mai, con una dura arriva al primo gradino in circa metà delle partite del 1990, dopo anni, e quasi sempre nel 1999. Nel 2008 il primo gradino arriva verso il sesto anno anche a chi è mite; nel 2026, con la Cina già grande, entro un anno.
 
 ## 4. Difetti e stranezze dell'originale
 

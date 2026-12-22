@@ -67,15 +67,28 @@ describe("◇ le varianti dei paesi giocabili", () => {
   });
 
   it.each(Object.keys(VARIANTI))("nei testi di un altro paese non resta nulla della Casa Bianca (%s)", (paese) => {
-    const americano = /Casa Bianca|White House|\bCIA\b|Congresso|Congress\b|Segretari[oa] (di Stato|alla)|Secretary of|federale|Federal budget|[Pp]residenzial|[Pp]residential|presidenza\b|presidency/;
+    const americano = /Casa Bianca|White House|\bCIA\b|Congresso|Congress\b|Segretari[oa] (di Stato|alla)|(?<!General )Secretary of|federale|Federal budget|[Pp]residenzial|[Pp]residential|presidenza\b|presidency/;
     const { it: a, en: b } = CATALOGHI.find(([p]) => p === paese)![1];
+    // dove giudica un congresso di partito la parola è giusta, ma solo nelle frasi scritte per quel paese
+    const congresso = classicRules.nations[paese]!.government === "congress";
+    const sue = new Set([...stringhe(VARIANTI[paese]!.it).keys()]);
     for (const c of [a, b]) {
       // gli eventi americani hanno i loro testi: chi guida un altro paese ne legge solo gli esiti
       const { storia, ...resto } = c;
       const esiti = Object.fromEntries(Object.entries(storia).map(([k, x]) => [k, x.esiti]));
-      const residui = [...stringhe({ ...resto, esiti })].filter(([k, x]) => americano.test(x) && k !== "esiti.allarme2001.nulla" && !k.includes("jugoslavia"));
+      const residui = [...stringhe({ ...resto, esiti })].filter(([k, x]) => americano.test(congresso && sue.has(k.replace(/\[(\d+)\]/g, ".$1")) ? x.replace(/Congress[o]?/g, "") : x) && k !== "esiti.allarme2001.nulla" && !k.includes("jugoslavia"));
       expect(residui).toEqual([]);
     }
+  });
+});
+
+describe("◇ dove non si vota", () => {
+  it.each(Object.values(classicRules.nations).filter((n) => n.ready && n.government === "congress").map((n) => n.code))("nessun testo parla di elettori o di elezioni (%s)", (paese) => {
+    const voto = /elettor|elezion|sondagg|\bvoters?\b|\belections?\b|\bpolls?\b/i;
+    // le elezioni a scelta del governo qui non ci sono, e gli altri paesi si presentano da soli
+    const altrove = /^(titolo|testo|scelte|spiega|bottone|rifiuti|campagna)Voto|^votoIndetto|^comandi\.elezioni|^paesiGiocabili|^storia\.|^guida\[4\]|^spiegaVoci\.storia/;
+    const { it: a, en: b } = CATALOGHI.find(([p]) => p === paese)![1];
+    for (const c of [a, b]) expect([...stringhe(c)].filter(([k, x]) => voto.test(x) && !altrove.test(k))).toEqual([]);
   });
 });
 
@@ -253,9 +266,9 @@ describe.each(CATALOGHI)("i testi delle proposte di profondità stanno nelle fin
       expect(righe(fill(c.testoAlleanza2, { alleanza }), cols)).toBeLessThanOrEqual(3);
       for (const v of c.spiegaAlleanza) expect(righe(con(v, l, { n: "250.000", v: "10", ler: "10" }), cols), v).toBeLessThanOrEqual(3);
       // ◇ la richiesta di seguire chi guida l'alleanza, e la crisi di governo
-      for (const s of [c.titoloCoalizione, c.titoloFiducia]) expect(s.length, s).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
-      for (const s of [...c.scelteCoalizione, ...c.scelteFiducia]) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
-      for (const v of [con(c.testoCoalizione, l), fill(c.testoCoalizione2, { alleanza }), fill(c.testoFiducia, { v: "30" }),
+      for (const s of [c.titoloCoalizione, c.titoloFiducia, c.titoloProtesta]) expect(s.length, s).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
+      for (const s of [...c.scelteCoalizione, ...c.scelteFiducia, ...c.scelteProtesta]) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
+      for (const v of [con(c.testoCoalizione, l), fill(c.testoCoalizione2, { alleanza }), fill(c.testoFiducia, { v: "30" }), c.testoProtesta, ...c.spiegaProtesta.map((x) => fill(x, { c: "20", n: "100", v: "-10", ler: "-10" })),
         ...c.spiegaCoalizione.map((x) => con(x, l, { n: "250.000", v: "+2,5" })), ...c.spiegaFiducia.map((x) => fill(x, { c: "25", n: "100" }))]) {
         expect(righe(v, cols), v).toBeLessThanOrEqual(4);
       }

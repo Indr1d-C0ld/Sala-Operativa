@@ -4,7 +4,7 @@
  * finestra di scelta quando la simulazione la chiede e la schermata di fine a partita finita.
  */
 import {
-  ALLIANCE_CHOICES, APPEAL_CHOICES, CONFIDENCE_CHOICES, COUNTER_INTEL_CHOICES, REACTIONS, Simulation, initialBudget, linkWorld, reactionOdds, significant, tileOwners, worldFromPack,
+  ALLIANCE_CHOICES, APPEAL_CHOICES, CONFIDENCE_CHOICES, PROTEST_CHOICES, COUNTER_INTEL_CHOICES, REACTIONS, Simulation, initialBudget, linkWorld, reactionOdds, significant, tileOwners, worldFromPack,
   type Report, type ScenarioPack,
 } from "@melchior/core";
 import { classicRules, generationRules, sceneggiature } from "@melchior/data";
@@ -529,6 +529,7 @@ function dialogoScelta(): Schermata {
       : p.kind === "appeal" ? S.testi.titoloAppello
       : p.kind === "alliance" ? (p.coalition ? S.testi.titoloCoalizione : S.testi.titoloAlleanza)
       : p.kind === "confidence" ? S.testi.titoloFiducia
+      : p.kind === "protest" ? S.testi.titoloProtesta
       : fill(S.testi.titoloProposta, { ...np("attore", p.actor) })),
     righe: () => {
       const t = S.testi;
@@ -585,9 +586,20 @@ function dialogoScelta(): Schermata {
         const c = sim.card.confidence!;
         const manca = d.scelta === 0 && c.cost > sim.capital;
         return [
-          { t: fill(t.testoFiducia, { v: num(sim.budget?.popularity ?? 0) }), evidenza: true },
+          { t: fill(t.testoFiducia, { v: num(sim.trust) }), evidenza: true },
           { t: fill(t.spiegaFiducia[d.scelta] ?? "", { c: num(c.cost), n: num(d.scelta ? c.days : Math.floor(sim.capital)) }), tenue: true },
           ...(manca ? [{ t: fill(t.storiaPoco, { c: num(c.cost) }), colore: RAMP.red + 13 }] : []),
+        ];
+      }
+      if (p.kind === "protest") {
+        const c = sim.card.protests!;
+        const a = c[PROTEST_CHOICES[d.scelta] ?? "talk"];
+        const segno = (x: number) => `${x > 0 ? "+" : ""}${num(x)}`;
+        const manca = d.scelta === 0 && c.talk.cost > sim.capital;
+        return [
+          { t: t.testoProtesta, evidenza: true },
+          { t: fill(t.spiegaProtesta[d.scelta] ?? "", { c: num(c.talk.cost), n: num(Math.floor(sim.capital)), v: segno(a.popularity), ler: segno(100 * a.ler) }), tenue: true },
+          ...(manca ? [{ t: fill(t.storiaPoco, { c: num(c.talk.cost) }), colore: RAMP.red + 13 }] : []),
         ];
       }
       return [
@@ -599,7 +611,8 @@ function dialogoScelta(): Schermata {
       : p.kind === "counterIntel" ? sceltaControspionaggio(p.actor)
       : p.kind === "appeal" ? S.testi.scelteAppello
       : p.kind === "alliance" ? (p.coalition ? S.testi.scelteCoalizione : S.testi.scelteAlleanza)
-      : p.kind === "confidence" ? S.testi.scelteFiducia : S.testi.scelteProposta),
+      : p.kind === "confidence" ? S.testi.scelteFiducia
+      : p.kind === "protest" ? S.testi.scelteProtesta : S.testi.scelteProposta),
     aiuto: () => S.testi.aiutoScelta,
     // seguire un alleato in guerra non è mai la voce già scelta
     ...(p.kind === "alliance" && p.coalition ? { scelta: 2 } : {}),
@@ -621,6 +634,12 @@ function dialogoScelta(): Schermata {
         // senza capitale la crisi resta aperta: `sincronizza` riapre la finestra
         if (!sim.decideConfidence(CONFIDENCE_CHOICES[k] ?? "trust")) {
           S.notice = fill(S.testi.storiaPoco, { c: num(sim.card.confidence?.cost ?? 0) });
+          ui("rifiuto");
+        }
+      }
+      else if (p.kind === "protest") {
+        if (!sim.decideProtest(PROTEST_CHOICES[k] ?? "wait")) {
+          S.notice = fill(S.testi.storiaPoco, { c: num(sim.card.protests?.talk.cost ?? 0) });
           ui("rifiuto");
         }
       }
