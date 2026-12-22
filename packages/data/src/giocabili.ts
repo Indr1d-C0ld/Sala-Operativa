@@ -7,7 +7,14 @@ import type { Nation } from "@melchior/core";
  * Le date sono quelle vere; una partita parte dall'ultima prima del suo inizio e poi segue la cadenza.
  */
 export const giocabili: Record<string, Nation> = {
-  US: { code: "US", ready: true, government: "elections", vote: "november" },
+  /*
+   * Attese ◇ tarate sulla crescita del modello (docs/MODELLO.md 3.28): più alte nelle espansioni, più basse
+   * dopo la bolla del 2001 e nella pandemia. Con il 2% fisso, dal 1994 e dal 2003 chi non faceva nulla restava in carica.
+   */
+  US: {
+    code: "US", ready: true, government: "elections", vote: "november",
+    expects: [[1990, 0.02], [1994, 0.0265], [1997, 0.025], [2001, 0.014], [2004, 0.0265], [2008, 0.02], [2012, 0.022], [2020, 0.012], [2026, 0.02]],
+  },
 
   /*
    * Italia: media potenza nella NATO. Elezioni politiche ogni cinque anni, ma un governo impopolare

@@ -235,7 +235,7 @@ La [revisione](REVISIONE-2026-12-22.md) ha mostrato che le azioni erano gratuite
 - **Capitale politico** (`rules.capital`, `systems/capital.ts`): riserva 0–100, 60 all'inizio, con un'entrata mensile di 8 + 0,15·popolarità + 6·LER. Ogni azione ha un costo (scambio culturale 4, golpe 30, invasione 40). Per 180 giorni la stessa azione sullo stesso paese costa il 50% in più a ogni volta e riesce al 70%; la popolarità che porta si moltiplica per 0,6 contro chiunque, ed è zero se l'azione fallisce. I fondi di spionaggio e aiuti vanno nel debito. Le azioni militari e nucleari non costano contro chi è in guerra con noi o ci ha colpito con l'atomica negli ultimi 60 giorni; la condanna chiesta da un paese minacciato è gratuita.
 - **Seconda risposta nucleare** (`rules.secondStrike`): chi è colpito e ha ancora testate risponde entro poche ore, al 95% con un arsenale di livello ≥ 4, al 60% sotto. Lancia quante testate ha ricevuto, almeno la sua ambizione. Una risposta del giocatore può riceverne un'altra (35%). Il giocatore colpito perde 10 punti di popolarità, 25 se aveva lanciato o minacciato per primo. Le atomiche degli alleati del bersaglio restano allerte.
 - **Minacce credibili** (`rules.reaction.threats`): la soglia delle minacce si moltiplica per la posta (1 se l'aggredito siamo noi, 0,8 un amico, 0,5 chiunque altro) e per la credibilità, che cala a ogni minaccia (×0,5 la nucleare, per tre anni; ×0,92 la militare, per un anno; poi ×0,85: vedi 3.21). Sanzioni, tagli commerciali e minaccia militare guadagnano punti in proporzione al nostro peso. Un bluff costa popolarità (0,5 la militare, 5 la nucleare); fermare un'aggressione senza l'atomica ne porta fino a 1,5; non reagire per noi o per un amico ne costa altrettanta. Il rischio atomico mostrato ora è reale.
-- **Bilancio stabile** (`rules.budget`): la crescita torna ogni anno per metà verso quella di fondo (1,8–2,8%). Le spese proposte seguono il PIL, e aumenti e tagli si misurano rispetto a quelle. Il debito oltre la quota iniziale costa il 2%, di più sopra il 100% del PIL. Gli elettori si aspettano una crescita del 2%: sopra, la popolarità risale fino a 62. Tagliare la difesa costa consenso; sotto il 60% di quella iniziale calano il LER e gli alleati, e le crisi arrivano prima. L'esercito segue la difesa di metà ogni anno, quindi si può ricostruire.
+- **Bilancio stabile** (`rules.budget`): la crescita torna ogni anno per metà verso quella di fondo (1,8–2,8%). Le spese proposte seguono il PIL, e aumenti e tagli si misurano rispetto a quelle. Il debito oltre la quota iniziale costa il 2%, di più sopra il 100% del PIL. Gli elettori si aspettano una crescita del 2% (dalla 3.28 cambia con gli anni): sopra, la popolarità risale fino a 62. Tagliare la difesa costa consenso; sotto il 60% di quella iniziale calano il LER e gli alleati, e le crisi arrivano prima. L'esercito segue la difesa di metà ogni anno, quindi si può ricostruire.
 
 I salvataggi di prima restano validi: il capitale parte da 60.
 
@@ -600,7 +600,34 @@ Due partenze intermedie restano sotto i due terzi: il Regno Unito del 2013 e, di
 
 **La violenza non rende.** 20 partite per caso: in Russia il «pugno di ferro» finisce in carica nel 65, 45 e 65% delle partite (1992, 2008, 2026), il «prudente e pacifico» nel 90, 55 e 95%. In Cina la forza in piazza porta il 2008 al 35%; nel 1990 e nel 2026, con poche proteste, non cambia il risultato. Chi minaccia sempre con l'atomica non arriva mai in fondo.
 
-**Aperto: gli Stati Uniti negli anni Novanta e Duemila.** Partendo dal 1994, 1999, 2003 o 2013 un presidente americano fermo resta in carica nel 95, 97, 70 e 55% delle partite. Correggerlo cambierebbe la partita americana, che qui non si tocca: è una proposta a parte.
+**Gli Stati Uniti** avevano lo stesso difetto negli anni Novanta e Duemila: corretto nella 3.28.
+
+### 3.28 ◇ Gli elettori americani cambiano con i tempi (22 dicembre 2026)
+
+Chiude il punto aperto della 3.27. Negli anni Novanta e Duemila l'economia americana del modello parte con una crescita dal 2,4 al 3,9%, ma agli elettori bastava il 2% in ogni epoca: la popolarità restava alta da sola, e chi non faceva nulla veniva rieletto. Nel 2020 succedeva il contrario: dopo la pandemia il 2% era troppo.
+
+Ora anche la scheda degli Stati Uniti ha attese per epoca (`expects`): 2% dal 1990, 2,65% dal 1994, 2,5% dal 1997, 1,4% dal 2001, 2,65% dal 2004, 2% dal 2008, 2,2% dal 2012, 1,2% dal 2020, 2% dal 2026. Sono tarate sulla crescita del modello, non prese da sondaggi veri.
+
+**Misure**, 9 anni, stesse partite prima e dopo, con semi mai usati per scegliere i valori: 120 partite per caso, 60 per il 2008, il 2013 e il 2020. Partite finite in carica, prima → dopo:
+
+| partenza | fermo | prudente |
+|---|---|---|
+| 1990 | 8% → 2% | 58% → 51% |
+| 1994 | 92% → 42% | 100% → 98% |
+| 1997 | 12% → 8% | 67% → 65% |
+| 1999 | 98% → 98% | 87% → 88% |
+| 2003 | 54% → 25% | 99% → 97% |
+| 2008 | 0% → 0% | 48% → 47% |
+| 2013 | 25% → 17% | 93% → 90% |
+| 2020 | 0% → 0% | 45% → 77% |
+| 2026 | 27% → 27% | 98% → 98% |
+
+Una percentuale può ancora sbagliare di qualche punto, fino a una decina con 60 partite.
+
+- **Il 1994 migliora molto ma resta sopra il terzo cercato, e il 1990 diventa un po' più duro.** Le due cose si tirano: tenere il 2% fino al 1995 e chiedere di più dal 1997 lascia il 1990 com'era, ma porta il prudente del 1997 al 45%.
+- **Il 1999 resta facile.** Chi eredita il boom viene rieletto comunque: nessuna attesa per epoca lo corregge senza rovinare il 1997, che attraversa gli stessi anni crescendo meno. Un giudizio sulla crescita ereditata migliorava il 1999, ma nel 1990 lasciava in carica il prudente solo nel 30–55% delle partite.
+- **Salvataggi.** Le partite americane già iniziate restano valide e seguono le nuove attese da quando si riprendono.
+- **Controllo.** È la prima modifica voluta alle partite americane dalla 3.22: in `impronta.test.ts` cambiano tre valori su sei, due del 2008 e uno del 1990; quelli del 2026 sono identici.
 
 ## 4. Difetti e stranezze dell'originale
 

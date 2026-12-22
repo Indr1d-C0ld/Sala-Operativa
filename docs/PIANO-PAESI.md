@@ -6,7 +6,7 @@
 
 - Il motore regge già un giocatore diverso dagli Stati Uniti: 14 paesi provati su tre anni di partenza, nessun errore. Manca quello che rende diverso guidarli: elezioni, eventi, consiglieri, obiettivi, equilibrio.
 - Si comincia da **Italia, Regno Unito, Cina e Russia**: quattro modi diversi di stare al mondo. L'Italia fa da apripista.
-- Cinque tappe, ognuna pubblicabile da sola. Le partite con gli Stati Uniti restano identiche.
+- Cinque tappe, ognuna pubblicabile da sola. Le partite con gli Stati Uniti restano identiche (fino a fine piano: poi sono state ritarate di proposito, [MODELLO.md](MODELLO.md) 3.28).
 
 ## Che cosa si è visto
 
