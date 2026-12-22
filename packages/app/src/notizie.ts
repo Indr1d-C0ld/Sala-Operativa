@@ -101,6 +101,14 @@ export function reportText(r: Report): string {
     case "allianceEnded": return f(t.alleanzaFinita, { alleanza: nomeAlleanza(r.alliance) });
     case "oilShock": return fill(t.petrolioCrisi, { v: S.f.num.format(Math.round(100 * (r.value ?? 0))) });
     case "oilCalm": return t.petrolioCalmo;
+    case "history": return (t.storia as Record<string, { esiti: Record<string, string> }>)[r.event ?? ""]?.esiti[r.branch ?? ""] ?? t.titoloStoria;
+    case "ceasefire": return f(r.value ? t.treguaCeduta : t.tregua, { v: String(r.value ?? 0) });
+    case "warTerritory": return f(t.guerraTerritorio, { v: String(r.value ?? 0) });
+    case "warRegime": return f(t.guerraRegime);
+    case "liberated": return f(r.value === 1 ? t.liberatoDaSe : t.liberato);
+    case "withdrawalRefused": return f(t.ritiroRifiutato);
+    case "ceasefireRefused": return f(t.treguaRifiutata);
+    case "reinforcements": return f(t.rinforziNostri, { n: S.f.num.format(r.value ?? 0) });
     case "refugees": return f(t.rifugiati, { n: S.f.num.format(r.value ?? 0) });
     case "agendaComplete": return fill(t.agendaCompiuta, { v: S.f.num.format(r.value ?? 0) });
   }
@@ -136,6 +144,8 @@ export const SOUND_OF: Partial<Record<Report["key"], SoundName>> = {
   troopsSurrendered: "sconfitta", warRepelled: "notizia", warWon: "guerra",
   disaster: "disastro", nuclearFallout: "disastro", electionWon: "vittoria", termsCompleted: "vittoria", agendaComplete: "vittoria", peaceNegotiated: "vittoria",
   ciaWarning: "allarme", popularityDanger: "allarme", alliesLeft: "allarme", allianceInvoked: "allarme", allianceLeft: "allarme", allianceEnded: "allarme", oilShock: "allarme",
+  history: "notizia", ceasefire: "vittoria", liberated: "vittoria", warTerritory: "guerra", warRegime: "guerra",
+  reinforcements: "truppe", ceasefireRefused: "fallimento", withdrawalRefused: "fallimento",
   allianceAnswer: "conferma", oilCalm: "notizia", refugees: "notizia", nuclearAlert: "allarme", mobilization: "allarme", covertExposed: "fallimento",
   troopsDeployed: "truppe", troopsIncreased: "truppe", militaryExercises: "truppe", deployRefused: "fallimento",
   socialHappened: "disordini", socialSuppressed: "notizia",

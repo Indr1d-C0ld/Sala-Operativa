@@ -643,6 +643,10 @@
       "testo": "Every country remembers what you do to it: trust and grudges shift relations and fade only over the years. Whoever invades a member of an alliance faces the others too, and when it is our turn you decide whether to honor the pact. Embargoes, oil and refugees weigh on GDP. The Secretary of State (3) says what they remember; C colors the map by ties with us."
     },
     {
+      "titolo": "Wars, occupations and history",
+      "testo": "An invasion has an aim: territory, regime change or conquest. The front shows how far it has gone; in W you can offer a truce (T) or send reinforcements (R). A conquered country stays occupied and its resistance can free it: you can arm it. Great events come only if the world allows them, and often you choose how they end."
+    },
+    {
       "titolo": "Crises, wars and agenda",
       "testo": "Enter stops on the first day of a crisis. Minor news stays in the archive (N, then F to filter it). W opens the war room: troops, strength and losses of every war, and the command to advance to the next turning point. With the presidential agenda, O shows the goals of the term. Every New Year brings the report on the year just closed."
     }
@@ -695,8 +699,8 @@
     "seme": "The same seed gives the same world and the same dice. R, or a tap on the number, picks another.",
     "elezioni": "Every four years the voters judge the presidency: below 30% approval you are at risk.",
     "disastri": "Earthquakes, floods, epidemics and accidents: casualties, damage and emergency aid.",
-    "storia": "Historical events arrive on their dates (scripts for {anni}). The difficulty sets the default.",
-    "storiaNessuna": "No script for {anno}: scripted history exists for {anni}.",
+    "storia": "The great events of the period arrive on their dates if the world allows them, and often you decide. The difficulty sets the default.",
+    "storiaNessuna": "No historical events from {anno} on: the world goes its own way.",
     "agenda": "Three goals per term, judged at the election, with a score: finish the agenda and you win (O shows it)."
   },
   "spiegaDifficolta": [
@@ -805,7 +809,7 @@
     "Killed",
     "Civilians"
   ],
-  "aiutoGuerre": "↑↓ war  Enter advance to the turning point  W or Esc close",
+  "aiutoGuerre": "↑↓ war  Enter turning point  T truce  R reinforce  W or Esc close",
   "spiegaSvolta": "Turning point: the war ends, a side's strength drops below 75, 50 or 25%, a new country joins, a crisis or a decision (one year at most).",
   "svolta": {
     "finita": "War over after {n} day.|War over after {n} days.",
@@ -863,5 +867,416 @@
     "Embargo against {attore_il} until we lift it. Approval -{v}, and a disappointed ally.",
     "Approval -{v}, LER -{ler}%. The allies lose trust and may leave the alliance."
   ],
-  "confermaEmbargo": "Estimated yearly damage: {v} of the GDP {paese_di}, {noi} of ours. It lasts until we lift it."
+  "confermaEmbargo": "Estimated yearly damage: {v} of the GDP {paese_di}, {noi} of ours. It lasts until we lift it.",
+  "storia": {
+    "yemen": {
+      "esiti": {
+        "si": "Yemen: north and south unite in a single state."
+      }
+    },
+    "germania": {
+      "titolo": "Germany heads for unity",
+      "testo": "The Wall has fallen and East Germany wants to join the Federal Republic. Moscow asks for guarantees: a united Germany inside NATO worries it.",
+      "scelte": {
+        "nato": "Unity inside NATO",
+        "neutrale": "Unity, but neutral",
+        "frena": "Slow things down"
+      },
+      "esiti": {
+        "unita": "Germany is united again, inside NATO.",
+        "neutrale": "Germany reunites as a neutral state and leaves NATO.",
+        "rinvio": "German unity is delayed: protests in East Germany."
+      }
+    },
+    "golfo": {
+      "titolo": "Kuwait is occupied",
+      "testo": "The army that invaded Kuwait is not leaving. The Gulf states are afraid and oil is at stake. The world is waiting for Washington.",
+      "scelte": {
+        "coalizione": "Lead a coalition and free it",
+        "sanzioni": "Isolate the occupier with sanctions",
+        "accetta": "Accept the new reality"
+      },
+      "esiti": {
+        "guerra": "A US-led coalition attacks to free Kuwait.",
+        "ritiro": "Sanctions bite: a withdrawal from Kuwait is being negotiated.",
+        "stallo": "Sanctions are in force, but the occupation of Kuwait goes on.",
+        "fatto": "Washington accepts the occupation of Kuwait. The Gulf loses its trust."
+      }
+    },
+    "ritiro_kuwait": {
+      "esiti": {
+        "si": "Iraq withdraws: Kuwait is free again."
+      }
+    },
+    "jugoslavia": {
+      "titolo": "Yugoslavia breaks apart",
+      "testo": "Slovenia and Croatia declare independence. Belgrade sends in the federal army and fear grows in Bosnia.",
+      "scelte": {
+        "conferenza": "A conference for an agreed ending",
+        "unita": "Support the federation",
+        "attesa": "Leave the crisis to the Europeans"
+      },
+      "esiti": {
+        "pacifica": "Yugoslavia dissolves by agreement: five states are born.",
+        "federazione": "Yugoslavia stays together, with more autonomy for its republics.",
+        "guerra": "Yugoslavia collapses into war: fighting in Croatia."
+      }
+    },
+    "varsavia": {
+      "esiti": {
+        "si": "The Warsaw Pact is dissolved."
+      }
+    },
+    "urss": {
+      "titolo": "The Soviet Union totters",
+      "testo": "The economy is collapsing, the republics want independence and in Moscow some are preparing a coup. Gorbachev asks for support.",
+      "scelte": {
+        "gorbaciov": "Support Gorbachev and the Union",
+        "repubbliche": "Back the republics",
+        "attesa": "Wait and see"
+      },
+      "esiti": {
+        "fine": "The Soviet Union is no more: fifteen states take its place.",
+        "unione": "The Soviet Union survives, reformed and weaker.",
+        "golpe": "Coup in Moscow: hardliners take power, the Soviet Union stands."
+      }
+    },
+    "bosnia": {
+      "titolo": "Bosnia under siege",
+      "testo": "Bosnia is independent, but Serb militias besiege Sarajevo and drive civilians from their villages. The UN cannot stop them.",
+      "scelte": {
+        "raid": "Air strikes and forced talks",
+        "armi": "Arm the Bosnian government",
+        "osserva": "Humanitarian aid only"
+      },
+      "esiti": {
+        "dayton": "Air strikes and talks bring peace to Bosnia.",
+        "resiste": "Bosnia, now armed, holds out against the Serb offensive.",
+        "assedio": "War in Bosnia: sieges, massacres and ethnic cleansing."
+      }
+    },
+    "csi": {
+      "esiti": {
+        "si": "Moscow signs a defense treaty with six former Soviet republics."
+      }
+    },
+    "cecoslovacchia": {
+      "esiti": {
+        "si": "Czechoslovakia splits peacefully into two states."
+      }
+    },
+    "eritrea": {
+      "esiti": {
+        "si": "Eritrea votes for independence from Ethiopia."
+      }
+    },
+    "ruanda": {
+      "titolo": "Rwanda: the killing begins",
+      "testo": "The president's plane has been shot down. In Kigali militias are killing the Tutsi house by house and the UN peacekeepers are few.",
+      "scelte": {
+        "truppe": "Send troops to stop the massacres",
+        "onu": "Strengthen the UN mission",
+        "nulla": "Do not intervene"
+      },
+      "esiti": {
+        "fermato": "Rwanda: the intervention stops the massacres before genocide.",
+        "tardi": "Rwanda: help comes too late, hundreds of thousands are dead.",
+        "genocidio": "Genocide in Rwanda: about 800,000 dead in a hundred days."
+      }
+    },
+    "hongkong": {
+      "esiti": {
+        "si": "Hong Kong returns to China."
+      }
+    },
+    "asia97": {
+      "titolo": "The Thai currency collapses",
+      "testo": "The baht has collapsed and investors are fleeing. Contagion threatens Indonesia, South Korea and Malaysia.",
+      "scelte": {
+        "prestiti": "Emergency loans to those hit",
+        "mercato": "Leave it to the markets"
+      },
+      "esiti": {
+        "contenuta": "Asian crisis: emergency loans contain the contagion.",
+        "contagio": "Asian crisis: the contagion spreads as far as Russia."
+      }
+    },
+    "atomica98": {
+      "esiti": {
+        "si": "India and Pakistan test their atomic bombs: two more nuclear powers."
+      }
+    },
+    "kosovo": {
+      "titolo": "Kosovo: the crackdown",
+      "testo": "Serbian forces are driving Kosovo Albanians from their homes. Talks have failed and Russia opposes air strikes.",
+      "scelte": {
+        "raid": "NATO air strikes",
+        "tratta": "One last negotiation with Moscow",
+        "fuori": "Stay out of it"
+      },
+      "esiti": {
+        "ritiro": "After weeks of air strikes Serbian forces leave Kosovo.",
+        "accordo": "Kosovo: a deal on autonomy, guaranteed by Moscow.",
+        "stallo": "Kosovo: expulsions and clashes go on."
+      }
+    },
+    "nato99": {
+      "titolo": "Three candidates for NATO",
+      "testo": "Poland, the Czech Republic and Hungary ask to join NATO. Russia is against it.",
+      "scelte": {
+        "allarga": "Welcome them into NATO",
+        "aspetta": "Postpone, not to anger Moscow"
+      },
+      "esiti": {
+        "si": "Poland, the Czech Republic and Hungary join NATO.",
+        "no": "NATO enlargement is postponed: disappointment in the east."
+      }
+    },
+    "allarme2001": {
+      "titolo": "A CIA report",
+      "testo": "\"Bin Laden determined to strike in US\": the report gives neither the day nor the place.",
+      "scelte": {
+        "mobilita": "A nationwide alert",
+        "archivia": "Take note of it"
+      },
+      "esiti": {
+        "sventato": "The FBI arrests an Al Qaeda cell: a major attack is foiled.",
+        "traccia": "The alert finds a few leads, but no arrests.",
+        "nulla": "The CIA report on Al Qaeda goes unanswered."
+      }
+    },
+    "undici": {
+      "titolo": "September 11",
+      "testo": "Four hijacked planes: the Twin Towers and the Pentagon are hit, almost three thousand dead. Al Qaeda has its bases in Afghanistan, sheltered by the Taliban.",
+      "scelte": {
+        "invasione": "Invade Afghanistan",
+        "mirata": "Strike only the Al Qaeda bases",
+        "diritto": "Demand that the culprits be handed over"
+      },
+      "esiti": {
+        "guerra": "September 11: attack on the United States. The war in Afghanistan begins.",
+        "colpiti": "September 11: attack on the United States. Al Qaeda bases destroyed.",
+        "fuga": "September 11: attack on the United States. Al Qaeda leaders are on the run.",
+        "consegna": "September 11: attack on the United States. Kabul hands over Al Qaeda leaders."
+      }
+    },
+    "timor": {
+      "esiti": {
+        "si": "East Timor is independent."
+      }
+    },
+    "iraq": {
+      "titolo": "Iraq and the weapons",
+      "testo": "Intelligence believes Iraq is hiding weapons of mass destruction. UN inspectors have found none and the allies are divided.",
+      "scelte": {
+        "invasione": "Invade and change the regime",
+        "ispezioni": "Give the inspectors time",
+        "contieni": "Continue containment"
+      },
+      "esiti": {
+        "guerra": "The invasion of Iraq begins, without a UN vote.",
+        "vuoto": "The inspectors conclude: there are no weapons of mass destruction in Iraq.",
+        "crisi": "Baghdad obstructs the inspectors: doubts remain.",
+        "contenuto": "Iraq stays under watch and under sanctions."
+      }
+    },
+    "nato04": {
+      "titolo": "NATO looks to the Baltics",
+      "testo": "Seven eastern countries, including the three Baltic republics, ask for NATO's protection. For Moscow it is a red line.",
+      "scelte": {
+        "allarga": "Welcome them into NATO",
+        "aspetta": "Postpone"
+      },
+      "esiti": {
+        "si": "The Baltics and four more eastern countries join NATO.",
+        "no": "NATO closes its door to the Baltics."
+      }
+    },
+    "montenegro": {
+      "esiti": {
+        "si": "Montenegro separates from Serbia."
+      }
+    },
+    "corea06": {
+      "titolo": "Pyongyang's bomb",
+      "testo": "North Korea is preparing its first nuclear test. A deal costs aid and recognition, and sanctions have never stopped it.",
+      "scelte": {
+        "accordo": "Aid in exchange for a freeze",
+        "sanzioni": "Tougher sanctions"
+      },
+      "esiti": {
+        "congelato": "North Korea freezes its nuclear program.",
+        "test": "North Korea detonates its first atomic bomb."
+      }
+    },
+    "mutui": {
+      "titolo": "Cracks in finance",
+      "testo": "Banks do not know what the mortgages they sold each other are worth. Strict rules today would slow growth and please nobody.",
+      "scelte": {
+        "regole": "Stricter rules for banks",
+        "fiducia": "Trust the markets"
+      },
+      "esiti": {
+        "regole": "New rules for banks: less growth, less risk.",
+        "nulla": "Washington reassures: finance is sound."
+      }
+    },
+    "kosovo08": {
+      "titolo": "Kosovo declares statehood",
+      "testo": "The parliament in Pristina declares independence from Serbia. Belgrade and Moscow do not accept it.",
+      "scelte": {
+        "riconosci": "Recognize Kosovo",
+        "nega": "Do not recognize it"
+      },
+      "esiti": {
+        "si": "Kosovo is independent, but Serbia does not recognize it.",
+        "no": "Kosovo remains unrecognized: tension in the Balkans."
+      }
+    },
+    "crisi08": {
+      "titolo": "Lehman Brothers fails",
+      "testo": "A large investment bank has failed and credit has frozen all over the world. Without action other banks will follow.",
+      "scelte": {
+        "salva": "Rescue the banks",
+        "stimolo": "Rescue plus a large stimulus plan",
+        "falliscano": "Let them fail"
+      },
+      "esiti": {
+        "frenata": "Financial crisis contained: the rules of 2007 held.",
+        "ripresa": "Financial crisis: the stimulus plan shortens the recession.",
+        "recessione": "Financial crisis: the world enters a long recession.",
+        "depressione": "Banks collapse: it is a world depression."
+      }
+    },
+    "primavera": {
+      "titolo": "The Arab squares",
+      "testo": "In Tunisia protests have swept the government away and now Tahrir Square in Cairo is filling up. Allied governments ask for our support.",
+      "scelte": {
+        "proteste": "Stand with the squares",
+        "alleati": "Stand with allied governments",
+        "riforme": "Mediate: reforms in return for calm"
+      },
+      "esiti": {
+        "onda": "Arab Spring: the governments in Tunis and Cairo fall.",
+        "riforme": "Arab Spring: reforms in Tunisia, talks in Egypt.",
+        "repressione": "Arab Spring: governments crush the protests."
+      }
+    },
+    "libia": {
+      "titolo": "Libya: Benghazi in danger",
+      "testo": "The Libyan uprising is close to defeat and the regime's tanks are at the gates of Benghazi.",
+      "scelte": {
+        "cielo": "Close the skies with our allies",
+        "guerra": "Land and topple the regime",
+        "fuori": "Do not intervene"
+      },
+      "esiti": {
+        "caduta": "The Libyan regime falls, but militias carve up the country.",
+        "sbarco": "American and allied troops land in Libya.",
+        "stallo": "Libya: a civil war without winners."
+      }
+    },
+    "sudsudan": {
+      "esiti": {
+        "si": "South Sudan separates from Sudan: it is the world's youngest state."
+      }
+    },
+    "crimea": {
+      "titolo": "Soldiers without insignia in Crimea",
+      "testo": "The government in Kyiv has changed. Russian soldiers without insignia occupy public buildings in Crimea.",
+      "scelte": {
+        "truppe": "NATO troops to Ukraine",
+        "sanzioni": "Sanctions on Russia",
+        "nulla": "A note of protest"
+      },
+      "esiti": {
+        "ferma": "Russia withdraws its men from Crimea.",
+        "presa": "Russia annexes Crimea: Western sanctions follow.",
+        "silenzio": "Russia annexes Crimea, with hardly any reaction."
+      }
+    },
+    "pandemia": {
+      "titolo": "The pandemic",
+      "testo": "A new coronavirus has reached the whole world. Hospitals are filling up and there is no vaccine yet.",
+      "scelte": {
+        "chiudi": "Close schools and businesses",
+        "convivi": "Keep the economy open",
+        "ricerca": "Close and race for a vaccine"
+      },
+      "esiti": {
+        "chiuso": "Pandemic: the country closes, the economy stops.",
+        "aperto": "Pandemic: the country stays open, the dead are very many.",
+        "vaccino": "Pandemic: a vaccine in less than a year."
+      }
+    },
+    "ucraina": {
+      "titolo": "Russia masses its troops",
+      "testo": "More than a hundred thousand Russian soldiers are at Ukraine's borders. Moscow wants a written guarantee that Kyiv will never join NATO.",
+      "scelte": {
+        "armi": "Arm Ukraine now",
+        "neutralita": "Negotiate: a neutral Ukraine",
+        "sanzioni": "Threaten heavy sanctions",
+        "nulla": "Wait for Moscow's move"
+      },
+      "esiti": {
+        "dissuasa": "Moscow sends its troops back to barracks: there was no invasion.",
+        "neutrale": "Agreement: Ukraine will be neutral, Russian troops withdraw.",
+        "invasione": "Russia invades Ukraine.",
+        "armata": "Russia invades Ukraine, already armed by the West."
+      }
+    },
+    "nordici": {
+      "esiti": {
+        "si": "Finland and Sweden join NATO."
+      }
+    }
+  },
+  "storiaCosto": "{scelta} · capital {c}",
+  "storiaCapitale": "Political capital available: {v}. The outcome is never certain.",
+  "storiaPoco": "Not enough political capital: it takes {c}.",
+  "titoloStoria": "A page of history",
+  "guerraTerritorio": "Victory for {attore_il}: {v}% {paese_di} ceded",
+  "guerraRegime": "Victory for {attore_il}: new government {paese_in}",
+  "liberato": "Liberation {paese_di}: an independent state again",
+  "liberatoDaSe": "The resistance wins: {paese_il} free again",
+  "tregua": "Ceasefire {paese_in}: the front returns to the border",
+  "treguaCeduta": "Ceasefire {paese_in}: {v}% of the country stays with {attore_il}",
+  "treguaRifiutata": "Truce rejected by {attore_il}: fighting goes on {paese_in}",
+  "ritiroRifiutato": "No withdrawal {paese_da}: refusal by {attore_il}",
+  "rinforziNostri": "{n} more soldiers leave for the front {paese_in}",
+  "obiettiviGuerra": {
+    "territory": "territory",
+    "regime": "regime change",
+    "conquest": "conquest",
+    "liberation": "liberation"
+  },
+  "scelteObiettivo": [
+    "Border territory",
+    "Regime change",
+    "Total conquest",
+    "Cancel"
+  ],
+  "spiegaObiettivo": [
+    "A front at {f}% is enough: part of the country becomes ours. The shortest war.",
+    "It takes a front at {f}%: a friendly government, and the country stays independent.",
+    "It takes the whole country. It becomes an occupation: resistance wears down troops, LER and approval.",
+    "No invasion."
+  ],
+  "confermaLiberazione": "A war of liberation against the occupier ({attore}): if we win, the country is independent again.",
+  "confermaOccupante": "Country occupied by {attore_il}: this action helps the resistance ({r}%).",
+  "voceOccupante": "Occupied by",
+  "voceResistenza": "Resistance",
+  "fronte": "Front",
+  "fronteDati": "{v}% · {scopo} · supplies {r}%",
+  "treguaBottone": "Truce ({p}%)",
+  "rinforziBottone": "Reinforce",
+  "ordiniGuerra": "Truce: costs {a} capital, the attacker keeps what it has taken. Reinforcements: cost {b} and arrive within days.",
+  "rifiutiGuerra": {
+    "noWar": "This is not our war: here we can only watch.",
+    "noCapital": "Not enough political capital for this order.",
+    "tooSoon": "They have just rejected a truce: it takes time.",
+    "noTroops": "No reserve troops left at home.",
+    "inactive": "A decision is needed first."
+  },
+  "treguaFirmata": "Truce signed."
 }

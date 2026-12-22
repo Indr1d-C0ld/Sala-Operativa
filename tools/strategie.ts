@@ -30,6 +30,15 @@ interface Strategia {
   giorno?: (sim: Simulation, g: number) => void;
   reazione?: (sim: Simulation) => Reaction;
   alleanza?: import("@melchior/core").AllianceChoice;
+  /** ◇ Davanti a un evento storico: la scelta vera (predefinita), la più costosa o la più economica. */
+  storia?: "vera" | "decisa" | "assente";
+}
+/** ◇ Risponde a un evento storico; se il capitale non basta, con la scelta gratuita. */
+function storia(sim: Simulation, come: NonNullable<Strategia["storia"]>): void {
+  const e = sim.pendingHistory()!;
+  const costi = e.choices.map((c, k) => ({ k, c: c.cost ?? 0 })).sort((a, b) => a.c - b.c);
+  const k = come === "vera" ? e.auto : come === "decisa" ? costi.filter((x) => x.c <= sim.capital).at(-1)!.k : costi[0]!.k;
+  if (!sim.decideHistory(k)) sim.decideHistory(costi[0]!.k);
 }
 const paesi = (sim: Simulation, n: number) => sim.world.countries.map((c, i) => ({ c, i }))
   .filter((x) => x.i !== sim.player && x.c.econPower > 0).sort((a, b) => b.c.influence - a.c.influence).slice(0, n).map((x) => x.i);
@@ -84,6 +93,8 @@ const STRATEGIE: Record<string, Strategia> = {
       }
     },
   },
+  "storia: sempre decisa": { reazione: cauta, storia: "decisa" },
+  "storia: mai": { reazione: cauta, storia: "assente" },
   "5 scambi al mese": { giorno: (sim, g) => { if (g % 30 === 0) for (const t of paesi(sim, 5)) sim.act(3, t); } },
   "tutto il capitale in scambi": { giorno: (sim) => { for (const t of paesi(sim, 30)) if (sim.act(3, t) === "noCapital") break; } },
   "minaccia atomica sempre": { reazione: () => "nuclearThreat" },
@@ -106,7 +117,7 @@ function gioca(anno: number, seme: number, st: Strategia) {
   const player = world.countries.findIndex((c) => c.key === "US");
   const ind = pack.countries[player]!.indicators ?? {};
   const sim = new Simulation({
-    world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true, counterIntel: true, mailbag: true, appeals: true, alliances: true,
+    world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true, counterIntel: true, mailbag: true, appeals: true, alliances: true, history: true,
     difficulty: "historical", script: sceneggiature[anno] ?? null,
     budget: initialBudget(world.countries[player]!, ind["budget_revenues_usd"]?.value, ind["budget_expenditures_usd"]?.value),
   });
@@ -126,6 +137,7 @@ function gioca(anno: number, seme: number, st: Strategia) {
       else if (p.kind === "counterIntel") sim.decideCounterIntel("security");
       else if (p.kind === "mailbag") sim.decideMailbag([]);
       else if (p.kind === "alliance") sim.decideAlliance(st.alleanza ?? "honor");
+      else if (p.kind === "history") storia(sim, st.storia ?? "vera");
       else sim.decideAppeal("none");
     }
   };

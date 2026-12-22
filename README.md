@@ -21,11 +21,13 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | ![Allarme rosso: l'Iraq sta per invadere il Kuwait](docs/immagini/reazione-probabilita.png) | ![Riunione di gabinetto](docs/immagini/gabinetto.png) |
 | **Allarme rosso**: 3 agosto 1990, l'Iraq sta per invadere il Kuwait; ogni reazione con la probabilità di fermarlo, il veto e il costo | **Riunione di gabinetto**: il parere dei consiglieri sull'azione scelta |
 | ![La crisi del Golfo sulla carta](docs/immagini/mappa-tensione.png) | ![Sala della guerra](docs/immagini/sala-guerra.png) |
-| **Tensione sulla carta**: avviso CIA e truppe irachene al confine del Kuwait; in alto la spia della pace mondiale | **Sala della guerra**: lati, truppe, forza, caduti e civili; Invio avanza fino alla svolta |
+| **Tensione sulla carta**: avviso CIA e truppe irachene al confine del Kuwait; in alto la spia della pace mondiale | **Sala della guerra**: truppe, caduti, fronte, obiettivo e rifornimenti; si può proporre una tregua o mandare rinforzi |
 | ![Rapporto sul 1990](docs/immagini/rapporto-anno.png) | ![Agenda presidenziale](docs/immagini/agenda.png) |
 | **Rapporto di fine anno**: popolarità e cause, PIL, pace, guerre, regimi caduti, amici e nemici | **Agenda presidenziale**: tre obiettivi per mandato, giudicati al voto, e un punteggio storico |
 | ![Posta diplomatica](docs/immagini/posta.png) | ![Menu delle azioni](docs/immagini/azioni.png) |
 | **Posta diplomatica**: le proposte minori del mese, tutte insieme, con il loro effetto | **Azioni**: diplomazia, commercio, operazioni coperte, forza militare e nucleare, con le probabilità di riuscita e il costo in capitale politico |
+| ![La crisi del Golfo: il Kuwait è occupato](docs/immagini/storia.png) | ![Il mondo alla fine del 1993](docs/immagini/mappa-1993.png) |
+| **La storia chiede una scelta**: settembre 1990, il Kuwait è occupato; coalizione, sanzioni o fatto compiuto | **Un mondo che cambia forma**: 1993, l'URSS e la Jugoslavia non ci sono più; il lucchetto segna un paese occupato |
 | ![Bilancio federale](docs/immagini/bilancio.png) | ![Minaccia nucleare: credibilità e costo di un bluff](docs/immagini/reazione.png) |
 | **Bilancio federale**: imposte e spese, con la proiezione di crescita, saldo e popolarità | **Minacce credibili**: quanto vale la minaccia nucleare per il Kuwait, e quanto costa se cade nel vuoto |
 | ![Rapporto della Segretaria di Stato](docs/immagini/consigliera-stato.png) | ![Rapporto del Segretario alla Difesa](docs/immagini/consigliere-difesa.png) |
@@ -52,7 +54,9 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 - **Un mondo che agisce da solo.** Ogni settimana i paesi IA scelgono bersagli e azioni; prima di un'aggressione il tempo si ferma e puoi reagire con proteste, sanzioni ONU (con il veto), tagli commerciali o minacce.
 - **Scelte leggibili.** Ogni reazione mostra la probabilità di fermare l'aggressore, il veto, il costo e il rischio atomico; ogni proposta il suo effetto; le proposte minori arrivano insieme nella posta diplomatica di fine mese. Le notizie si dividono in crisi, mondo e rumore, e il mese si ferma alla prima crisi.
 - **Rapporto di fine anno e consuntivo**: popolarità e le sue cause, PIL, pace mondiale, guerre, regimi caduti, amici e nemici, con ▲▼. Sulla carta, icone per guerre, truppe al confine e avvisi CIA, e la spia della pace mondiale.
-- **Guerre** con potenza dei lati, perdite, civili, danni economici, resa e annessione; alleati che difendono i paesi in cui hanno truppe; escalation nucleare di chi perde.
+- **La storia, con le tue scelte.** 34 eventi dal 1990 al 2023, dalla fine dell'URSS all'11 settembre, dalla crisi del 2008 alle primavere arabe e all'Ucraina. Avvengono solo se il mondo è quello giusto, e quando toccano a te puoi cambiarne l'esito.
+- **Paesi che nascono, cadono e rinascono.** 27 stati nuovi cambiano la carta. Un paese conquistato resta occupato: la resistenza logora chi lo tiene, e può liberarlo.
+- **Guerre con un fronte** che avanza e arretra, un obiettivo (territorio, cambio di regime, conquista, liberazione), linee di rifornimento, rinforzi e tregue; perdite, civili e danni economici; alleati che difendono i paesi in cui hanno truppe; escalation nucleare di chi perde.
 - **Armi nucleari** con ricaduta regionale, crollo mondiale e **deterrenza vera**: chi è colpito e ha ancora un arsenale risponde con l'atomica.
 - **Disordini sociali** in dieci stadi, dalle riunioni di protesta alla guerra civile, con cambi di regime.
 - **Disastri**: carestie, terremoti, alluvioni, incidenti; quelli provocati dall'uomo hanno un colpevole, che la CIA scopre.
@@ -120,12 +124,14 @@ npm run typecheck
 
 `npm run strategie` fa giocare presidenti automatici con strategie diverse (stare fermi, ripetere una mossa, minacciare sempre l'atomica, azzerare la difesa, governare con prudenza) e confronta popolarità, PIL, debito e fine della partita: nessuna scorciatoia deve rendere più del buon governo. Le opzioni sono in testa a `tools/strategie.ts`.
 
+`npm run guerre` forza alcune invasioni e conta come finiscono (respinte, tregue, conquiste) e in quanti giorni. Le opzioni sono in testa a `tools/guerre.ts`.
+
 ## Struttura
 
 | percorso | contenuto |
 |---|---|
-| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 226 test (261 con l'interfaccia) |
-| `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo e sceneggiature storiche (1990, 2008, 2026) |
+| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 243 test (280 in tutto) |
+| `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo, sceneggiature (1990, 2008, 2026), eventi storici e stati che nascono |
 | `packages/ui` | lo schermo 640×480 a palette: framebuffer, dithering, font bitmap, finestre, carta |
 | `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`), audio, mappa, ritratti, scenari |
 | `data/` | `worldbook.sqlite`: il CIA World Factbook 1990–2026 normalizzato ([data/README.md](data/README.md)) |

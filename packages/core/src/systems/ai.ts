@@ -4,6 +4,7 @@ import type { WorldState } from "../types.js";
 import { allied, relationLevel } from "./relation.js";
 import { allianceDeterrence } from "./alliances.js";
 import { opinion } from "./memory.js";
+import { inTruce } from "./occupation.js";
 
 /**
  * Turno dei paesi IA (originale: FUN_b442_0000, overlay 36, "ShadowNetwork is receiving
@@ -161,7 +162,7 @@ export function adjustAction(w: WorldState, actor: number, target: number, code:
 
 /** ◇ L'IA non attacca né invade gli amici (relazione ≥ 5) e le democrazie non si combattono. */
 export function restrained(w: WorldState, rules: Rules, actor: number, target: number): boolean {
-  if (allied(w, actor, target)) return true;
+  if (allied(w, actor, target) || inTruce(w, actor, target)) return true;
   const dem = rules.ai.democraticPeace;
   if (dem.includes(w.countries[actor]!.ideology) && dem.includes(w.countries[target]!.ideology)) return true;
   return rules.ai.friendlyRestraint && relationLevel(w, rules, actor, target, 0) >= 5;

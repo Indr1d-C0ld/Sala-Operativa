@@ -2,7 +2,7 @@
  * Carta del mondo: caricamento, vista ingrandita (Z, rotella, trascinamento), colori dei paesi e
  * paese sotto un punto dello schermo.
  */
-import { relationLevel, warOf, type Report } from "@melchior/core";
+import { occupationOf, relationLevel, warOf, type Report } from "@melchior/core";
 import {
   RAMP, WIDTH, drawMap, tileAt, windowToMap, type MapEmphasis, type MapRaster, type MapStyle, type MapWindow,
 } from "@melchior/ui";
@@ -187,14 +187,14 @@ export function trascina(dx: number, dy: number, fine: boolean): boolean {
   return true;
 }
 
-/** Chi governa davvero un paese: un territorio annesso passa al conquistatore. */
+/** Chi governa davvero un paese: un territorio annesso passa al conquistatore; ◇ uno occupato resta sé stesso. */
 export function ruler(i: number): number {
   const sim = S.sim;
   if (!sim || i < 0) return i;
   let o = i;
   for (let k = 0; k < 4; k++) {
     const c = sim.world.countries[o];
-    if (!c || c.econPower || c.controlledBy < 0 || c.controlledBy === o) break;
+    if (!c || c.econPower || c.controlledBy < 0 || c.controlledBy === o || occupationOf(sim.world, o)) break;
     o = c.controlledBy;
   }
   return o;
@@ -231,6 +231,9 @@ function countryColor(i: number): number {
   if (sel === i && S.colorMode !== 3) return RAMP.green + 15;
   if (i === S.hovered) return RAMP.grey + 15;
   const w = sim.world;
+  // ◇ un paese occupato ha il colore di chi lo occupa; il confine e l'icona lo distinguono
+  const o = w.countries[i]!.econPower ? undefined : occupationOf(w, i);
+  if (o) return countryColor(o.occupier);
   const c = w.countries[i]!;
   if (S.colorMode === 0) return IDEOLOGY_COLOR[c.ideology] ?? MAP_STYLE.neutral;
   if (S.colorMode === 1) return c.team ? CYCLE[(c.team - 1) % CYCLE.length]! : RAMP.grey + 9;
@@ -258,10 +261,22 @@ export function paeseSotto(x: number, y: number): number {
 // ---------------------------------------------------------------------------------------------
 // Tensione sulla carta: icone in pixel-art disegnate da codice sopra i paesi
 // ---------------------------------------------------------------------------------------------
-type Icona = "guerra" | "truppe" | "cia";
+type Icona = "guerra" | "truppe" | "cia" | "occupato";
 
 /** Sprite delle icone: k contorno, r rosso, y ambra, g oliva, w bianco; "." trasparente. */
 const SPRITE: Record<Icona, string[]> = {
+  // ◇ un lucchetto: paese occupato
+  occupato: [
+    "..kkkk..",
+    ".kwkkwk.",
+    ".kw..wk.",
+    "kkkkkkkk",
+    "kyyyyyyk",
+    "kyykkyyk",
+    "kyykkyyk",
+    "kyyyyyyk",
+    "kkkkkkkk",
+  ],
   // un punto caldo: rombo rosso con il cuore ambra
   guerra: [
     "....k....",
@@ -344,6 +359,7 @@ export function tensioni(): Map<number, Icona[]> {
     out.set(i, xs);
   };
   for (const war of sim.world.wars) add(war.theater, "guerra");
+  for (const o of sim.world.occupations ?? []) add(o.country, "occupato");
   const da = sim.day - GIORNI_TENSIONE;
   const reports: readonly Report[] = sim.reports;
   for (let k = reports.length - 1; k >= 0; k--) {
@@ -352,8 +368,8 @@ export function tensioni(): Map<number, Icona[]> {
     if ((r.key === "troopsApproaching" || r.key === "militaryExercises") && r.country !== undefined && !warOf(sim.world, r.country)) add(r.country, "truppe");
     else if (r.key === "ciaWarning") add(r.country, "cia");
   }
-  // ordine fisso: guerra, truppe, CIA
-  const ordine: Icona[] = ["guerra", "truppe", "cia"];
+  // ordine fisso: guerra, truppe, CIA, occupazione
+  const ordine: Icona[] = ["guerra", "truppe", "cia", "occupato"];
   for (const xs of out.values()) xs.sort((a, b) => ordine.indexOf(a) - ordine.indexOf(b));
   return out;
 }

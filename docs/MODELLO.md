@@ -311,7 +311,75 @@ Invasione forzata di un alleato, 6 partite per caso, quante volte il paese si sa
 | Corea del Nord → Corea del Sud, 2026 | 4 | 1 |
 | URSS → Germania Ovest, 1990 | 6 | 6 |
 
-Limiti: l'Estonia cade anche con il patto onorato, perché la guerra è ancora un confronto di potenze senza fronte né nuovi rinforzi (fase 3). Le quote di petrolio e l'elenco degli embarghi sono stime semplificate.
+Limiti: l'Estonia cade anche con il patto onorato, perché la guerra è ancora un confronto di potenze senza fronte né nuovi rinforzi (risolto nella fase 3, sezione 3.19). Le quote di petrolio e l'elenco degli embarghi sono stime semplificate.
+
+### 3.19 ◇ Storia lunga e guerre più ricche (fase 3 della revisione, 22 dicembre 2026)
+
+Tre gruppi di regole, ciascuno disattivabile: `rules.front`, `rules.occupation`, `rules.history` (valori in `packages/data/src/classic.ts`, eventi in `packages/data/src/storia.ts`). Con `enabled: false` tornano la resa e l'annessione dell'originale.
+
+**Guerra con il fronte** (`systems/war.ts`). Ogni guerra ha un fronte da 0 (respinta) a 100 (tutto il paese), che parte da 5 e si muove ogni giorno secondo il rapporto fra le forze, al più di 8 punti.
+- **Obiettivi:**
+
+| obiettivo | fronte da raggiungere | esito |
+|---|---|---|
+| territorio di confine | 35 | cede una quota di economia, abitanti e petrolio pari a metà del fronte |
+| cambio di regime | 75 | governo amico, il paese resta indipendente |
+| conquista totale | 100 | occupazione |
+| liberazione | 100 | il paese occupato torna indipendente |
+
+- Il giocatore sceglie l'obiettivo quando ordina l'invasione. Le democrazie guidate dall'IA mirano al cambio di regime, mai alla conquista.
+- **Rifornimenti.** Chi attacca perde potenza via via che avanza, di più se combatte oltremare.
+- **Rinforzi.** Ogni giorno arrivano al fronte riserve e reclute, entro il 2% della popolazione. Chi non ha più truppe non recluta. Il giocatore può mandare il 15% dei soldati che ha in patria (10 di capitale).
+- **Tregua.** Un fronte fermo da quattro mesi porta una tregua con probabilità del 10% al mese; chi attacca tiene ciò che ha preso, da 10 punti in su. Nelle sue guerre il giocatore può proporla (8 di capitale). Dura tre anni, in cui i due paesi non si attaccano.
+- **Atomica.** Chi combatte per liberare un paese, o segue in coalizione chi guida l'invasione, non la usa.
+
+**Occupazione** (`systems/occupation.ts`). Il mondo ricorda com'era il paese conquistato.
+- La resistenza parte da 25 su 100. Sale ogni mese, di più se l'ideologia è diversa o se l'occupante combatte altrove; scende con un presidio di 8 soldati ogni mille abitanti e, dopo sei anni, col tempo.
+- Costa all'occupante soldati, malcontento e leadership. Da 55 in su il paese può liberarsi da solo.
+- Un paese occupato si può aiutare armando la resistenza (+12), trattando il ritiro o combattendo per liberarlo. Quando torna libero riprende abitanti, petrolio, governo e l'80% dell'economia.
+
+**Storia con condizioni** (`systems/history.ts`). 34 eventi dal 1990 al 2023: unificazione tedesca, crisi del Golfo, fine dell'URSS e della Jugoslavia, Bosnia, Ruanda, crisi asiatica, Kosovo, 11 settembre, Iraq, atomica nordcoreana, crisi del 2008, primavere arabe, Libia, Crimea, pandemia, Ucraina e altri.
+- Un evento avviene solo se valgono le sue condizioni (il paese esiste, è libero, è occupato, un altro evento ha avuto un certo esito). Se il Kuwait non è occupato, la crisi del Golfo non c'è.
+- Quando tocca a noi il tempo si ferma: ogni scelta ha un costo in capitale politico e sposta le probabilità degli esiti, senza garantirli.
+- Guidare la coalizione del Golfo, o ottenere il ritiro con le sanzioni, cancella le altre invasioni che la sceneggiatura del 1990 affida all'Iraq (Arabia Saudita, Giordania).
+- **Paesi che nascono.** 27 stati (`nascite.json`, dal Factbook) entrano con le quote vere di economia, abitanti e soldati. L'erede tiene il posto dello stato sciolto e la carta cambia confini e nomi.
+
+Dove il Factbook tace sul numero dei soldati, prima del 2020 circa, 32 paesi usano una tabella di stime per anno (`gen.troops`): senza, l'Iraq del 1990 veniva respinto dal Kuwait.
+
+I salvataggi di prima si aprono: ricevono la storia da oggi in poi, e le guerre già in corso finiscono con le regole vecchie.
+
+**Misure del 22 dicembre 2026.** `npm run strategie`, 9 anni, 10 partite per caso, partenze 1990 / 2008 / 2026:
+
+| strategia | in carica alla fine | popolarità |
+|---|---|---|
+| **prudente** | **10 / 7 / 8 su 10** | 62 / 52 / 57 |
+| passivo | 9 / 0 / 5 | 52 / 32 / 38 |
+| storia, sempre la scelta decisa | 6 / 0 / 6 | 42 / 38 / 40 |
+| storia, mai un intervento | 0 / 0 / 6 | 32 / 31 / 40 |
+| 5 scambi culturali al mese | 8 / 0 / 3 | 51 / 31 / 36 |
+| minaccia militare sempre | 9 / 0 / 9 | 57 / 34 / 45 |
+| minaccia nucleare sempre | 0 / 0 / 0 | 12 / 22 / 16 |
+| difesa a zero | 2 / 0 / 0 | 30 / 17 / 24 |
+| golpe a raffica | 1 / 0 / 2 | 30 / 34 / 34 |
+
+`npm run taratura`, 8 partite di 10 anni, con e senza le tre regole: guerre l'anno 1,34 contro 0,71 (1990), 0,69 contro 0,94 (2008), 1,54 contro 1,14 (2026); nessuna atomica. Durata mediana di una guerra 62, 50 e 42 giorni.
+
+`npm run guerre`, invasioni forzate, 8 partite per caso:
+
+| invasione | patto onorato | patto tradito |
+|---|---|---|
+| Iraq → Kuwait, 1990 | conquista 8 | (nessun patto) |
+| Russia → Lettonia, 2008 | respinta 6, tregua 1, conquista 1 | conquista 8 |
+| Russia → Estonia, 2026 | respinta 2, tregua 3, conquista 3 | conquista 8 |
+| Russia → Polonia, 2026 | respinta 7, tregua 1 | respinta 6, tregua 1, conquista 1 |
+| Russia → Ucraina, 2026 | tregua 5, territorio 3 (circa 10 mesi) | (nessun patto) |
+| Stati Uniti → Iraq da soli, 2008 | regime 3, respinta 5 | (nessun patto) |
+
+Limiti:
+- Nel 1990 e nel 2026 anche chi non fa quasi nulla resta spesso in carica, più che nella fase 2. Governa comunque peggio di chi è prudente.
+- Partendo dal 2008 la crisi finanziaria rende la rielezione difficile per quasi tutti.
+- Nel 2026 le guerre sono un po' più del voluto (0,5–1,5 l'anno), e Israele conquista spesso i vicini.
+- Le probabilità degli esiti storici sono scelte nostre, non stime.
 
 ## 4. Difetti e stranezze dell'originale
 

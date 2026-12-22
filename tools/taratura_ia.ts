@@ -114,6 +114,8 @@ interface Misura {
   profughi: number;            // rifugiati fuori casa, massimo (milioni)
   rancori: number; amicizie: number;   // a fine partita: opinioni oltre −36 e +36
   versoUsa: number;            // opinione media degli Stati Uniti, a fine partita
+  /** ◇ Fase 3: vittorie con territorio o governo amico, tregue, paesi tornati liberi, durata delle guerre finite, esiti storici. */
+  parziali: number; tregue: number; liberati: number; durate: number[]; occupati: number; storia: Map<string, number>;
   danno: number;               // danno medio annuo al PIL dei 40 paesi più colpiti, a fine partita (%)
 }
 
@@ -124,7 +126,7 @@ function partita(anno: number, seme: number): Misura {
   const storia = opz.storia ?? (opz.difficolta ? rules.difficulty[opz.difficolta].script : false);
   const sim = new Simulation({
     world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true, counterIntel: true,
-    mailbag: opz.posta, appeals: opz.posta, alliances: true, ...(opz.difficolta ? { difficulty: opz.difficolta } : {}), script: storia ? sceneggiature[anno] ?? null : null,
+    mailbag: opz.posta, appeals: opz.posta, alliances: true, history: true, ...(opz.difficolta ? { difficulty: opz.difficolta } : {}), script: storia ? sceneggiature[anno] ?? null : null,
   });
   const m: Misura = {
     azioni: Array(27).fill(0), riuscite: Array(27).fill(0), guerre: 0, vittorie: 0, respinte: 0, paci: 0,
@@ -133,6 +135,7 @@ function partita(anno: number, seme: number): Misura {
     significative: 0, perTipo: new Map(), mesi: 0, mesiVivi: 0, crisi: 0, crisiAvvisate: 0, attentati: 0, causa: "nessuna", anniGiocati: 0,
     senzaPreavviso: false, chiamate: 0, uscite: 0, petrolio: 0, rifugiati: 0, mesiPetrolio: 0, prezzoMax: 1, embarghi: 0, profughi: 0,
     rancori: 0, amicizie: 0, versoUsa: 0, danno: 0,
+    parziali: 0, tregue: 0, liberati: 0, durate: [], occupati: 0, storia: new Map(),
   };
   let sopra25 = sim.day;            // ultimo giorno con la popolarità almeno al 25%
   let pericolo = -1;                // giorno dell'ultima notizia "popolarità sotto il 15%"
@@ -153,6 +156,7 @@ function partita(anno: number, seme: number): Misura {
   const paesi0 = attivi();
   const giorni = Math.round(opz.durata * 365.25);
   let campioni = 0;
+  const vive = new Map<number, number>();
   let g = 0;
   for (; g < giorni && !sim.gameOver; g++) {
     sim.advanceDay();
@@ -167,7 +171,14 @@ function partita(anno: number, seme: number): Misura {
       else if (p.kind === "mailbag") sim.decideMailbag([]);
       else if (p.kind === "appeal") sim.decideAppeal("none");
       else if (p.kind === "alliance") sim.decideAlliance("support");
+      else if (p.kind === "history") {
+        // la scelta storica, o quella gratuita se il capitale non basta
+        const e = sim.pendingHistory()!;
+        if (!sim.decideHistory(e.auto)) sim.decideHistory(e.choices.findIndex((c) => !c.cost));
+      }
     }
+    for (const [id, inizio] of vive) if (!sim.world.wars.some((x) => x.id === id && x.start === inizio)) { m.durate.push(sim.day - inizio); vive.delete(id); }
+    for (const x of sim.world.wars) vive.set(x.id, x.start);
     if ((sim.budget?.popularity ?? 100) >= 25) sopra25 = sim.day;
     const ora = sim.date.getUTCFullYear() * 12 + sim.date.getUTCMonth();
     if (ora !== mese) {
@@ -218,6 +229,10 @@ function partita(anno: number, seme: number): Misura {
           m.conquiste.set(k, (m.conquiste.get(k) ?? 0) + 1);
           break;
         }
+        case "warTerritory": case "warRegime": m.parziali++; break;
+        case "ceasefire": m.tregue++; break;
+        case "liberated": m.liberati++; break;
+        case "history": m.storia.set(`${r.event}:${r.branch}`, (m.storia.get(`${r.event}:${r.branch}`) ?? 0) + 1); break;
         case "allianceInvoked": m.chiamate++; break;
         case "allianceLeft": m.uscite++; break;
         case "oilShock": m.petrolio++; break;
@@ -270,6 +285,7 @@ function partita(anno: number, seme: number): Misura {
   m.versoUsa = suUsa.reduce((a, b) => a + b, 0) / suUsa.length;
   m.danno = w.countries.map((c, i) => (c.econPower ? 100 * linkLoss(w, rules, i, sim.day) : 0)).sort((a, b) => b - a).slice(0, 40).reduce((a, b) => a + b, 0) / 40;
   m.embarghi /= Math.max(m.mesi, 1);
+  m.occupati = w.occupations?.length ?? 0;
   m.pil = pil() / pil0;
   m.paesi = attivi() / paesi0;
   return m;
@@ -332,6 +348,11 @@ it("taratura dell'IA", { timeout: 3_600_000 }, () => {
     righe.push(`  di cui per anno: ${r.perTipo.slice(0, 10).map(([k, v]) => `${k} ${v}`).join(", ")}`);
     righe.push(`contro il presidente: attentati ${r.attentati}, crisi ${r.crisi} (con avviso CIA ${r.crisiAvvisate})`);
     righe.push(`alleanze/anno: chiamate ${fmt(perAnno((m) => m.chiamate), 2)}  uscite ${fmt(perAnno((m) => m.uscite), 2)}   ondate di rifugiati/anno ${fmt(perAnno((m) => m.rifugiati), 2)} (massimo ${media((m) => m.profughi).toFixed(1)} mln)`);
+    const d = ms.flatMap((m) => m.durate).sort((a, b) => a - b);
+    righe.push(`guerre finite: durata mediana ${d[Math.floor(d.length / 2)] ?? 0} giorni (dal 10% al 90%: ${d[Math.floor(d.length * 0.1)] ?? 0}–${d[Math.floor(d.length * 0.9)] ?? 0})  parziali/anno ${fmt(perAnno((m) => m.parziali), 2)}  tregue ${fmt(perAnno((m) => m.tregue), 2)}  liberazioni ${fmt(perAnno((m) => m.liberati), 2)}  occupati alla fine ${media((m) => m.occupati).toFixed(1)}`);
+    const storia = new Map<string, number>();
+    for (const m of ms) for (const [k, v] of m.storia) storia.set(k, (storia.get(k) ?? 0) + v);
+    if (storia.size) righe.push(`storia: ${[...storia].map(([k, v]) => `${k} ${v}`).join(", ")}`);
     righe.push(`economia: embarghi in vigore ${media((m) => m.embarghi).toFixed(1)}  crisi del petrolio/anno ${fmt(perAnno((m) => m.petrolio), 2)}  mesi sopra 1,1 ${media((m) => m.mesiPetrolio).toFixed(1)}  prezzo massimo ${media((m) => m.prezzoMax).toFixed(2)}  danno medio ${media((m) => m.danno).toFixed(2)}%`);
     righe.push(`memoria a fine partita: rancori ${media((m) => m.rancori).toFixed(0)}  amicizie ${media((m) => m.amicizie).toFixed(0)}  opinione media degli USA ${media((m) => m.versoUsa).toFixed(1)}`);
     righe.push(`fini della partita: ${CAUSE.map((c) => `${c} ${r.fini[c]}`).join(", ")}`);

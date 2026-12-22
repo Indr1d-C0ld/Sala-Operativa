@@ -98,6 +98,7 @@ export function linkWorld(w: WorldState, rules: Rules, gen: GenerationRules, yea
     w.oil = { price: 1, shock: false, base: 0 };
     w.oil.base = missingOil(w, rules);
   }
+  if (rules.occupation.enabled) w.occupations ??= [];
   if (rules.alliances.enabled) w.alliances = buildAlliances(w, rules, gen, year, strict);
   alignTeams(w);
 }
@@ -126,7 +127,8 @@ export function worldFromPack(pack: ScenarioPack, rules: Rules, gen: GenerationR
     const i = x.initial;
     const econ = i.econPower ?? 0;
     const gdp = econ * 1e5;
-    const troops = i.troops ?? Math.round(i.population * 0.003);
+    const men = gen.troops.find((t) => t.code === x.code)?.men;
+    const troops = i.troops ?? (men ? warheadsIn(men, year) : Math.round(i.population * 0.003));
     const milSpend = fixedPct !== undefined ? (gdp * fixedPct) / 100 : i.milSpend ?? gdp * 0.02;
     const milPct = gdp ? (100 * milSpend) / gdp : 2;
     const pc = i.pcGnp ?? (i.population ? gdp / i.population : 0);

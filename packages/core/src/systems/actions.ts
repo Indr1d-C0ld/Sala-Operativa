@@ -8,6 +8,7 @@ import { canInvade, invasionTroops, peaceThreshold, warOf } from "./war.js";
 import { homeTroops } from "./troops.js";
 import { teamLeader } from "./teams.js";
 import { refugeesIn } from "./links.js";
+import { occupationOf } from "./occupation.js";
 
 /**
  * Le 26 azioni (più lo schieramento di truppe), con le soglie di successo ricostruite dagli
@@ -160,7 +161,13 @@ export type ActionRefusal = "self" | "notDonor" | "ethics" | "noWar" | "inactive
 export function actionRefusal(w: WorldState, rules: Rules, a: number, t: number, code: number, day = Infinity): ActionRefusal | null {
   const def = ACTIONS.find((x) => x.code === code);
   if (a === t) return "self";
-  if (!w.countries[t]!.econPower) return "inactive";
+  // ◇ contro un paese occupato: liberarlo, armarne la resistenza o trattare il ritiro (chi lo occupa può solo ritirarsi)
+  const held = w.countries[t]!.econPower ? undefined : occupationOf(w, t);
+  if (held) {
+    if (code === 17) return null;
+    if (held.occupier === a || (code !== 12 && code !== 21)) return "inactive";
+    if (code === 12) return null;
+  } else if (!w.countries[t]!.econPower) return "inactive";
   if (!def || def.needsWar) return "noWar";
   if (def.group === "trade" && !w.donors.includes(a)) return "notDonor";
   if (code === 1 && w.countries[t]!.ethic >= w.countries[a]!.ethic) return "ethics";

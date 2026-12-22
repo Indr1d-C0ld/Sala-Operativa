@@ -3,7 +3,7 @@
  * disegno e suoni d'interfaccia. Le schermate lo leggono e lo cambiano; main.ts lo collega al
  * browser.
  */
-import { actionThreshold, type Difficulty, type ScenarioPack, type Simulation } from "@melchior/core";
+import { actionThreshold, occupationOf, type Difficulty, type ScenarioPack, type Simulation } from "@melchior/core";
 import { classicRules } from "@melchior/data";
 import { BitmapFont, DEFAULT_THEME, Framebuffer, ITALIAN_CHARSET } from "@melchior/ui";
 import { GameAudio, type SoundName } from "./audio.js";
@@ -100,7 +100,11 @@ function countryName(c: PackCountry, anno: number): string {
  */
 export function computeNames(p: ScenarioPack): void {
   const anno = S.sim?.date.getUTCFullYear() ?? p.year;
-  S.nameForms = p.countries.map((c) => (S.lingua === "it"
+  // ◇ con la storia i paesi nascono e cambiano: comandano quelli del mondo, non quelli del pacchetto
+  const noti = new Map(p.countries.map((c) => [c.code, c]));
+  const elenco: PackCountry[] = S.sim
+    ? S.sim.world.countries.map((c) => noti.get(c.key) ?? ({ code: c.key, name: c.name } as PackCountry)) : p.countries;
+  S.nameForms = elenco.map((c) => (S.lingua === "it"
     ? forme(voce(c.code, anno), countryName(c, anno))
     : formeEn(voceEn(c.code, anno), countryName(c, anno))));
   S.names = S.nameForms.map((f) => f.nome);
@@ -140,6 +144,8 @@ export function sortCountries(): void {
 export function chance(code: number, target: number): number | null {
   const sim = S.sim;
   if (!sim) return null;
+  // ◇ su un paese occupato: il ritiro dipende dall'occupante, le armi alla resistenza arrivano sempre
+  if (!sim.world.countries[target]!.econPower && occupationOf(sim.world, target)) return code === 17 ? sim.withdrawalChance(target) : null;
   const s = actionThreshold(sim.world, classicRules, sim.player, target, code);
   return s === null ? null : Math.round(Math.min(Math.max(s * sim.actionOdds(code, target) - 1, 0), 100));
 }

@@ -1,5 +1,5 @@
 import type { Rules } from "../rules.js";
-import type { War, WorldState } from "../types.js";
+import type { War, WarAim, WorldState } from "../types.js";
 import type { GameEvent } from "../simulation.js";
 import { startWar } from "./war.js";
 
@@ -38,6 +38,9 @@ export interface ScriptWar {
    * militari esteri di chi difende, che il Factbook non conta.
    */
   spending?: [number, number];
+  /** ◇ Avanzata di chi attacca all'avvio, 0–100, e il suo obiettivo (`rules.front`). */
+  front?: number;
+  aim?: WarAim;
 }
 
 export interface Script {
@@ -73,10 +76,14 @@ export function resolveScript(w: WorldState, rules: Rules, script: Script, today
     const a = active(s.attacker);
     const t = active(s.defender);
     if (a === undefined || t === undefined) continue;
-    const war = startWar(w, rules, a, t, today);
+    const war = startWar(w, rules, a, t, today, s.aim);
     war.start = Math.min(today, scriptTime(s.since).day);
     if (s.strength) [war.sides[0].strength, war.sides[1].strength] = s.strength;
     if (s.spending) s.spending.forEach((f, k) => { war.sides[k as 0 | 1].spending *= f; });
+    if (s.front !== undefined && war.front !== undefined) {
+      war.front = s.front;
+      war.track = [s.front];
+    }
     wars.push(war);
   }
   const events: GameEvent[] = [];

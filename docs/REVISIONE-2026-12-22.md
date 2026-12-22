@@ -2,7 +2,7 @@
 
 Seconda revisione completa, dopo quella del 15 dicembre ([AUDIT-2026-12.md](AUDIT-2026-12.md)). Quella guardava errori e vivacità del mondo; questa guarda che cosa succede quando **il giocatore gioca per vincere**. Il codice del gioco non è stato modificato.
 
-> **Aggiornamento, 22 dicembre 2026.** La fase 1 è fatta, insieme ai punti 8, 9 e 10 (CI esclusa): vedi [MODELLO.md](MODELLO.md), sezione 3.17. Anche la fase 2 è fatta: sezione 3.18. I numeri qui sotto descrivono il gioco **prima** delle modifiche.
+> **Aggiornamento, 22 dicembre 2026.** La fase 1 è fatta, insieme ai punti 8, 9 e 10 (CI esclusa): vedi [MODELLO.md](MODELLO.md), sezione 3.17. Anche la fase 2 è fatta (sezione 3.18), e così la fase 3 (sezione 3.19). Resta la fase 4. I numeri qui sotto descrivono il gioco **prima** delle modifiche.
 
 Metodo: lettura del nucleo e dei punti principali dell'interfaccia, prova dal vivo nel browser, e un banco temporaneo che gioca con strategie diverse (4 partite per caso, modalità storica, partenze 1990 e 2026, alcune anche 2008).
 

@@ -96,7 +96,7 @@ export const sceneggiature: Record<number, Script> = {
     year: 2026,
     // la spesa ucraina del Factbook (7,6 mld $) non conta gli aiuti militari esteri: ×8 la porta
     // vicino a quella vera con gli aiuti, e la guerra resta di logoramento
-    wars: [{ attacker: "RS", defender: "UP", since: "2022-02-24", spending: [1, 8] }],
+    wars: [{ attacker: "RS", defender: "UP", since: "2022-02-24", spending: [1, 8], front: 20, aim: "territory" }],
     events: [],
   },
 };

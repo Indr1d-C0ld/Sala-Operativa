@@ -643,6 +643,10 @@
       "testo": "Ogni paese ricorda quello che gli fai: la fiducia e il rancore spostano i rapporti e sfumano solo con gli anni. Chi invade il membro di un'alleanza trova anche gli altri, e se tocca a noi decidi tu se onorare il patto. Embarghi, petrolio e rifugiati pesano sul PIL. Il segretario di Stato (3) dice che cosa ricordano; C colora la carta per rapporti con noi."
     },
     {
+      "titolo": "Guerre, occupazioni e storia",
+      "testo": "Un'invasione ha un obiettivo: territorio, cambio di regime o conquista. Il fronte dice a che punto è; in W puoi offrire una tregua (T) o mandare rinforzi (R). Un paese conquistato resta occupato e la sua resistenza può liberarlo: puoi armarla. I grandi eventi arrivano solo se il mondo li permette, e spesso ne scegli tu l'esito."
+    },
+    {
       "titolo": "Crisi, guerre e agenda",
       "testo": "Invio si ferma al primo giorno di crisi. Le notizie minori restano nell'archivio (N, poi F per filtrarle). W apre la sala della guerra: truppe, forza e perdite di ogni guerra, e il comando per avanzare fino alla prossima svolta. Con l'agenda presidenziale, O mostra gli obiettivi del mandato. A ogni capodanno arriva il rapporto sull'anno chiuso."
     }
@@ -695,8 +699,8 @@
     "seme": "Lo stesso seme ridà lo stesso mondo e gli stessi dadi. R, o un tocco sul numero, ne sceglie un altro.",
     "elezioni": "Ogni quattro anni gli elettori giudicano la presidenza: sotto il 30% di popolarità si rischia.",
     "disastri": "Terremoti, alluvioni, epidemie e incidenti: vittime, danni e aiuti d'emergenza.",
-    "storia": "Gli eventi storici arrivano alle loro date (sceneggiature per {anni}). La difficoltà sceglie il valore iniziale.",
-    "storiaNessuna": "Nessuna sceneggiatura per il {anno}: le storie scritte ci sono per {anni}.",
+    "storia": "I grandi eventi del periodo arrivano alle loro date se il mondo lo permette, e spesso decidi tu. La difficoltà sceglie il valore iniziale.",
+    "storiaNessuna": "Nessun evento storico dal {anno} in poi: il mondo va avanti da solo.",
     "agenda": "Tre obiettivi per mandato, giudicati al voto, con un punteggio: finita l'agenda, la partita è vinta (O la mostra)."
   },
   "spiegaDifficolta": [
@@ -805,7 +809,7 @@
     "Caduti",
     "Civili"
   ],
-  "aiutoGuerre": "↑↓ guerra  Invio avanza fino alla svolta  W o Esc chiudi",
+  "aiutoGuerre": "↑↓ guerra  Invio alla svolta  T tregua  R rinforzi  W o Esc chiudi",
   "spiegaSvolta": "Svolta: fine della guerra, forza di un lato sotto 75, 50 o 25%, un nuovo paese in guerra, una crisi o una decisione (al più un anno).",
   "svolta": {
     "finita": "Guerra finita dopo {n} giorno.|Guerra finita dopo {n} giorni.",
@@ -863,5 +867,416 @@
     "Embargo contro {attore_il} finché non lo togliamo. Popolarità -{v}, e un alleato deluso.",
     "Popolarità -{v}, LER -{ler}%. Gli alleati perdono fiducia e possono lasciare l'alleanza."
   ],
-  "confermaEmbargo": "Danno stimato all'anno: {v} del PIL {paese_di}, {noi} del nostro. Dura finché non lo togliamo."
+  "confermaEmbargo": "Danno stimato all'anno: {v} del PIL {paese_di}, {noi} del nostro. Dura finché non lo togliamo.",
+  "storia": {
+    "yemen": {
+      "esiti": {
+        "si": "Yemen: nord e sud si uniscono in un solo stato."
+      }
+    },
+    "germania": {
+      "titolo": "La Germania verso l'unità",
+      "testo": "Il Muro è caduto e la Germania Est vuole unirsi alla Federale. Mosca chiede garanzie: una Germania unita nella NATO la preoccupa.",
+      "scelte": {
+        "nato": "Unità dentro la NATO",
+        "neutrale": "Unità, ma neutrale",
+        "frena": "Frenare i tempi"
+      },
+      "esiti": {
+        "unita": "La Germania è di nuovo unita, dentro la NATO.",
+        "neutrale": "La Germania si riunisce, neutrale: lascia la NATO.",
+        "rinvio": "L'unità tedesca slitta: proteste nella Germania Est."
+      }
+    },
+    "golfo": {
+      "titolo": "Il Kuwait è occupato",
+      "testo": "L'esercito che ha invaso il Kuwait non si ritira. I paesi del Golfo hanno paura e il petrolio è in gioco. Il mondo aspetta Washington.",
+      "scelte": {
+        "coalizione": "Guidare una coalizione e liberarlo",
+        "sanzioni": "Isolare l'occupante con le sanzioni",
+        "accetta": "Accettare il fatto compiuto"
+      },
+      "esiti": {
+        "guerra": "Una coalizione a guida americana attacca per liberare il Kuwait.",
+        "ritiro": "Le sanzioni mordono: si tratta il ritiro dal Kuwait.",
+        "stallo": "Sanzioni in vigore, ma l'occupazione del Kuwait continua.",
+        "fatto": "Washington accetta l'occupazione del Kuwait. Il Golfo non si fida più."
+      }
+    },
+    "ritiro_kuwait": {
+      "esiti": {
+        "si": "L'Iraq si ritira: il Kuwait torna libero."
+      }
+    },
+    "jugoslavia": {
+      "titolo": "La Jugoslavia si spezza",
+      "testo": "Slovenia e Croazia proclamano l'indipendenza. Belgrado muove l'esercito federale e in Bosnia cresce la paura.",
+      "scelte": {
+        "conferenza": "Una conferenza per una fine concordata",
+        "unita": "Sostenere la federazione",
+        "attesa": "Lasciare la crisi agli europei"
+      },
+      "esiti": {
+        "pacifica": "La Jugoslavia si scioglie con un accordo: nascono cinque stati.",
+        "federazione": "La Jugoslavia resta unita, con più autonomia per le repubbliche.",
+        "guerra": "La Jugoslavia si dissolve nella guerra: si combatte in Croazia."
+      }
+    },
+    "varsavia": {
+      "esiti": {
+        "si": "Il Patto di Varsavia si scioglie."
+      }
+    },
+    "urss": {
+      "titolo": "L'Unione Sovietica vacilla",
+      "testo": "L'economia crolla, le repubbliche chiedono l'indipendenza e a Mosca c'è chi prepara un colpo di mano. Gorbaciov chiede sostegno.",
+      "scelte": {
+        "gorbaciov": "Sostenere Gorbaciov e l'Unione",
+        "repubbliche": "Appoggiare le repubbliche",
+        "attesa": "Aspettare gli eventi"
+      },
+      "esiti": {
+        "fine": "L'Unione Sovietica non esiste più: al suo posto quindici stati.",
+        "unione": "L'Unione Sovietica sopravvive, riformata e più debole.",
+        "golpe": "Golpe a Mosca: i duri prendono il potere, l'Unione Sovietica resta in piedi."
+      }
+    },
+    "bosnia": {
+      "titolo": "La Bosnia sotto assedio",
+      "testo": "La Bosnia è indipendente, ma le milizie serbe assediano Sarajevo e cacciano i civili dai villaggi. L'ONU non riesce a fermarle.",
+      "scelte": {
+        "raid": "Raid aerei e trattativa forzata",
+        "armi": "Armare il governo bosniaco",
+        "osserva": "Solo aiuti umanitari"
+      },
+      "esiti": {
+        "dayton": "Raid e trattative portano la pace in Bosnia.",
+        "resiste": "La Bosnia, armata, resiste all'offensiva serba.",
+        "assedio": "Guerra in Bosnia: assedi, stragi e pulizia etnica."
+      }
+    },
+    "csi": {
+      "esiti": {
+        "si": "Mosca firma un trattato di difesa con sei ex repubbliche sovietiche."
+      }
+    },
+    "cecoslovacchia": {
+      "esiti": {
+        "si": "La Cecoslovacchia si divide senza violenza in due stati."
+      }
+    },
+    "eritrea": {
+      "esiti": {
+        "si": "L'Eritrea vota l'indipendenza dall'Etiopia."
+      }
+    },
+    "ruanda": {
+      "titolo": "Ruanda: comincia lo sterminio",
+      "testo": "L'aereo del presidente è stato abbattuto. A Kigali le milizie uccidono i tutsi casa per casa e i caschi blu sono pochi.",
+      "scelte": {
+        "truppe": "Mandare truppe a fermare le stragi",
+        "onu": "Rafforzare la missione dell'ONU",
+        "nulla": "Non intervenire"
+      },
+      "esiti": {
+        "fermato": "Ruanda: l'intervento ferma le stragi prima del genocidio.",
+        "tardi": "Ruanda: gli aiuti arrivano tardi, centinaia di migliaia di morti.",
+        "genocidio": "Genocidio in Ruanda: in cento giorni circa 800.000 morti."
+      }
+    },
+    "hongkong": {
+      "esiti": {
+        "si": "Hong Kong torna alla Cina."
+      }
+    },
+    "asia97": {
+      "titolo": "Crolla la moneta thailandese",
+      "testo": "Il baht è crollato e gli investitori fuggono. Il contagio minaccia Indonesia, Corea del Sud e Malaysia.",
+      "scelte": {
+        "prestiti": "Prestiti d'emergenza ai paesi colpiti",
+        "mercato": "Lasciar fare ai mercati"
+      },
+      "esiti": {
+        "contenuta": "Crisi asiatica: i prestiti contengono il contagio.",
+        "contagio": "Crisi asiatica: il contagio arriva fino in Russia."
+      }
+    },
+    "atomica98": {
+      "esiti": {
+        "si": "India e Pakistan fanno esplodere le loro atomiche: due potenze nucleari in più."
+      }
+    },
+    "kosovo": {
+      "titolo": "Kosovo: la repressione",
+      "testo": "Le forze serbe cacciano gli albanesi del Kosovo dalle loro case. Le trattative sono fallite e la Russia si oppone ai raid.",
+      "scelte": {
+        "raid": "Raid aerei della NATO",
+        "tratta": "Un'ultima trattativa con Mosca",
+        "fuori": "Restarne fuori"
+      },
+      "esiti": {
+        "ritiro": "Dopo settimane di raid le forze serbe lasciano il Kosovo.",
+        "accordo": "Kosovo: accordo di autonomia, con la garanzia di Mosca.",
+        "stallo": "Kosovo: continuano espulsioni e scontri."
+      }
+    },
+    "nato99": {
+      "titolo": "Tre candidati alla NATO",
+      "testo": "Polonia, Repubblica Ceca e Ungheria chiedono di entrare nella NATO. La Russia è contraria.",
+      "scelte": {
+        "allarga": "Accoglierli nella NATO",
+        "aspetta": "Rimandare per non irritare Mosca"
+      },
+      "esiti": {
+        "si": "Polonia, Repubblica Ceca e Ungheria entrano nella NATO.",
+        "no": "L'allargamento della NATO è rinviato: delusione all'est."
+      }
+    },
+    "allarme2001": {
+      "titolo": "Un rapporto della CIA",
+      "testo": "«Bin Laden deciso a colpire negli Stati Uniti»: il rapporto non indica né il giorno né il luogo.",
+      "scelte": {
+        "mobilita": "Allerta generale nel paese",
+        "archivia": "Prenderne atto"
+      },
+      "esiti": {
+        "sventato": "L'FBI arresta una cellula di Al Qaida: sventato un grande attentato.",
+        "traccia": "L'allerta trova qualche traccia, ma nessun arresto.",
+        "nulla": "Il rapporto della CIA su Al Qaida resta senza seguito."
+      }
+    },
+    "undici": {
+      "titolo": "11 settembre",
+      "testo": "Quattro aerei dirottati: colpite le Torri Gemelle e il Pentagono, quasi tremila morti. Al Qaida ha le sue basi in Afghanistan, protetta dai talebani.",
+      "scelte": {
+        "invasione": "Invadere l'Afghanistan",
+        "mirata": "Colpire solo le basi di Al Qaida",
+        "diritto": "Chiedere la consegna dei colpevoli"
+      },
+      "esiti": {
+        "guerra": "11 settembre: attacco agli Stati Uniti. Comincia la guerra in Afghanistan.",
+        "colpiti": "11 settembre: attacco agli Stati Uniti. Distrutte le basi di Al Qaida.",
+        "fuga": "11 settembre: attacco agli Stati Uniti. I capi di Al Qaida sono in fuga.",
+        "consegna": "11 settembre: attacco agli Stati Uniti. Kabul consegna i capi di Al Qaida."
+      }
+    },
+    "timor": {
+      "esiti": {
+        "si": "Timor Est è indipendente."
+      }
+    },
+    "iraq": {
+      "titolo": "L'Iraq e le armi",
+      "testo": "L'intelligence crede che l'Iraq nasconda armi di distruzione di massa. Gli ispettori dell'ONU non ne hanno trovate e gli alleati sono divisi.",
+      "scelte": {
+        "invasione": "Invadere e cambiare il regime",
+        "ispezioni": "Dare tempo agli ispettori",
+        "contieni": "Continuare con il contenimento"
+      },
+      "esiti": {
+        "guerra": "Comincia l'invasione dell'Iraq, senza il voto dell'ONU.",
+        "vuoto": "Gli ispettori concludono: in Iraq non ci sono armi di distruzione di massa.",
+        "crisi": "Baghdad ostacola gli ispettori: restano i dubbi.",
+        "contenuto": "L'Iraq resta sotto sorveglianza e sotto sanzioni."
+      }
+    },
+    "nato04": {
+      "titolo": "La NATO guarda ai Baltici",
+      "testo": "Sette paesi dell'est, con le tre repubbliche baltiche, chiedono la protezione della NATO. Per Mosca è una linea rossa.",
+      "scelte": {
+        "allarga": "Accoglierli nella NATO",
+        "aspetta": "Rimandare"
+      },
+      "esiti": {
+        "si": "I Baltici e altri quattro paesi dell'est entrano nella NATO.",
+        "no": "La NATO chiude la porta ai Baltici."
+      }
+    },
+    "montenegro": {
+      "esiti": {
+        "si": "Il Montenegro si separa dalla Serbia."
+      }
+    },
+    "corea06": {
+      "titolo": "L'atomica di Pyongyang",
+      "testo": "La Corea del Nord prepara il primo test nucleare. Un accordo costa aiuti e riconoscimento, le sanzioni non l'hanno mai fermata.",
+      "scelte": {
+        "accordo": "Aiuti in cambio del congelamento",
+        "sanzioni": "Sanzioni più dure"
+      },
+      "esiti": {
+        "congelato": "La Corea del Nord congela il programma nucleare.",
+        "test": "La Corea del Nord fa esplodere la sua prima atomica."
+      }
+    },
+    "mutui": {
+      "titolo": "Scricchiolii nella finanza",
+      "testo": "Le banche non sanno quanto valgono i mutui che si sono vendute. Regole severe oggi frenano la crescita e non piacciono a nessuno.",
+      "scelte": {
+        "regole": "Regole più severe per le banche",
+        "fiducia": "Fidarsi dei mercati"
+      },
+      "esiti": {
+        "regole": "Nuove regole per le banche: meno crescita, meno rischi.",
+        "nulla": "Washington rassicura: la finanza è solida."
+      }
+    },
+    "kosovo08": {
+      "titolo": "Il Kosovo si proclama stato",
+      "testo": "Il parlamento di Pristina dichiara l'indipendenza dalla Serbia. Belgrado e Mosca non la accettano.",
+      "scelte": {
+        "riconosci": "Riconoscere il Kosovo",
+        "nega": "Non riconoscerlo"
+      },
+      "esiti": {
+        "si": "Il Kosovo è indipendente, ma la Serbia non lo riconosce.",
+        "no": "Il Kosovo resta senza riconoscimento: tensione nei Balcani."
+      }
+    },
+    "crisi08": {
+      "titolo": "Fallisce Lehman Brothers",
+      "testo": "Una grande banca d'affari è fallita e il credito si è fermato in tutto il mondo. Senza un intervento altre banche la seguiranno.",
+      "scelte": {
+        "salva": "Salvare le banche",
+        "stimolo": "Salvataggio e grande piano di stimolo",
+        "falliscano": "Lasciarle fallire"
+      },
+      "esiti": {
+        "frenata": "Crisi finanziaria contenuta: le regole del 2007 hanno retto.",
+        "ripresa": "Crisi finanziaria: il piano di stimolo accorcia la recessione.",
+        "recessione": "Crisi finanziaria: il mondo entra in una lunga recessione.",
+        "depressione": "Crollo delle banche: è una depressione mondiale."
+      }
+    },
+    "primavera": {
+      "titolo": "Le piazze arabe",
+      "testo": "In Tunisia la protesta ha travolto il governo e ora si riempie piazza Tahrir al Cairo. I governi alleati chiedono il nostro appoggio.",
+      "scelte": {
+        "proteste": "Stare con le piazze",
+        "alleati": "Stare con i governi alleati",
+        "riforme": "Mediare: riforme in cambio di calma"
+      },
+      "esiti": {
+        "onda": "Primavera araba: cadono i governi di Tunisi e del Cairo.",
+        "riforme": "Primavera araba: riforme in Tunisia, in Egitto si tratta.",
+        "repressione": "Primavera araba: i governi reprimono le piazze."
+      }
+    },
+    "libia": {
+      "titolo": "Libia: Bengasi minacciata",
+      "testo": "La rivolta libica è a un passo dalla sconfitta e i carri del regime sono alle porte di Bengasi.",
+      "scelte": {
+        "cielo": "Chiudere il cielo con gli alleati",
+        "guerra": "Sbarcare e abbattere il regime",
+        "fuori": "Non intervenire"
+      },
+      "esiti": {
+        "caduta": "Cade il regime libico, ma le milizie si dividono il paese.",
+        "sbarco": "Truppe americane e alleate sbarcano in Libia.",
+        "stallo": "Libia: guerra civile senza vincitori."
+      }
+    },
+    "sudsudan": {
+      "esiti": {
+        "si": "Il Sud Sudan si separa dal Sudan: è lo stato più giovane del mondo."
+      }
+    },
+    "crimea": {
+      "titolo": "Soldati senza insegne in Crimea",
+      "testo": "A Kiev è cambiato il governo. Soldati russi senza insegne occupano gli edifici pubblici della Crimea.",
+      "scelte": {
+        "truppe": "Truppe NATO in Ucraina",
+        "sanzioni": "Sanzioni alla Russia",
+        "nulla": "Una nota di protesta"
+      },
+      "esiti": {
+        "ferma": "La Russia ritira i suoi uomini dalla Crimea.",
+        "presa": "La Russia si annette la Crimea: sanzioni occidentali.",
+        "silenzio": "La Russia si annette la Crimea, quasi senza reazioni."
+      }
+    },
+    "pandemia": {
+      "titolo": "La pandemia",
+      "testo": "Un nuovo coronavirus è arrivato in tutto il mondo. Gli ospedali si riempiono e non c'è ancora un vaccino.",
+      "scelte": {
+        "chiudi": "Chiudere scuole e attività",
+        "convivi": "Tenere aperta l'economia",
+        "ricerca": "Chiudere e correre al vaccino"
+      },
+      "esiti": {
+        "chiuso": "Pandemia: il paese chiude, l'economia si ferma.",
+        "aperto": "Pandemia: il paese resta aperto, i morti sono moltissimi.",
+        "vaccino": "Pandemia: un vaccino in meno di un anno."
+      }
+    },
+    "ucraina": {
+      "titolo": "La Russia ammassa truppe",
+      "testo": "Più di centomila soldati russi sono ai confini dell'Ucraina. Mosca vuole la garanzia scritta che Kiev non entrerà nella NATO.",
+      "scelte": {
+        "armi": "Armare subito l'Ucraina",
+        "neutralita": "Trattare: Ucraina neutrale",
+        "sanzioni": "Minacciare sanzioni pesanti",
+        "nulla": "Aspettare le mosse di Mosca"
+      },
+      "esiti": {
+        "dissuasa": "Mosca riporta le truppe nelle caserme: l'invasione non c'è stata.",
+        "neutrale": "Accordo: l'Ucraina sarà neutrale, le truppe russe si ritirano.",
+        "invasione": "La Russia invade l'Ucraina.",
+        "armata": "La Russia invade l'Ucraina, che ha già le armi occidentali."
+      }
+    },
+    "nordici": {
+      "esiti": {
+        "si": "Finlandia e Svezia entrano nella NATO."
+      }
+    }
+  },
+  "storiaCosto": "{scelta} · capitale {c}",
+  "storiaCapitale": "Capitale politico disponibile: {v}. L'esito non è mai certo.",
+  "storiaPoco": "Capitale politico insufficiente: ne servono {c}.",
+  "titoloStoria": "Una pagina di storia",
+  "guerraTerritorio": "Vittoria {attore_di}: ceduto il {v}% {paese_di}",
+  "guerraRegime": "Vittoria {attore_di}: nuovo governo {paese_in}",
+  "liberato": "Liberazione {paese_di}: torna uno stato indipendente",
+  "liberatoDaSe": "La resistenza vince: di nuovo libero {paese_il}",
+  "tregua": "Cessate il fuoco {paese_in}: il fronte torna al confine",
+  "treguaCeduta": "Cessate il fuoco {paese_in}: il {v}% del paese resta {attore_a}",
+  "treguaRifiutata": "Tregua respinta {attore_da}: si combatte ancora {paese_in}",
+  "ritiroRifiutato": "Nessun ritiro {paese_da}: rifiuto {attore_di}",
+  "rinforziNostri": "Partono {n} soldati di rinforzo per il fronte {paese_in}",
+  "obiettiviGuerra": {
+    "territory": "territorio",
+    "regime": "cambio di regime",
+    "conquest": "conquista",
+    "liberation": "liberazione"
+  },
+  "scelteObiettivo": [
+    "Territorio di confine",
+    "Cambio di regime",
+    "Conquista totale",
+    "Annulla"
+  ],
+  "spiegaObiettivo": [
+    "Basta un fronte al {f}%: una parte del paese passa a noi. È la guerra più breve.",
+    "Serve un fronte al {f}%: un governo amico, e il paese resta indipendente.",
+    "Serve tutto il paese. Diventa un'occupazione: la resistenza logora truppe, LER e popolarità.",
+    "Nessuna invasione."
+  ],
+  "confermaLiberazione": "Guerra di liberazione contro l'occupante ({attore}): se vinciamo il paese torna indipendente.",
+  "confermaOccupante": "Paese occupato {attore_da}: l'azione aiuta la resistenza ({r}%).",
+  "voceOccupante": "Occupato da",
+  "voceResistenza": "Resistenza",
+  "fronte": "Fronte",
+  "fronteDati": "{v}% · {scopo} · rifornim. {r}%",
+  "treguaBottone": "Tregua ({p}%)",
+  "rinforziBottone": "Rinforzi",
+  "ordiniGuerra": "Tregua: costa {a} di capitale, chi attacca tiene ciò che ha preso. Rinforzi: costano {b} e arrivano in pochi giorni.",
+  "rifiutiGuerra": {
+    "noWar": "Non è una nostra guerra: qui si può solo guardare.",
+    "noCapital": "Capitale politico insufficiente per quest'ordine.",
+    "tooSoon": "Hanno appena rifiutato una tregua: serve tempo.",
+    "noTroops": "Non restano truppe di riserva in patria.",
+    "inactive": "Serve prima una decisione."
+  },
+  "treguaFirmata": "Tregua firmata."
 }

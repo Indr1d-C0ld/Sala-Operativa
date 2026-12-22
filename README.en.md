@@ -19,11 +19,13 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | ![Region view](docs/immagini/en/regione.png) | ![Cabinet meeting](docs/immagini/en/gabinetto.png) |
 | **Region view**: the zoomed pixel-art relief of Europe, with Germany selected | **Cabinet meeting**: the advisors' opinions before sending a peace envoy to Moscow |
 | ![Year-end report](docs/immagini/en/rapporto-anno.png) | ![War room](docs/immagini/en/sala-guerra.png) |
-| **Year-end report**: approval and its causes, GDP, world peace, wars, fallen regimes, friends and enemies | **War room**: Iraq's wars in Kuwait and Saudi Arabia, with troops, strength and casualties; Enter advances to the next turning point |
+| **Year-end report**: approval and its causes, GDP, world peace, wars, fallen regimes, friends and enemies | **War room**: the liberation of Kuwait, with troops, casualties, front line, aim and supplies; you can offer a truce or send reinforcements |
 | ![Presidential agenda](docs/immagini/en/agenda.png) | ![An ally has been invaded](docs/immagini/en/alleato-invaso.png) |
 | **Presidential agenda**: three goals per term, judged at the election, and a historical score | **Collective defense**: Russia invades Poland and the NATO pact calls; honor it, settle for an embargo, or betray it |
 | ![Map of ties with us](docs/immagini/en/mappa-rapporti.png) | ![Report of the Secretary of State](docs/immagini/en/memoria.png) |
 | **Ties with us**: friends in green, hostile countries in red | **A world that remembers**: the Secretary of State says what a country remembers about us |
+| ![The Gulf crisis: Kuwait is occupied](docs/immagini/en/storia.png) | ![The world at the end of 1993](docs/immagini/en/mappa-1993.png) |
+| **History asks for a choice**: September 1990, Kuwait is occupied; coalition, sanctions or a fait accompli | **A world that changes shape**: in 1993 the USSR and Yugoslavia are gone; the padlock marks an occupied country |
 
 ![A diplomatic proposal](docs/immagini/en/proposta.png)
 
@@ -44,7 +46,10 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 - **Alliances with collective defense**, year by year: NATO, the Warsaw Pact, the CSTO, the Pacific treaties, China and North Korea. Whoever invades a member faces the others too; when it is our turn, betraying the pact costs approval and allies.
 - **A connected economy**: embargoes and sanctions weigh on their targets and a little on those who impose them, wars among producers push oil prices up, and crises drive refugees into neighboring countries.
 - **A world that acts on its own**: every week AI countries pick targets and actions, answer what is done to them, and prepare covert operations the CIA may warn you about. Before an aggression time stops and you choose how to react.
-- **Wars, nuclear weapons, unrest and disasters**, the federal budget (spending tracks GDP, debt bears interest, a gutted defense drives allies away), approval, elections every four years, seven advisors and the cabinet meeting. Below 15% approval you risk removal, with a month's warning; foreign coups and assassination attempts against the president open a crisis instead of ending the game, and the CIA lets you foil them.
+- **History, with your choices**: 34 events from 1990 to 2023, from the end of the USSR to 9/11, the 2008 crisis, the Arab Spring and Ukraine. They happen only if the world is in the right state, and when they reach you, you can change the outcome.
+- **Countries that are born, fall and rise again**: 27 new states redraw the map. A conquered country stays occupied: its resistance wears the occupier down and may set it free.
+- **Wars with a front line** that moves both ways, an aim (territory, regime change, conquest, liberation), supply lines, reinforcements and truces.
+- **Nuclear weapons, unrest and disasters**, the federal budget (spending tracks GDP, debt bears interest, a gutted defense drives allies away), approval, elections every four years, seven advisors and the cabinet meeting. Below 15% approval you risk removal, with a month's warning; foreign coups and assassination attempts against the president open a crisis instead of ending the game, and the CIA lets you foil them.
 - **Saves stay in your browser**: one game per browser, saved every month and resumed from the start screen.
 
 ## How to play

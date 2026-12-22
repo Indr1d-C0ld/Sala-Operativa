@@ -179,15 +179,18 @@ export function donorReactions(w: WorldState, rng: Rng, a: number, t: number, pl
 /**
  * Escalation in guerra (FUN_5825_0000): un partecipante con livello nucleare ≥ 4 il cui lato
  * ha forza < 50% colpisce il nemico se rand(1,6) < ambizione e rand(1,6) > pace. Il giocatore
- * (`player`) non lancia mai da solo: l'atomica è solo un suo ordine.
+ * (`player`) non lancia mai da solo: l'atomica è solo un suo ordine. ◇ Non la usa nemmeno chi
+ * attacca per liberare un paese occupato o come alleato di chi guida l'invasione.
  */
 export function warEscalation(w: WorldState, rng: Rng, war: War, player = -1): { actor: number; target: number } | undefined {
   for (const side of [0, 1] as const) {
     const s = war.sides[side];
     if (s.strength >= 50) continue;
-    const enemy = side === 0 ? war.theater : war.sides[0].countries[0]!;
+    const enemy = side === 0 ? war.sides[1].countries[0] ?? war.theater : war.sides[0].countries[0]!;
     for (const i of s.countries) {
       if (i === player) continue;
+      // ◇ nella guerra con il fronte, chi libera un paese o segue in coalizione non usa l'atomica
+      if (war.front !== undefined && side === 0 && (war.aim === "liberation" || i !== s.countries[0])) continue;
       const c = w.countries[i]!;
       if (c.nucLevel < 4 || !hasNukes(c)) continue;
       if (rng.int(1, 6) < c.ambition && rng.int(1, 6) > c.peace) return { actor: i, target: enemy };

@@ -22,6 +22,7 @@ const CRISIS = new Set<Report["key"]>([
   "nuclearStrike", "nuclearAlert", "nuclearWinter", "nuclearFallout", "regimeChange", "ciaWarning", "covertExposed",
   "mobilization", "surrenderDemandRefused", "electionWon", "electionLost", "termsCompleted", "agendaComplete",
   "playerKilled", "playerOusted", "playerConquered", "allianceInvoked", "allianceEnded", "oilShock",
+  "ceasefire", "warTerritory", "warRegime", "liberated", "history",
 ]);
 /** Notizie sempre di contorno. */
 const NOISE = new Set<Report["key"]>(["endOfMonth", "endOfYear", "socialSuppressed", "proposalAccepted", "proposalRefused"]);

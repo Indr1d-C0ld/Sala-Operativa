@@ -94,6 +94,7 @@ export function crisisEvents(rules: Rules, rng: Rng, pair: CrisisPair, day: numb
 export const TENSION_KEYS = new Set<Report["key"]>([
   "warStarted", "warWon", "warRepelled", "peaceNegotiated", "warJoined", "troopsApproaching", "militaryExercises",
   "nuclearStrike", "nuclearAlert", "ciaWarning", "regimeChange", "covertExposed",
+  "ceasefire", "warTerritory", "warRegime", "liberated", "history",
 ]);
 
 /**

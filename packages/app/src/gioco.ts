@@ -8,7 +8,7 @@ import {
   type Report, type ScenarioPack,
 } from "@melchior/core";
 import { classicRules, generationRules, sceneggiature } from "@melchior/data";
-import { textLength } from "@melchior/ui";
+import { RAMP, textLength } from "@melchior/ui";
 import type { Cmd } from "./input.js";
 import { M, loadMap } from "./mappa.js";
 import { aiActionName, nomeAlleanza, reportText } from "./notizie.js";
@@ -85,6 +85,21 @@ async function preparePack(year: number): Promise<ScenarioPack> {
   return p;
 }
 
+/** Codici dei paesi per cui carta e nomi sono già pronti. */
+let codiciPronti = "";
+/** ◇ Quando un paese nasce, si divide o cambia nome, la carta e i nomi seguono il mondo della partita. */
+function allineaPaesi(): void {
+  const { sim, pack } = S;
+  if (!sim || !pack) return;
+  const codici = sim.world.countries.map((c) => c.key);
+  const firma = codici.join();
+  if (firma === codiciPronti) return;
+  codiciPronti = firma;
+  if (M.carta) M.owners = tileOwners(M.carta.tiles, codici, pack.lineage ?? [], pack.year);
+  computeNames(pack);
+  sortCountries();
+}
+
 /** Dopo un errore si torna alla schermata iniziale, con il motivo nella barra in basso. */
 function fallito(e: unknown, anno?: number): void {
   const tipo = e instanceof ErroreGioco ? e.tipo : "interno";
@@ -99,6 +114,8 @@ function fallito(e: unknown, anno?: number): void {
 
 function dopoIlCaricamento(): void {
   annaliVisti = S.sim?.annals.length ?? 0;
+  codiciPronti = "";
+  allineaPaesi();
   if (S.pack) computeNames(S.pack);
   sortCountries();
   S.selected = Math.max(0, S.order.indexOf(S.sim?.player ?? -1));
@@ -124,7 +141,7 @@ export async function newGame(setup: Setup): Promise<void> {
     S.sim = new Simulation({
       world, rules: classicRules, seed: s0.seed, start: new Date(Date.UTC(s0.year, 0, 1)), player, interactive: true,
       counterIntel: true, mailbag: true, appeals: true, alliances: true, elections: s0.elections, disasters: s0.disasters,
-      difficulty: s0.difficulty, script: s0.storia ? sceneggiature[s0.year] ?? null : null,
+      difficulty: s0.difficulty, history: s0.storia, script: s0.storia ? sceneggiature[s0.year] ?? null : null,
       agenda: s0.agenda, classicWarTick: s0.classicWarTick, ...(budget ? { budget } : {}),
     });
     S.setup = { ...s0 };
@@ -173,6 +190,8 @@ export async function loadSaved(): Promise<void> {
     if (!sim.world.memory) linkWorld(sim.world, classicRules, generationRules, pack.year, true);
     const setup = completaSetup(g.setup);
     sim.difficulty ??= setup.difficulty;
+    // ◇ e una nata prima della fase 3 la storia con condizioni, da oggi in poi
+    if (setup.storia && !sim.history) sim.startHistory();
     S.pack = pack;
     S.sim = sim;
     S.setup = setup;
@@ -198,6 +217,7 @@ function guidaVista(): boolean {
 /** Dopo un passo del tempo: ordine per PIL, nomi del nuovo anno, salvataggio a ogni mese. */
 function dopoIlTempo(month: number, year: number): void {
   const sim = S.sim!;
+  allineaPaesi();
   sortCountries();
   if (sim.date.getUTCFullYear() !== year && S.pack) computeNames(S.pack);
   if (sim.date.getUTCMonth() !== month) salva(false);      // il mondo persiste: salvataggio a ogni mese
@@ -229,6 +249,7 @@ export function avanzaMese(): void {
   while (!sim.gameOver && !sim.pending && sim.date.getUTCMonth() === month) {
     const ultima = sim.reports.at(-1);
     sim.advanceDay();
+    allineaPaesi();
     const crisi = notizieDopo(sim.reports, ultima).find((r) => significant(r, sim.player));
     if (crisi && !sim.gameOver && !sim.pending && sim.date.getUTCMonth() === month) {
       S.notice = fill(S.testi.meseFermato, { notizia: reportText(crisi) });
@@ -367,11 +388,49 @@ function credibilita(k: number): { t: string; tenue: true }[] {
 /** Effetto atteso di una proposta accettata, per il nostro paese. */
 export const effettoProposta = (code: number): string => (S.testi.effettiProposta as Record<string, string>)[String(code)] ?? "";
 
+interface TestiEvento { titolo?: string; testo?: string; scelte?: Record<string, string> }
+/** ◇ Un evento storico: che cosa succede, le scelte con il loro costo in capitale politico. */
+function dialogoStoria(): Schermata {
+  const sim = S.sim!;
+  const e = sim.pendingHistory()!;
+  const testi = () => (S.testi.storia as Record<string, TestiEvento>)[e.id] ?? {};
+  const costo = (k: number) => (classicRules.capital.enabled ? e.choices[k]?.cost ?? 0 : 0);
+  const d: Dialogo = new Dialogo({
+    titolo: () => testi().titolo ?? S.testi.titoloStoria,
+    righe: () => {
+      const manca = costo(d.scelta) > sim.capital;
+      return [
+        { t: testi().testo ?? "", evidenza: true },
+        { t: fill(S.testi.storiaCapitale, { v: num(Math.floor(sim.capital)) }), tenue: true },
+        ...(manca ? [{ t: fill(S.testi.storiaPoco, { c: num(costo(d.scelta)) }), colore: RAMP.red + 13 }] : []),
+      ];
+    },
+    scelte: () => e.choices.map((c, k) => {
+      const scelta = testi().scelte?.[c.id] ?? c.id;
+      return costo(k) ? fill(S.testi.storiaCosto, { scelta, c: num(costo(k)) }) : scelta;
+    }),
+    aiuto: () => S.testi.aiutoScelta,
+    conferma: (k) => {
+      // senza capitale l'evento resta in attesa: `sincronizza` riapre la finestra
+      if (!sim.decideHistory(k)) {
+        S.notice = fill(S.testi.storiaPoco, { c: num(costo(k)) });
+        ui("rifiuto");
+        return;
+      }
+      ui("ordine");
+      allineaPaesi();
+      sortCountries();
+    },
+  });
+  return d;
+}
+
 /** Finestra che ferma il tempo: reazione, proposta, resa, controspionaggio, richiesta d'aiuto, chiamata di un alleato, posta. */
 function dialogoScelta(): Schermata {
   const sim = S.sim!;
   const p = sim.pending!;
   if (p.kind === "mailbag") return new Posta(p.items);
+  if (p.kind === "history") return dialogoStoria();
   const t = S.testi;
   const d: Dialogo = new Dialogo({
     titolo: () => (p.kind === "reaction" ? t.titoloReazione : p.kind === "surrender" ? t.titoloResa
@@ -452,6 +511,7 @@ function dialogoScelta(): Schermata {
       }
       else if (p.kind === "alliance") sim.decideAlliance(ALLIANCE_CHOICES[k] ?? "honor");
       else sim.decide(k === 0);
+      allineaPaesi();
       sortCountries();
     },
   });
@@ -481,6 +541,7 @@ function sceltaControspionaggio(actor: number): string[] {
 export function sincronizza(): void {
   const sim = S.sim;
   if (!sim || !pila.includes(partita)) return;
+  allineaPaesi();
   if (scelta && (!sim.pending || !pila.includes(scelta))) {
     chiudi(scelta);
     scelta = null;

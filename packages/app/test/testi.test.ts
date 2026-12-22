@@ -209,6 +209,48 @@ describe("i testi delle proposte di profondità stanno nelle finestre", () => {
     }
   });
 
+  it("ogni evento storico ha i suoi testi, e stanno nella finestra di scelta", () => {
+    for (const l of ["it", "en"] as const) {
+      const c = cat[l];
+      const storia = c.storia as Record<string, { titolo?: string; testo?: string; scelte?: Record<string, string>; esiti: Record<string, string> }>;
+      expect(Object.keys(storia).sort()).toEqual(classicRules.history.events.map((e) => e.id).sort());
+      for (const e of classicRules.history.events) {
+        const t = storia[e.id]!;
+        expect(Object.keys(t.esiti).sort(), e.id).toEqual(Object.keys(e.effects).sort());
+        for (const x of Object.values(t.esiti)) expect(x.length, x).toBeLessThanOrEqual(84);     // due righe nel riquadro delle notizie
+        if (e.choices.length === 1) continue;
+        expect(t.titolo!.length, t.titolo).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
+        expect(righe(t.testo!, colonne(F.dialogo, 4)), e.id).toBeLessThanOrEqual(4);
+        expect(Object.keys(t.scelte!)).toEqual(e.choices.map((x) => x.id));
+        for (const x of e.choices) {
+          const voce = x.cost ? fill(c.storiaCosto, { scelta: t.scelte![x.id]!, c: String(x.cost) }) : t.scelte![x.id]!;
+          expect(voce.length + 2, voce).toBeLessThanOrEqual(colonne(F.dialogo, 8));
+        }
+      }
+    }
+  });
+
+  it("guerra con il fronte: obiettivi, ordini, dati della barra", () => {
+    for (const l of ["it", "en"] as const) {
+      const c = cat[l];
+      for (const s of c.scelteObiettivo) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
+      for (const s of [...c.spiegaObiettivo.map((x) => fill(x, { f: "100" })), con(c.confermaLiberazione, l), con(c.confermaOccupante, l, { r: "100" })]) {
+        expect(righe(s, colonne(F.dialogo, 4)), s).toBeLessThanOrEqual(3);
+      }
+      expect(righe(fill(c.ordiniGuerra, { a: "10", b: "10" }), colonne(F.guerre, 2))).toBeLessThanOrEqual(2);
+      // tra la barra (8 colonne + 96 px) e l'andamento (72 px)
+      const spazio = Math.floor((interno(F.guerre).w - 12 - 16 - 64 - 96 - 72 - 16) / CELL_W);
+      for (const scopo of Object.values(c.obiettiviGuerra)) {
+        expect(fill(c.fronteDati, { v: "100", scopo, r: "100" }).length, scopo).toBeLessThanOrEqual(spazio);
+      }
+      for (const s of Object.values(c.rifiutiGuerra)) expect(s.length, s).toBeLessThanOrEqual(COLONNE_BARRA);
+      // i tre bottoni accanto a ▲, ▼ e Chiudi
+      const bottoni = [c.bottoni.avanzaSvolta, fill(c.treguaBottone, { p: "95" }), c.rinforziBottone, "▲", "▼", c.bottoni.chiudi];
+      expect(bottoni.reduce((n, b) => n + b.length * CELL_W + 18, 0)).toBeLessThanOrEqual(interno(F.guerre).w);
+      for (const v of [c.voceOccupante, c.voceResistenza]) expect(v.length, v).toBeLessThanOrEqual(COLONNE_ETICHETTA_ELENCO - 1);
+    }
+  });
+
   it("posta diplomatica, rapporti annuali, agenda e sala della guerra", () => {
     for (const l of ["it", "en"] as const) {
       const c = cat[l];

@@ -4,7 +4,7 @@
  * solo i comandi e i tocchi destinati a lei (vedi pila.ts).
  */
 import {
-  ACTIONS, ADVISORS, advisorReport, cabinetBriefing, deterrent, embargoCost, newsLevel, type AdvisorId, type Report,
+  ACTIONS, ADVISORS, WAR_AIMS, advisorReport, cabinetBriefing, deterrent, embargoCost, newsLevel, occupationOf, type AdvisorId, type Report,
 } from "@melchior/core";
 import { classicRules } from "@melchior/data";
 import { CELL_H, CELL_W, HEIGHT, RAMP, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
@@ -167,16 +167,16 @@ export class MenuAzioni implements Schermata {
     }
     if (DA_CONFERMARE.has(a.code)) {
       ui("apri");
-      apri(confermaAzione(a.code, this.target, !!a.funded, () => this.ordina()));
+      apri(confermaAzione(a.code, this.target, !!a.funded, (fondi) => this.ordina(fondi)));
     } else this.ordina();
   }
 
   /** Dà l'ordine: con l'azione eseguita il menu si chiude. */
-  ordina(): void {
+  ordina(fondi?: number): void {
     const sim = S.sim;
     if (!sim) return;
     const a = ACTIONS[this.k]!;
-    const out = sim.act(a.code, this.target, a.funded ? SPY_FUNDING : 0);
+    const out = sim.act(a.code, this.target, fondi ?? (a.funded ? SPY_FUNDING : 0));
     if (typeof out === "string") {
       ui("rifiuto");
       S.notice = S.testi.rifiuti[out];
@@ -248,11 +248,14 @@ export class MenuAzioni implements Schermata {
 }
 
 /** Seconda conferma di un'azione pesante: probabilità, costo, effetto sulla popolarità. */
-function confermaAzione(code: number, target: number, funded: boolean, ordina: () => void): Dialogo {
+function confermaAzione(code: number, target: number, funded: boolean, ordina: (fondi?: number) => void): Dialogo {
   const sim = S.sim!;
   const t = () => S.testi;
   const pericolosa = code === 21 || code === 24;
-  return new Dialogo({
+  const occ = sim.world.countries[target]!.econPower ? undefined : occupationOf(sim.world, target);
+  // ◇ un'invasione ha un obiettivo, che si sceglie qui; contro un occupante è sempre la liberazione
+  const obiettivi = code === 21 && classicRules.front.enabled && !occ;
+  const d: Dialogo = new Dialogo({
     titolo: () => t().confermaTitolo,
     righe: () => {
       const w = sim.world;
@@ -282,20 +285,27 @@ function confermaAzione(code: number, target: number, funded: boolean, ordina: (
         const e = embargoCost(w, classicRules, sim.player, target, code === 11 ? 1 : L.limited, gia ? (sim.day - gia.day) / 365 : 0);
         if (L.enabled) righe.push({ t: fill(t().confermaEmbargo, { ...np("paese", target), v: pct(e.target), noi: pct(e.self) }), tenue: true });
       }
-      if (code === 21) righe.push({ t: t().confermaGuerra, tenue: true });
+      if (occ && code !== 21) righe.push({ t: fill(t().confermaOccupante, { ...np("attore", occ.occupier), r: num(Math.round(occ.resistance)) }), tenue: true });
+      if (code === 21 && occ) righe.push({ t: fill(t().confermaLiberazione, { ...np("attore", occ.occupier) }) });
+      if (obiettivi) {
+        const scopo = WAR_AIMS[d.scelta];
+        righe.push({ t: fill(t().spiegaObiettivo[d.scelta] ?? "", { f: String(scopo ? classicRules.front.aims[scopo] : 0) }) });
+      } else if (code === 21) righe.push({ t: t().confermaGuerra, tenue: true });
       if (code === 24) righe.push({ t: t().confermaNucleare, colore: RAMP.red + 13 });
       if (code === 24 && classicRules.secondStrike.enabled && deterrent(T)) righe.push({ t: fill(t().confermaArsenale, { n: num(T.warheads) }), colore: RAMP.red + 13 });
       return righe;
     },
-    scelte: () => t().scelteConferma,
-    scelta: pericolosa ? 1 : 0,
+    scelte: () => (obiettivi ? t().scelteObiettivo : t().scelteConferma),
+    scelta: obiettivi ? WAR_AIMS.length : pericolosa ? 1 : 0,
     conferma: (k) => {
-      if (k === 0) ordina();
+      if (obiettivi && k < WAR_AIMS.length) ordina(k + 1);
+      else if (!obiettivi && k === 0) ordina();
       else ui("chiudi");
     },
     annulla: () => ui("chiudi"),
     ritardo: pericolosa ? 900 : 500,
   });
+  return d;
 }
 
 // ---------------------------------------------------------------------------------------------

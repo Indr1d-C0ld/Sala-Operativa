@@ -1,7 +1,8 @@
 import type { Rng } from "../rng.js";
 import type { Rules } from "../rules.js";
-import type { Deployment, War, WarSide, WorldState } from "../types.js";
+import type { Deployment, War, WarAim, WarSide, WorldState } from "../types.js";
 import { allied, relationLevel } from "./relation.js";
+import { liberate, occupationOf, occupiedBy } from "./occupation.js";
 import { teamLeader } from "./teams.js";
 import { deploymentsIn, hasForwardTroops, homeTroops, releaseDeployments } from "./troops.js";
 
@@ -29,6 +30,10 @@ import { deploymentsIn, hasForwardTroops, homeTroops, releaseDeployments } from 
  *    `autoSurrenderAfter` cedimenti;
  *  - l'annessione (`annex`) azzera del tutto il paese annesso: forze, testate, contingenti e
  *    guerre in cui combatteva.
+ *
+ * ◇ Con `rules.front` la guerra ha un fronte, un obiettivo e rifornimenti (vedi `Rules.front`); con
+ * `rules.occupation` chi è annesso può tornare libero (occupation.ts), e lo si può liberare con
+ * un'invasione: allora chi difende il teatro è l'occupante.
  */
 const ROW_LIMITS = [0.86, 0.72, 0.58, 0.44, 0.3, 0.16, 0.02, 0.01, 0.005, 0.0025, 0.0012, 0.0006, 0.0003,
   0.00015, 8e-5, 4e-5, 2e-5, 1e-5, 5e-6, 2.5e-6];
@@ -49,7 +54,9 @@ export function warsOf(w: WorldState, i: number): War[] {
 export function canInvade(w: WorldState, rules: Rules, a: number, t: number, day = Infinity): boolean {
   const A = w.countries[a]!;
   const T = w.countries[t]!;
-  if (a === t || !A.econPower || !T.econPower || A.troops < 1) return false;
+  if (a === t || !A.econPower || A.troops < 1) return false;
+  // ◇ un paese occupato si può liberare
+  if (!T.econPower && (occupationOf(w, t)?.occupier ?? a) === a) return false;
   // chi già combatte contro il bersaglio non apre un secondo fronte contro di lui
   if (w.wars.some((war) => war.theater === t && war.sides[0].countries.includes(a))) return false;
   return (w.neighbours[a] ?? []).includes(t) || hasForwardTroops(w, a, t, day) || A.milShare >= rules.war.projectionShare;
@@ -109,11 +116,18 @@ function join(w: WorldState, side: WarSide, i: number, troops: number): void {
   side.population += c.population;
 }
 
+/** ◇ `i` si unisce agli attaccanti con una quota dell'esercito in patria (le coalizioni della storia). */
+export function joinAttack(w: WorldState, war: War, i: number, share: number): void {
+  if (war.theater === i || war.sides.some((s) => s.countries.includes(i))) return;
+  const troops = homeTroops(w, i) * share;
+  if (troops >= 100) join(w, war.sides[0], i, troops);
+}
+
 /**
  * Apre una guerra: `a` invade `t`. Se `t` è già teatro di una guerra, `a` si unisce agli
  * attaccanti e restituisce quella guerra.
  */
-export function startWar(w: WorldState, rules: Rules, a: number, t: number, day = 0): War {
+export function startWar(w: WorldState, rules: Rules, a: number, t: number, day = 0, aim?: WarAim): War {
   const A = w.countries[a]!;
   const T = w.countries[t]!;
   const existing = w.wars.find((x) => x.theater === t);
@@ -128,23 +142,26 @@ export function startWar(w: WorldState, rules: Rules, a: number, t: number, day 
     A.ambition = Math.min(6, A.ambition + 2);
   }
   const id = w.wars.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+  const occupier = T.econPower ? undefined : occupationOf(w, t)?.occupier;
   const attackers = [a];
   const attackTroops = [invasionTroops(w, rules, a, t, day)];
-  const defenders = [t];
-  const defendTroops = [homeTroops(w, t)];
+  const defenders = [occupier ?? t];
+  // ◇ chi occupa un paese lo difende con metà dell'esercito, un quinto se è lontano
+  const defendTroops = [occupier === undefined ? homeTroops(w, t) : homeTroops(w, occupier) * ((w.neighbours[occupier] ?? []).includes(t) ? 0.5 : 0.2)];
+  const D = w.countries[defenders[0]!]!;
   const zone = new Set([t, ...(w.neighbours[t] ?? [])]);
   const inZone = new Map<number, number>();
   for (const d of w.deployments) {
-    if (!zone.has(d.location) || d.arrive > day || d.owner === a || d.owner === t) continue;
+    if (!zone.has(d.location) || d.arrive > day || d.owner === a || d.owner === defenders[0]) continue;
     inZone.set(d.owner, (inZone.get(d.owner) ?? 0) + d.troops);
   }
-  const leader = teamLeader(w, T.team);
+  const leader = teamLeader(w, D.team);
   for (const [owner, troops] of inZone) {
     const O = w.countries[owner]!;
     const guestInTheater = deploymentsIn(w, t, day).some((d) => d.owner === owner);
     // ◇ con le alleanze un contingente in un paese vicino non trascina in guerra un semplice compagno di squadra
     const bound = (i: number) => !w.alliances || guestInTheater || allied(w, owner, i);
-    if (owner === leader || (O.team && O.team === T.team && troops >= 1000 && bound(t)) || (guestInTheater && !(O.team && O.team === A.team))) {
+    if (owner === leader || (O.team && O.team === D.team && troops >= 1000 && bound(defenders[0]!)) || (guestInTheater && !(O.team && O.team === A.team))) {
       defenders.push(owner);
       defendTroops.push(troops);
     } else if (O.team && O.team === A.team && troops >= 1000 && bound(a)) {
@@ -155,6 +172,8 @@ export function startWar(w: WorldState, rules: Rules, a: number, t: number, day 
   const war: War = {
     id, theater: t, start: day,
     sides: [makeSide(w, attackers, attackTroops, false), makeSide(w, defenders, defendTroops, true)],
+    ...(rules.front.enabled ? { front: rules.front.start, track: [rules.front.start], supply: 1 } : {}),
+    ...(occupier !== undefined ? { aim: "liberation" as const } : aim ? { aim } : {}),
   };
   w.wars.push(war);
   return war;
@@ -216,6 +235,114 @@ function applyLosses(w: WorldState, war: War, side: WarSide, civiliansOn: number
   }
 }
 
+/**
+ * ◇ Obiettivo di un'invasione dell'IA: i più ambiziosi e chi attacca un paese molto più piccolo lo
+ * vogliono tutto, le democrazie un governo diverso, gli altri una parte del territorio.
+ */
+export function chooseAim(w: WorldState, rules: Rules, a: number, t: number): WarAim {
+  const A = w.countries[a]!;
+  const T = w.countries[t]!;
+  if (!T.econPower) return "liberation";
+  if (A.ethic >= 4 && rules.ai.democraticPeace.includes(A.ideology)) return "regime";
+  return A.ambition >= 5 || T.population < 0.35 * A.population ? "conquest" : "territory";
+}
+
+/** ◇ Soldati che `i` ha ancora in patria e non impegnati in nessuna guerra. */
+export function spareTroops(w: WorldState, i: number): number {
+  const busy = w.wars.reduce((s, war) => s + war.sides.reduce((x, side) => {
+    const k = side.countries.indexOf(i);
+    return x + (k >= 0 ? side.contributions[k]! : 0);
+  }, 0), 0);
+  return Math.max(0, homeTroops(w, i) * 0.95 - busy);
+}
+
+/** ◇ Riserve e reclute del paese che guida ogni lato arrivano al fronte. */
+function feedFront(w: WorldState, rules: Rules, war: War): void {
+  const F = rules.front;
+  war.drafted ??= [0, 0];
+  for (const k of [0, 1] as const) {
+    const side = war.sides[k];
+    const i = side.countries[0];
+    if (i === undefined || side.troops < 1) continue;            // un esercito in rotta non riceve più nessuno
+    const C = w.countries[i]!;
+    const home = i === war.theater || (w.neighbours[war.theater] ?? []).includes(i);
+    const perSoldier = side.force ? side.spending / side.force : 0;
+    // oltremare le riserve partono solo per ordine (l'invio di rinforzi)
+    const flow = home ? spareTroops(w, i) * F.reserveFlow : 0;
+    const rate = i === war.theater ? F.conscription[1] : F.conscription[0];
+    const draft = home ? Math.max(0, Math.min(C.population * rate, C.population * F.conscriptionCap - war.drafted[k])) : 0;
+    war.drafted[k] += draft;
+    C.troops += draft;
+    side.contributions[0]! += flow + draft;
+    side.troops += flow + draft;
+    side.force += draft;
+    side.spending += draft * perSoldier * F.equipment;
+    side.reserves = Math.max(0, side.force - side.troops);
+  }
+}
+
+/** ◇ Rifornimenti di chi attacca: calano con la distanza dal confine, meno se la popolazione è dalla sua parte. */
+export function supplyOf(w: WorldState, rules: Rules, war: War): number {
+  const near = (w.neighbours[war.theater] ?? []).includes(war.sides[0].countries[0]!);
+  const k = near ? rules.front.supplyNear : rules.front.supplyFar;
+  return 1 - (k * (war.front ?? 0)) / 100 * (war.aim === "liberation" ? 0.4 : 1);
+}
+
+/** ◇ Il fronte si sposta con il logaritmo del rapporto di potenza, diviso per la grandezza del paese. */
+function moveFront(w: WorldState, rules: Rules, rng: Rng, war: War, pa: number, pd: number): void {
+  const F = rules.front;
+  const L = Math.log((pa + 1e-9) / (pd + 1e-9));
+  const people = Math.max(w.countries[war.theater]!.population, occupationOf(w, war.theater)?.keep.population ?? 0);
+  const size = clamp((people / 1e7) ** F.sizeExponent, 0.5, 2.5);
+  const move = clamp(F.speed * Math.sign(L) * Math.abs(L) ** F.exponent, -F.maxDaily, F.maxDaily) / size + (rng.next() * 2 - 1) * F.noise;
+  war.front = clamp(war.front! + move, 0, 100);
+}
+
+/** ◇ Fine di un campione del fronte: true se una guerra ferma arriva alla tregua. */
+export function sampleFront(rules: Rules, rng: Rng, war: War): boolean {
+  if (war.front === undefined) return false;
+  const F = rules.front;
+  const track = war.track ??= [];
+  track.push(Math.round(war.front * 10) / 10);
+  if (track.length > 60) track.shift();
+  const last = track.slice(-F.stallSamples - 1);
+  if (last.length <= F.stallSamples || Math.max(...last) - Math.min(...last) >= F.stallMove) return false;
+  return rng.next() < F.truceChance;
+}
+
+/** ◇ Quota del paese che chi attacca tiene se la guerra si ferma adesso. */
+export const cededShare = (rules: Rules, war: War): number =>
+  war.front === undefined || war.aim === "liberation" || war.front < rules.front.cessionMin ? 0 : (rules.front.cession * war.front) / 100;
+
+/** ◇ `t` cede a `a` una quota di economia, abitanti e petrolio. */
+export function cede(w: WorldState, a: number, t: number, share: number): void {
+  const A = w.countries[a]!;
+  const T = w.countries[t]!;
+  for (const k of ["econPower", "population"] as const) {
+    const x = T[k] * share;
+    T[k] -= x;
+    A[k] += x;
+  }
+  if (T.oil) { A.oil = (A.oil ?? 0) + T.oil * share; T.oil *= 1 - share; }
+}
+
+/** ◇ Chi vince mette al governo i suoi: il paese resta indipendente, nella sua orbita. */
+export function installRegime(w: WorldState, a: number, t: number): void {
+  const A = w.countries[a]!;
+  const T = w.countries[t]!;
+  T.ideology = A.ideology;
+  T.ethic = clamp((A.ethic + T.ethic) / 2, 1, 6);
+  T.ambition = Math.max(1, T.ambition - 2);
+  T.team = A.team;
+  T.ler = 0.4;
+  T.outcry = Math.min(100, T.outcry + 20);
+  if (w.alliances) for (const x of w.alliances) if (x.members.includes(t) && !x.members.includes(a) && x.leader !== t) {
+    const k = x.members.indexOf(t);
+    x.members.splice(k, 1);
+    x.ideologies.splice(k, 1);
+  }
+}
+
 export type WarResult = { war: War; loser: 0 | 1 } | null;
 
 /** Un tick di guerra. Restituisce il lato che si arrende, se c'è. */
@@ -225,7 +352,12 @@ export function warTick(w: WorldState, rules: Rules, rng: Rng, war: War): 0 | 1 
   const qa = att.force ? att.spending / att.force : 0.001;
   const qd = (def.force ? def.spending / def.force : 0.001) || 0.0001;
   const power = (s: WarSide, q: number) => s.ler * (s.ambition / 20) * (q * s.troops) * (1 - (s.repression - 1) / 20);
-  const pa = power(att, qa);
+  const onFront = rules.front.enabled && war.front !== undefined;
+  if (onFront) {
+    feedFront(w, rules, war);
+    war.supply = supplyOf(w, rules, war);
+  }
+  const pa = power(att, qa) * (onFront ? war.supply! : 1);
   const pd = power(def, qd) * 0.7 * (qd / (qa || 0.0001));
   // 0,01 di LER passa a caso da un lato all'altro
   if (rng.int(1, 2) === 1) { att.ler += 0.01; def.ler -= 0.01; } else { att.ler -= 0.01; def.ler += 0.01; }
@@ -280,6 +412,16 @@ export function warTick(w: WorldState, rules: Rules, rng: Rng, war: War): 0 | 1 
   const theater = w.countries[war.theater]!;
   theater.econPower *= def.strength < 50 ? 0.98 : 0.9967;
 
+  if (onFront) {
+    // ◇ decide il fronte: respinto, obiettivo raggiunto, o un lato che cede di schianto
+    const push = (s: WarSide, q: number) => power(s, q ** rules.front.quality);
+    moveFront(w, rules, rng, war, push(att, qa) * war.supply!, push(def, qd));
+    const f = war.front!;
+    const breaks = (s: WarSide) => s.strength < 60 && rng.int(1, 100) > s.strength + 2;
+    if (att.troops < 1 || att.force < 1 || f <= 0 || (f < 100 - rules.front.collapse && breaks(att))) return 0;
+    if (def.troops < 1 || def.force < 1 || f >= rules.front.aims[war.aim ?? "conquest"] || (f >= rules.front.collapse && breaks(def))) return 1;
+    return null;
+  }
   // resa: prima chi attacca, poi chi difende (◇ l'ordine)
   for (const side of [0, 1] as const) {
     const s = war.sides[side];
@@ -294,7 +436,7 @@ export function warTick(w: WorldState, rules: Rules, rng: Rng, war: War): 0 | 1 
  * stato a sua volta annesso: allora (◇) è una pace. Le altre guerre che l'annessione chiude
  * finiscono in `ended`.
  */
-export function endWar(w: WorldState, war: War, loser: 0 | 1 | null, ended: War[] = []): Deployment[] {
+export function endWar(w: WorldState, war: War, loser: 0 | 1 | null, ended: War[] = [], rules?: Rules, day = 0): Deployment[] {
   if (loser === 1 && !w.countries[war.sides[0].countries[0]!]?.econPower) loser = null;
   const winners = loser === null ? [] : war.sides[1 - loser]!.countries;
   const losers = loser === null ? [] : war.sides[loser]!.countries;
@@ -302,7 +444,18 @@ export function endWar(w: WorldState, war: War, loser: 0 | 1 | null, ended: War[
   const surrendered = releaseDeployments(w, [war.theater, ...(w.neighbours[war.theater] ?? [])],
     [...war.sides[0].countries, ...war.sides[1].countries], losers);
   w.wars = w.wars.filter((x) => x !== war);
-  if (loser === 1) surrendered.push(...annex(w, war.sides[0].countries[0]!, war.theater, ended));
+  // ◇ le reclute della guerra tornano quasi tutte a casa
+  war.drafted?.forEach((n, k) => {
+    const c = w.countries[war.sides[k as 0 | 1].countries[0] ?? -1];
+    if (c) c.troops = Math.max(c.troops * 0.5, c.troops - 0.8 * n);
+  });
+  if (loser === 1) {
+    const a = war.sides[0].countries[0]!;
+    if (war.aim === "territory" && rules) cede(w, a, war.theater, cededShare(rules, war));
+    else if (war.aim === "regime") installRegime(w, a, war.theater);
+    else if (war.aim === "liberation" && rules) liberate(w, rules, war.theater, day);
+    else surrendered.push(...annex(w, a, war.theater, ended, rules, day));
+  }
   for (const i of [...war.sides[0].countries, ...war.sides[1].countries]) {
     const c = w.countries[i]!;
     if (losers.includes(i)) c.ler = Math.max(0, c.ler - 0.1);
@@ -323,9 +476,20 @@ export function endWar(w: WorldState, war: War, loser: 0 | 1 | null, ended: War[
  * suo suolo tornano a casa; esce da ogni altra guerra, e quelle rimaste senza attaccanti
  * finiscono in pace (in `ended`). Restituisce i contingenti arresi.
  */
-export function annex(w: WorldState, conqueror: number, t: number, ended: War[] = []): Deployment[] {
+export function annex(w: WorldState, conqueror: number, t: number, ended: War[] = [], rules?: Rules, day = 0): Deployment[] {
   const C = w.countries[conqueror]!;
   const T = w.countries[t]!;
+  if (w.occupations && rules?.occupation.enabled) {
+    // ◇ i paesi che `t` occupava tornano liberi, e `t` potrà tornarlo
+    for (const o of occupiedBy(w, t)) liberate(w, rules, o.country, day);
+    w.occupations.push({
+      country: t, occupier: conqueror, since: day, resistance: rules.occupation.start,
+      keep: {
+        econPower: T.econPower, milSpend: T.milSpend, population: T.population, troops: T.troops,
+        ideology: T.ideology, ethic: T.ethic, ambition: T.ambition, oil: T.oil ?? 0,
+      },
+    });
+  }
   C.econPower += T.econPower;
   C.milSpend += T.milSpend;
   C.population += T.population;
@@ -351,8 +515,8 @@ export function annex(w: WorldState, conqueror: number, t: number, ended: War[] 
       side.countries.splice(k, 1);
       side.contributions.splice(k, 1);
     }
-    if (!other.sides[0].countries.length) {
-      endWar(w, other, null, ended);
+    if (!other.sides[0].countries.length || !other.sides[1].countries.length) {
+      endWar(w, other, null, ended, rules, day);
       ended.push(other);
     }
   }
@@ -389,5 +553,9 @@ export function peaceThreshold(w: WorldState, rules: Rules, a: number, war: War,
   const other = war.sides[0].countries.includes(a) ? war.sides[1].countries[0]! : war.sides[0].countries[0]!;
   const rel = relationLevel(w, rules, a, other, roll);
   const weakest = Math.min(war.sides[0].strength, war.sides[1].strength);
-  return Math.min(100 * A.ler, 10 + 10 * rel + (100 - weakest) / 2);
+  // ◇ una guerra ferma da mesi, o che ha già preso quello che voleva, si chiude più volentieri
+  const track = war.track ?? [];
+  const last = track.slice(-3);
+  const stall = rules.front.enabled && last.length === 3 ? Math.max(0, 25 - 2 * (Math.max(...last) - Math.min(...last))) : 0;
+  return Math.min(100 * A.ler, 10 + 10 * rel + (100 - weakest) / 2 + stall);
 }

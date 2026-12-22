@@ -1,9 +1,11 @@
 import { Rng } from "./rng.js";
 import type { Difficulty, Rules } from "./rules.js";
-import type { WorldState } from "./types.js";
+import type { War, WarAim, WorldState } from "./types.js";
 import { ACTIONS, actionRefusal, performAction, type ActionOutcome, type ActionRefusal } from "./systems/actions.js";
 import { planAiTurn } from "./systems/ai.js";
-import { endWar, mobilize, peaceThreshold, reinforce, startWar, warOf, warTick } from "./systems/war.js";
+import { joinAttack, cede, cededShare, chooseAim, endWar, mobilize, peaceThreshold, reinforce, sampleFront, spareTroops, startWar, warOf, warTick } from "./systems/war.js";
+import { addTruce, armResistance, liberate, monthlyOccupations, occupationOf } from "./systems/occupation.js";
+import { applyEffect, holds, indexOf, pickOutcome, planHistory, type Effect, type HistoryEvent, type HistoryHost, type HistoryState } from "./systems/history.js";
 import { defaultContingent, deployTroops, growDeployments, hasForwardTroops } from "./systems/troops.js";
 import { allied, relationLevel } from "./systems/relation.js";
 import { DISASTER_TYPES, strikeDisaster } from "./systems/disasters.js";
@@ -81,7 +83,11 @@ export interface Report {
     | "electionWon" | "electionLost" | "termsCompleted"
     | "troopsApproaching" | "troopsDeployed" | "troopsIncreased" | "deployRefused" | "warJoined" | "troopsSurrendered"
     | "mobilization" | "surrenderDemandRefused" | "disaster" | "agendaComplete" | "popularityDanger" | "alliesLeft"
-    | "allianceInvoked" | "allianceAnswer" | "allianceLeft" | "allianceEnded" | "oilShock" | "oilCalm" | "refugees";
+    | "allianceInvoked" | "allianceAnswer" | "allianceLeft" | "allianceEnded" | "oilShock" | "oilCalm" | "refugees"
+    | "ceasefire" | "warTerritory" | "warRegime" | "liberated" | "withdrawalRefused" | "reinforcements" | "ceasefireRefused" | "history";
+  /** ◇ Evento storico e suo esito (`rules.history`). */
+  event?: string;
+  branch?: string;
   /** ◇ Alleanza di cui parla la notizia (id delle regole di generazione). */
   alliance?: string;
   /** Indice in REACTIONS della reazione del giocatore. */
@@ -132,7 +138,12 @@ export type PendingChoice =
    * ◇ Difesa collettiva: `actor` ha invaso `target`, che il giocatore deve difendere secondo
    * `alliance`. Si risponde con `decideAlliance`. Compare solo con l'opzione `alliances`.
    */
-  | { kind: "alliance"; actor: number; target: number; alliance: string };
+  | { kind: "alliance"; actor: number; target: number; alliance: string }
+  /** ◇ Un evento storico che il giocatore può cambiare: si risponde con `decideHistory`. */
+  | { kind: "history"; event: string };
+
+/** ◇ Obiettivi che il giocatore può dare a un'invasione (`act(21, bersaglio, k + 1)`; 0: conquista). */
+export const WAR_AIMS = ["territory", "regime", "conquest"] as const satisfies readonly WarAim[];
 
 /** ◇ Risposte alla chiamata di un alleato: truppe al fronte, solo sanzioni, nessun aiuto. */
 export const ALLIANCE_CHOICES = ["honor", "support", "refuse"] as const;
@@ -218,6 +229,8 @@ export interface SimulationOptions {
   difficulty?: Difficulty;
   /** ◇ Sceneggiatura storica da applicare all'avvio (guerre in corso ed eventi in coda). */
   script?: Script | null;
+  /** ◇ Storia con condizioni (`rules.history`): gli eventi storici dopo l'inizio della partita. */
+  history?: boolean;
   /** ◇ Agenda presidenziale: obiettivi per mandato, punteggio e vittoria (`rules.agenda`). */
   agenda?: boolean;
   /** ◇ Tick di guerra settimanale, come nell'originale fuori dalla Sala della guerra. Predefinito: giornaliero. */
@@ -259,6 +272,7 @@ export interface SimulationSnapshot {
   recent?: RecentAction[];
   threats?: Threat[];
   strikes?: Strike[];
+  history?: Record<string, HistoryState> | null;
 }
 
 /** ◇ Una minaccia del giocatore, e un attacco nucleare che lo riguarda, con il giorno. */
@@ -324,6 +338,8 @@ export class Simulation {
   /** ◇ Minacce recenti del giocatore e attacchi nucleari in cui è coinvolto. */
   private threats: Threat[] = [];
   private strikes: Strike[] = [];
+  /** ◇ Eventi storici in programma e avvenuti, o null se la storia scritta è spenta. */
+  history: Record<string, HistoryState> | null = null;
 
   constructor(o: SimulationOptions) {
     this.world = o.world;
@@ -349,6 +365,7 @@ export class Simulation {
       shiftPeace(this.world, this.rules.difficulty[o.difficulty].peaceShift);
     }
     if (o.script) this.applyScript(o.script);
+    if (o.history) this.startHistory();
     this.yearOpen = openYear(this.world, this.rules, this.player, this.budget?.popularity ?? 0, this.day);
     if (o.agenda && this.budget) this.agenda = startAgenda(this.agendaContext(), this.rng);
   }
@@ -362,6 +379,86 @@ export class Simulation {
     for (const war of wars) this.report({ key: "warStarted", actor: war.sides[0].countries[0]!, country: war.theater });
     this.queue.push(...events);
     return events.length;
+  }
+
+  /** ◇ Mette in programma gli eventi storici da oggi in poi (anche in una partita già cominciata). */
+  startHistory(): void {
+    if (this.rules.history.enabled) this.history = planHistory(this.rules.history.events, this.rng, this.day);
+  }
+
+  /** ◇ L'evento storico su cui il giocatore deve decidere, o undefined. */
+  pendingHistory(): HistoryEvent | undefined {
+    const p = this.pending;
+    return p?.kind === "history" ? this.rules.history.events.find((e) => e.id === p.event) : undefined;
+  }
+
+  /** ◇ Gli eventi di oggi le cui condizioni valgono; quelli in ritardo oltre la loro finestra si perdono. */
+  private historyCheck(): void {
+    if (!this.history) return;
+    for (const e of this.rules.history.events) {
+      const s = this.history[e.id];
+      if (!s || s.branch !== undefined || s.day > this.day) continue;
+      if (this.day > s.day + (e.window ?? 120)) { delete this.history[e.id]; continue; }
+      if (!e.when.every((c) => holds(this.world, this.history!, c))) continue;
+      const mine = this.interactive && e.choices.length > 1 && this.world.countries[this.player]!.key === "US";
+      if (mine) { this.pending = { kind: "history", event: e.id }; return; }
+      this.runHistory(e, e.auto);
+      if (this.pending || this.gameOver) return;
+    }
+  }
+
+  /** ◇ Risponde a un evento storico; false se il capitale politico non basta. */
+  decideHistory(k: number): boolean {
+    const e = this.pendingHistory();
+    const choice = e?.choices[k];
+    if (!e || !choice) return false;
+    const cost = this.rules.capital.enabled ? choice.cost ?? 0 : 0;
+    if (cost > this.capital) return false;
+    this.capital -= cost;
+    this.pending = null;
+    this.runHistory(e, k);
+    this.continueDay();
+    return true;
+  }
+
+  private runHistory(e: HistoryEvent, k: number): void {
+    const branch = pickOutcome(this.world, this.history!, this.rng, e.choices[k]!);
+    this.history![e.id] = { day: this.day, branch };
+    const country = e.country !== undefined ? indexOf(this.world, e.country) : -1;
+    this.report({ key: "history", event: e.id, branch, ...(country >= 0 ? { country } : {}) });
+    for (const x of e.effects[branch] ?? []) applyEffect(this.world, this.rules, x as Effect, this.day, this.historyHost);
+  }
+
+  private historyHost: HistoryHost = {
+    popularity: (d) => this.popularity(d, "crises"),
+    capital: (d) => { this.capital = Math.min(this.rules.capital.max, Math.max(0, this.capital + d)); },
+    debt: (share) => { if (this.budget) this.budget.debt -= share * this.world.countries[this.player]!.econPower * 1e5; },
+    war: (a, t, aim, spending, allies, front) => {
+      if (this.world.countries[t]!.econPower <= 0 && !occupationOf(this.world, t)) return;
+      const war = this.openWar(a, t, aim);
+      for (const i of allies ?? []) joinAttack(this.world, war, i, 0.25);
+      if (front !== undefined && war.front !== undefined) war.front = front;
+      spending?.forEach((f, k) => { war.sides[k as 0 | 1].spending *= f; });
+    },
+    regime: (country) => {
+      this.report({ key: "regimeChange", country });
+      forgetRegime(this.world, this.rules, country);
+    },
+    // via dalla coda attacchi chirurgici, invasioni, e gli avvisi che li annunciano
+    calm: (i) => {
+      this.queue = this.queue.filter((e) => !("actor" in e && e.actor === i
+        && (e.kind === "news" || ((e.kind === "action" || e.kind === "cia") && (e.code === 20 || e.code === 21)))));
+    },
+    schedule: (id, days) => { this.history![id] = { day: this.day + days }; },
+  };
+
+  /** Comincia una guerra, con la notizia e la chiamata degli alleati. */
+  private openWar(actor: number, target: number, aim: WarAim): War {
+    const running = this.world.wars.length;
+    const war = startWar(this.world, this.rules, actor, target, this.day, aim);
+    this.report({ key: "warStarted", actor, country: target });
+    if (this.world.wars.length > running && war.aim !== "liberation") this.callToArms(war, actor);
+    return war;
   }
 
   /** Lo stato della partita che serve all'agenda. */
@@ -509,10 +606,17 @@ export class Simulation {
     // ◇ i rinforzi alleati partiti per una guerra già finita tornano indietro
     const w = this.world;
     w.deployments = w.deployments.filter((d) => !d.relief || w.wars.some((x) => x.theater === d.location));
+    const F = this.rules.front;
     for (const war of [...this.world.wars]) {
       if (!this.world.wars.includes(war)) continue;          // chiusa da un'annessione in questo giro
       for (const j of reinforce(this.world, war, this.day)) this.report({ key: "warJoined", actor: j, country: war.theater });
       const loser = warTick(this.world, this.rules, this.rng, war);
+      // ◇ un campione del fronte al mese; una guerra ferma può arrivare alla tregua
+      if (loser === null && war.front !== undefined && (this.day - war.start) % F.sampleDays < this.warTickDays && sampleFront(this.rules, this.rng, war)
+        && !war.sides.some((s) => s.countries[0] === this.player)) {
+        this.truce(war);
+        continue;
+      }
       if (loser === null) {
         // chi sta perdendo e ha l'atomica può usarla, entro poche ore (mai il giocatore da solo)
         const esc = warEscalation(this.world, this.rng, war, this.player);
@@ -520,7 +624,10 @@ export class Simulation {
         continue;
       }
       // ◇ chi aspetta i rinforzi degli alleati resiste finché non sono arrivati tutti
-      if (loser === 1 && w.deployments.some((d) => d.relief && d.location === war.theater)) continue;
+      if (loser === 1 && w.deployments.some((d) => d.relief && d.location === war.theater && !war.sides[0].countries.includes(d.owner))) {
+        if (war.front !== undefined) war.front = Math.min(war.front, 95);
+        continue;
+      }
       // se cede la difesa degli Stati Uniti decide il giocatore (resa o mobilitazione), finché
       // (◇) non si arrende da solo dopo troppi cedimenti
       if (loser === 1 && war.theater === this.player && this.interactive) {
@@ -543,7 +650,13 @@ export class Simulation {
     const attacker = war.sides[0].countries[0]!;
     // un attaccante già annesso non vince: la guerra finisce senza annessione (◇)
     const won = loser === 1 && this.world.countries[attacker]!.econPower > 0;
-    this.report({ key: won ? "warWon" : "warRepelled", actor: attacker, country: war.theater });
+    const aim = war.aim ?? "conquest";
+    const news = aim === "territory" ? "warTerritory" : aim === "regime" ? "warRegime" : aim === "liberation" ? "liberated" : "warWon";
+    this.report({
+      key: won ? news : "warRepelled", actor: attacker, country: war.theater,
+      ...(won && aim === "territory" ? { value: Math.round(100 * cededShare(this.rules, war)) } : {}),
+    });
+    if (won && aim === "liberation") this.tally.warsEnded += 1;
     // la vittoria porta 10 punti di popolarità (FUN_5db5_3cd2); la sconfitta li toglie (◇)
     // ◇ chi ha combattuto accanto al paese difeso lascia un buon ricordo
     if (loser === 0) for (const i of war.sides[1].countries) if (i !== war.theater) this.recall(war.theater, i, "fought");
@@ -556,10 +669,22 @@ export class Simulation {
       } else this.tally.warsWon += 1;
     }
     const ended: import("./types.js").War[] = [];
-    for (const d of endWar(this.world, war, won ? 1 : loser === 1 ? null : loser, ended)) {
+    for (const d of endWar(this.world, war, won ? 1 : loser === 1 ? null : loser, ended, this.rules, this.day)) {
       this.report({ key: "troopsSurrendered", actor: d.owner, country: d.location });
     }
     for (const x of ended) this.report({ key: "warRepelled", actor: war.theater, country: x.theater });
+    const w = this.world;
+    if (war.front !== undefined) {
+      const other = war.sides[1].countries[0] ?? war.theater;
+      if (w.countries[other]!.econPower > 0 && w.countries[attacker]!.econPower > 0) addTruce(w, attacker, other, this.day + Math.round(this.rules.front.truceDays / 2));
+      if (won && aim === "liberation") {
+        for (const i of war.sides[0].countries) this.recall(war.theater, i, "saved");
+        if (this.player === attacker) this.popularity(5, "wars");
+      } else if (won && aim === "regime") {
+        forgetRegime(w, this.rules, war.theater);
+        this.recall(war.theater, attacker, "accepted");
+      }
+    }
     // il paese del giocatore annesso: fine della presidenza
     if (this.player >= 0 && !this.world.countries[this.player]!.econPower) this.endGame("playerConquered");
   }
@@ -578,11 +703,14 @@ export class Simulation {
     const w = this.world;
     const war = w.wars.find((x) => x.id === p.war);
     if (war) {
+      // ◇ chi non si arrende riprende un po' di terreno, il tempo di riorganizzarsi
+      if (choice !== "surrender" && war.front !== undefined) war.front = Math.min(war.front, 90);
       if (choice === "surrender") this.finishWar(war, 1);
       else if (choice === "demand") {
         if (this.rng.int(1, 100) < peaceThreshold(w, this.rules, this.player, war, this.rng.int(0, 3))) {
           this.report({ key: "peaceNegotiated", actor: this.player, country: war.theater });
-          endWar(w, war, null);
+          if (war.front !== undefined) this.truce(war);
+          else endWar(w, war, null);
         } else {
           war.refusals = (war.refusals ?? 0) + 1;
           this.report({ key: "surrenderDemandRefused", actor: p.actor, country: this.player });
@@ -593,6 +721,76 @@ export class Simulation {
       }
     }
     if (!this.gameOver) this.continueDay();
+  }
+
+  /** ◇ Tregua: chi attacca tiene la parte che ha preso, e i due non si combattono per qualche anno. */
+  private truce(war: War): void {
+    const w = this.world;
+    const attacker = war.sides[0].countries[0]!;
+    const share = cededShare(this.rules, war);
+    const other = war.sides[1].countries[0] ?? war.theater;
+    if (share) cede(w, attacker, war.theater, share);
+    this.report({ key: "ceasefire", actor: attacker, country: war.theater, value: Math.round(100 * share) });
+    endWar(w, war, null, [], this.rules, this.day);
+    if (this.rules.front.enabled) addTruce(w, attacker, other, this.day + this.rules.front.truceDays);
+  }
+
+  private playerWar(id: number): { war: War; side: 0 | 1 } | undefined {
+    const war = this.world.wars.find((x) => x.id === id);
+    const side = war?.sides.findIndex((s) => s.countries.includes(this.player)) ?? -1;
+    return war && side >= 0 ? { war, side: side as 0 | 1 } : undefined;
+  }
+
+  /** ◇ Probabilità che l'avversario accetti oggi una tregua in una guerra del giocatore (0–100), o null. */
+  truceChance(id: number): number | null {
+    const p = this.playerWar(id);
+    if (!p || !this.rules.front.enabled) return null;
+    const f = p.war.front ?? 50;
+    // chi sta vincendo tratta meno volentieri
+    const theirs = p.side === 0 ? 100 - f : f;
+    return Math.round(Math.min(95, Math.max(2, peaceThreshold(this.world, this.rules, this.player, p.war) + (50 - theirs) * 0.8)));
+  }
+
+  /** ◇ Offerta di tregua e invio di rinforzi: perché non si può, o null. */
+  warOrderRefusal(id: number, order: "truce" | "reinforce"): "noWar" | "noCapital" | "tooSoon" | "noTroops" | "inactive" | null {
+    if (this.pending || this.gameOver) return "inactive";
+    const p = this.playerWar(id);
+    const F = this.rules.front;
+    if (!p || !F.enabled) return "noWar";
+    if (order === "truce" && p.war.lastOffer !== undefined && this.day - p.war.lastOffer < F.offerDays) return "tooSoon";
+    if (order === "reinforce" && spareTroops(this.world, this.player) * F.reinforceShare < 1000) return "noTroops";
+    if (this.rules.capital.enabled && this.capital < (order === "truce" ? F.offerCost : F.reinforceCost)) return "noCapital";
+    return null;
+  }
+
+  /** ◇ Il giocatore offre una tregua: accettata, il fronte diventa il nuovo confine. */
+  offerTruce(id: number): boolean | null {
+    if (this.warOrderRefusal(id, "truce")) return null;
+    const { war, side } = this.playerWar(id)!;
+    const chance = this.truceChance(id)!;
+    if (this.rules.capital.enabled) this.capital -= this.rules.front.offerCost;
+    war.lastOffer = this.day;
+    if (this.rng.int(1, 100) > chance) {
+      this.report({ key: "ceasefireRefused", actor: war.sides[1 - side]!.countries[0]!, country: war.theater });
+      return false;
+    }
+    this.truce(war);
+    return true;
+  }
+
+  /** ◇ Il giocatore manda al fronte una parte dell'esercito rimasto in patria; restituisce i soldati. */
+  sendReinforcements(id: number): number {
+    if (this.warOrderRefusal(id, "reinforce")) return 0;
+    const { war } = this.playerWar(id)!;
+    const w = this.world;
+    const F = this.rules.front;
+    const troops = Math.round(spareTroops(w, this.player) * F.reinforceShare);
+    if (this.rules.capital.enabled) this.capital -= F.reinforceCost;
+    const near = war.theater === this.player || (w.neighbours[war.theater] ?? []).includes(this.player);
+    const days = near ? this.rng.int(1, 3) : this.rng.int(5, 12);
+    w.deployments.push({ owner: this.player, location: war.theater, troops, initial: troops, sent: this.day, arrive: this.day + days, relief: true });
+    this.report({ key: "reinforcements", actor: this.player, country: war.theater, value: troops });
+    return troops;
   }
 
   /** I due paesi combattono su lati opposti della stessa guerra? */
@@ -669,6 +867,12 @@ export class Simulation {
     const w = this.world;
     if (!w.memory) return;
     const delta = actionMemory(this.rules, code, success);
+    // ◇ chi libera un paese occupato colpisce l'occupante, non il paese
+    if (!w.countries[target]!.econPower) {
+      const o = occupationOf(w, target);
+      if (o && code === 21) this.feel(o.occupier, actor, delta, "action", code);
+      return;
+    }
     this.feel(target, actor, delta, "action", code);
     if (delta > -10) return;
     w.countries.forEach((c, i) => {
@@ -734,10 +938,7 @@ export class Simulation {
   private perform(actor: number, target: number, code: number, funding: number, odds: number, answer: boolean): ActionOutcome {
     const w = this.world;
     if (code === 21) {
-      const running = w.wars.length;
-      const war = startWar(w, this.rules, actor, target, this.day);
-      this.report({ key: "warStarted", actor, country: target });
-      if (w.wars.length > running) this.callToArms(war, actor);
+      this.openWar(actor, target, actor === this.player ? WAR_AIMS[funding - 1] ?? "conquest" : chooseAim(w, this.rules, actor, target));
       return { code, actor, target, threshold: null, roll: null, success: true };
     }
     if (code === 25) {
@@ -761,16 +962,55 @@ export class Simulation {
       if (target !== this.player) for (const [c, d] of strike.retaliation) this.queueAction(target, actor, c, d);
       return { code, actor, target, threshold: null, roll: null, success: true };
     }
+    const held = w.countries[target]!.econPower ? undefined : occupationOf(w, target);
+    if (held) return this.occupiedAction(held, actor, code, odds);
     const out = performAction(w, this.rules, this.rng, actor, target, code, funding, undefined, this.player, odds);
     if (code === 17 && out.success) {
       const war = warOf(w, target);
       if (war) {
+        // ◇ con un fronte la mediazione porta a una tregua sulle posizioni raggiunte
         this.report({ key: "peaceNegotiated", actor, country: war.theater });
-        endWar(w, war, null);
+        if (war.front !== undefined) this.truce(war);
+        else endWar(w, war, null);
       }
     }
     if (out.success && code === 15) this.report({ key: "regimeChange", country: target });
     return out;
+  }
+
+  /**
+   * ◇ Azioni su un paese occupato: armi alla resistenza (sempre, e l'occupante lo viene a sapere
+   * nella metà dei casi) e trattativa per il ritiro (17): chi occupa si ritira subito, gli altri
+   * lo convincono tanto più facilmente quanto più la resistenza e gli embarghi pesano.
+   */
+  private occupiedAction(o: import("./types.js").Occupation, actor: number, code: number, odds: number): ActionOutcome {
+    const w = this.world;
+    const target = o.country;
+    if (code === 12) {
+      armResistance(w, this.rules, target);
+      if (this.rng.int(1, 2) === 1) this.feel(o.occupier, actor, -25, "action", 12);
+      return { code, actor, target, threshold: null, roll: null, success: true };
+    }
+    const threshold = o.occupier === actor ? 101 : this.withdrawalChance(target) * odds;
+    const roll = this.rng.int(1, 100);
+    const success = roll <= threshold;
+    if (success) {
+      liberate(w, this.rules, target, this.day);
+      this.report({ key: "liberated", actor, country: target });
+      if (o.occupier === actor) this.feel(target, actor, 60, "action", 17);
+      else this.recall(target, actor, "saved");
+    } else this.report({ key: "withdrawalRefused", actor: o.occupier, country: target });
+    return { code, actor, target, threshold, roll, success };
+  }
+
+  /** ◇ Probabilità che l'occupante di `t` accetti di ritirarsi se il giocatore lo chiede (0–100). */
+  withdrawalChance(t: number): number {
+    const o = occupationOf(this.world, t);
+    if (!o) return 0;
+    if (o.occupier === this.player) return 100;
+    const O = this.world.countries[o.occupier]!;
+    const pressure = Math.max(0, linkLoss(this.world, this.rules, o.occupier, this.day)) * 400;
+    return Math.round(Math.min(80, Math.max(1, o.resistance * 0.35 + pressure - 3 * O.ambition - 10 * O.ler)));
   }
 
   /**
@@ -914,6 +1154,7 @@ export class Simulation {
       this.disasterCheck();
     }
     this.processEvents();
+    if (!this.pending && !this.gameOver && this.rest) this.historyCheck();
     if (this.pending || !this.rest) return;
     const r = this.rest;
     this.rest = null;
@@ -1124,7 +1365,10 @@ export class Simulation {
     if (newsLevel(full, this.player) === "crisis") t.crises += 1;
     if (TENSION_KEYS.has(r.key)) this.lastCrisisDay = this.day;
     if (r.key === "warStarted") t.warsStarted += 1;
-    else if (r.key === "warWon" || r.key === "warRepelled" || r.key === "peaceNegotiated") t.warsEnded += 1;
+    else if (r.key === "warWon" || r.key === "warRepelled" || r.key === "warTerritory" || r.key === "warRegime") t.warsEnded += 1;
+    // con un fronte la pace negoziata è anche una tregua: la guerra si conta una volta sola
+    else if (r.key === "peaceNegotiated") t.warsEnded += 1;
+    else if (r.key === "ceasefire") { if (this.reports.at(-2)?.key !== "peaceNegotiated") t.warsEnded += 1; }
     else if (r.key === "regimeChange" && r.country !== undefined) t.regimes.push(r.country);
     else if (r.key === "nuclearStrike") t.nuclear += 1;
     // in memoria restano le notizie più recenti: una partita di cent'anni ne produce centomila
@@ -1480,6 +1724,9 @@ export class Simulation {
     leadershipRecovery(this.world, this.rng);
     computeOutcry(this.world);
     this.worldMemory();
+    for (const o of monthlyOccupations(this.world, this.rules, this.rng, this.day)) this.report({ key: "liberated", country: o.country, actor: o.country, value: 1 });
+    const held = (this.world.occupations ?? []).filter((o) => o.occupier === this.player && o.resistance >= 40).length;
+    if (held) this.popularity(-this.rules.occupation.popularity * held, "wars");
     for (const p of planSocialEvents(this.world, this.rules, this.rng)) {
       this.queue.push({ kind: "social", country: p.country, stage: p.stage, day: this.day + p.delayDays, hour: p.delayHours });
     }
@@ -1547,7 +1794,7 @@ export class Simulation {
       mailbagOn: this.mailbagOn, appealsOn: this.appealsOn, alliancesOn: this.alliancesOn, deeds: this.deeds, mail: this.mail, difficulty: this.difficulty, lastCrisisDay: this.lastCrisisDay,
       annals: this.annals, yearOpen: this.yearOpen, tally: this.tally, agenda: this.agenda,
       warTickDays: this.warTickDays, warsLost: this.warsLost,
-      capital: this.capital, recent: this.recent, threats: this.threats, strikes: this.strikes,
+      capital: this.capital, recent: this.recent, threats: this.threats, strikes: this.strikes, history: this.history,
     });
   }
 
@@ -1560,6 +1807,8 @@ export class Simulation {
     w.wars ??= [];
     w.deployments ??= [];
     w.disasters ??= [];
+    // ◇ una partita con la memoria (fase 2) riceve anche l'occupazione
+    if (w.memory) w.occupations ??= [];
     for (const war of w.wars) {
       for (const side of war.sides) {
         // vecchie guerre senza contributi: le truppe del lato divise in parti uguali
@@ -1598,6 +1847,7 @@ export class Simulation {
     sim.recent = clone(s.recent ?? []);
     sim.threats = clone(s.threats ?? []);
     sim.strikes = clone(s.strikes ?? []);
+    sim.history = clone(s.history ?? null);
     sim.rest = clone(s.rest ?? null);
     sim.rng.restore(s.rng);
     sim.queue = clone(s.queue);

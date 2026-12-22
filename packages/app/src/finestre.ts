@@ -4,7 +4,8 @@
  * fine partita), agenda presidenziale e sala della guerra. Come le altre, sono schermate della
  * pila: ricevono solo i loro comandi e registrano le loro aree toccabili.
  */
-import { POPULARITY_CAUSES, type MailItem, type ObjectiveResult, type War, type YearReport } from "@melchior/core";
+import { POPULARITY_CAUSES, supplyOf, type MailItem, type ObjectiveResult, type War, type YearReport } from "@melchior/core";
+import { classicRules } from "@melchior/data";
 import { CELL_H, CELL_W, RAMP, drawText, drawWindow, textLength } from "@melchior/ui";
 import { avanzaFinoAllaSvolta, effettoProposta } from "./gioco.js";
 import { plurale } from "./i18n.js";
@@ -338,7 +339,10 @@ export class AgendaPresidenziale implements Schermata {
 // ---------------------------------------------------------------------------------------------
 // Sala della guerra leggera (W): le guerre in corso e "avanza fino alla svolta"
 // ---------------------------------------------------------------------------------------------
-const ALTO_GUERRA = 3 * CELL_H + 6;
+const ALTO_GUERRA = 4 * CELL_H + 6;
+/** Larghezza della barra del fronte e del suo andamento, in pixel. */
+const W_FRONTE = 96;
+const W_ANDAMENTO = 72;
 
 export class SalaGuerra implements Schermata {
   /** La guerra scelta, per id: resta la stessa anche se l'elenco cambia. */
@@ -387,6 +391,57 @@ export class SalaGuerra implements Schermata {
     else if (c === "pagGiu") this.scegli(this.indice() + this.visibili);
     else if (c === "pagSu") this.scegli(this.indice() - this.visibili);
     else if (c === "ok") this.avanza();
+    else if (c === "tregua") this.tregua();
+    else if (c === "seme") this.rinforzi();          // il tasto R: qui sono i rinforzi
+  }
+
+  /** ◇ Un ordine sulla guerra scelta che ora non si può dare: il motivo va nella barra in basso. */
+  private rifiutato(id: number, ordine: "truce" | "reinforce"): boolean {
+    const no = S.sim!.warOrderRefusal(id, ordine);
+    if (!no) return false;
+    S.notice = S.testi.rifiutiGuerra[no];
+    ui("rifiuto");
+    return true;
+  }
+
+  private tregua(): void {
+    const w = this.guerre()[this.indice()];
+    if (!w || this.rifiutato(w.id, "truce")) return;
+    const si = S.sim!.offerTruce(w.id);
+    S.notice = si ? S.testi.treguaFirmata : S.testi.rifiutiGuerra.tooSoon;
+    ui(si ? "ordine" : "rifiuto");
+  }
+
+  private rinforzi(): void {
+    const w = this.guerre()[this.indice()];
+    if (!w || this.rifiutato(w.id, "reinforce")) return;
+    const n = S.sim!.sendReinforcements(w.id);
+    S.notice = fill(S.testi.rinforziNostri, { n: num(n), ...np("paese", w.theater) });
+    ui("ordine");
+  }
+
+  /** ◇ Barra del fronte (0–100, con la tacca dell'obiettivo), dati e andamento degli ultimi mesi. */
+  private disegnaFronte(w: War, x: number, xMax: number, y: number): void {
+    if (w.front === undefined) return;
+    const t = S.testi;
+    const scopo = w.aim ?? "conquest";
+    const meta = classicRules.front.aims[scopo];
+    font.draw(fb, t.fronte, x, y, theme.textDim);
+    const bx = x + CELL_W * 8;
+    fb.fillRect(bx, y + 4, W_FRONTE, 8, RAMP.blue + 6);
+    fb.fillRect(bx, y + 4, Math.round((W_FRONTE * w.front) / 100), 8, RAMP.red + 11);
+    fb.fillRect(Math.min(bx + W_FRONTE - 1, bx + Math.round((W_FRONTE * meta) / 100)), y + 2, 1, 12, RAMP.amber + 14);
+    const dati = fill(t.fronteDati, {
+      v: num(Math.round(w.front)), scopo: t.obiettiviGuerra[scopo], r: num(Math.round(100 * (w.supply ?? supplyOf(S.sim!.world, classicRules, w)))),
+    });
+    const ax = xMax - W_ANDAMENTO;
+    drawText(fb, font, { x: bx + W_FRONTE + CELL_W, y, w: ax - bx - W_FRONTE - 2 * CELL_W }, dati, theme.text, { mode: "ellipsis" });
+    const storia = [...(w.track ?? []), w.front].slice(-W_ANDAMENTO / 3);
+    fb.fillRect(ax, y + 2, W_ANDAMENTO, 12, RAMP.grey + 2);
+    storia.forEach((v, k) => {
+      const h = Math.max(1, Math.round((12 * v) / 100));
+      fb.fillRect(ax + k * 3, y + 14 - h, 2, h, RAMP.red + 11);
+    });
   }
 
   wheel(_x: number, _y: number, verso: number): void {
@@ -437,19 +492,29 @@ export class SalaGuerra implements Schermata {
         aDestra(num(Math.round(side.totalDead)), bordi[2]!, yy, theme.text);
         aDestra(num(Math.round(side.totalCivilians)), bordi[3]!, yy, theme.text);
       });
+      this.disegnaFronte(w, xNomi, destra, y + 3 * CELL_H);
       aree.add({ x: area.x, y: y - 2, w: area.w, h: ALTO_GUERRA - 2 }, () => {
         this.id = w.id;
         ui("cursore");
       });
       y += ALTO_GUERRA;
     }
-    drawText(fb, font, { x, y: spiega, w: area.w - 12 }, t.spiegaSvolta, theme.textDim, { maxLines: 2 });
+    // ◇ in una nostra guerra gli ordini, altrimenti che cos'è una svolta
+    const nostra = ws[k0] && sim.truceChance(ws[k0].id) !== null ? ws[k0] : undefined;
+    const F3 = classicRules.front;
+    drawText(fb, font, { x, y: spiega, w: area.w - 12 }, nostra
+      ? fill(t.ordiniGuerra, { a: num(F3.offerCost), b: num(F3.reinforceCost) }) : t.spiegaSvolta, theme.textDim, { maxLines: 2 });
     const voci: [string, () => void][] = [];
     if (ws.length > this.visibili) {
       voci.push(["▲", () => this.scegli(k0 - this.visibili)], ["▼", () => this.scegli(k0 + this.visibili)]);
     }
     voci.push([t.bottoni.chiudi, () => chiudi(this)]);
     bottoniADestra(aree, area.x + area.w - 4, yb, voci);
-    bottone(aree, area.x + 4, yb, t.bottoni.avanzaSvolta, () => this.avanza(), ws.length > 0 && !sim.pending && !sim.gameOver);
+    let xb = area.x + 4;
+    xb += bottone(aree, xb, yb, t.bottoni.avanzaSvolta, () => this.avanza(), ws.length > 0 && !sim.pending && !sim.gameOver) + 6;
+    if (nostra) {
+      xb += bottone(aree, xb, yb, fill(t.treguaBottone, { p: num(sim.truceChance(nostra.id) ?? 0) }), () => this.tregua(), !sim.warOrderRefusal(nostra.id, "truce")) + 6;
+      bottone(aree, xb, yb, t.rinforziBottone, () => this.rinforzi(), !sim.warOrderRefusal(nostra.id, "reinforce"));
+    }
   }
 }

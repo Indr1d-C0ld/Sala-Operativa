@@ -2,7 +2,7 @@
  * Le schermate di base: la partita (carta o elenco, scheda del paese, notizie) e la schermata
  * iniziale (anno, seme, deriva, elezioni, disastri; inizio o ripresa).
  */
-import { ADVISORS, DIFFICULTIES, alliancesOf, newsLevel, opinion, teamLeader, warOf, type Simulation } from "@melchior/core";
+import { ADVISORS, DIFFICULTIES, alliancesOf, newsLevel, occupationOf, opinion, teamLeader, warOf, type Simulation } from "@melchior/core";
 import { classicRules, sceneggiature } from "@melchior/data";
 import { CELL_H, CELL_W, HEIGHT, RAMP, WIDTH, drawGauge, drawList, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
 import { avanzaGiorno, avanzaMese, chiediRicarica, comando, loadSaved, newGame, riprendi, salva, savedGameDay, tornaAlTitolo } from "./gioco.js";
@@ -202,9 +202,12 @@ export class Partita implements Schermata {
         drawText(fb, font, { x: card.x + 4, y: at(k), w: w - vw - CELL_W }, label, theme.textDim, { mode: "ellipsis" });
         font.draw(fb, value, card.x + card.w - 4 - vw, at(k), theme.text);
       };
-      pair(2, t.pil, money(c.econPower * 1e5));
+      const occ = c.econPower ? undefined : occupationOf(sim.world, idx);
+      if (occ) pair(2, t.voceOccupante, nomeBreve(occ.occupier));
+      else pair(2, t.pil, money(c.econPower * 1e5));
       const war = warOf(sim.world, idx);
-      if (war) {
+      if (occ) pair(3, t.voceResistenza, `${num(Math.round(occ.resistance))}%`);
+      else if (war) {
         const [a, d] = war.sides;
         pair(3, t.inGuerra, fill(t.statoGuerra, { a: num(a.strength), b: num(d.strength) }));
       } else pair(3, t.influenza, `${S.f.dec.format(c.influence)}%`);
@@ -281,6 +284,11 @@ export class Partita implements Schermata {
         font.draw(fb, text, vx + 88, y, theme.text);
         y += CELL_H;
       };
+      const occ = c.econPower ? undefined : occupationOf(sim.world, idx);
+      if (occ) {
+        line(t.voceOccupante, nomeBreve(occ.occupier));
+        gauge(t.voceResistenza, occ.resistance / 100, `${num(Math.round(occ.resistance))}%`);
+      }
       line(t.pil, `${money(c.econPower * 1e5)} (${c.gdpGrowth > 0 ? "+" : ""}${pct(c.gdpGrowth)})`);
       line(t.pilProCapite, money(c.pcGnp));
       line(t.popolazione, num(c.population));
@@ -328,6 +336,8 @@ export class Caricamento implements Schermata {
 /** Voci regolabili della schermata iniziale, nell'ordine in cui compaiono. */
 const VOCI_TITOLO = ["anno", "seme", "difficolta", "storia", "deriva", "elezioni", "disastri", "agenda", "tick"] as const;
 type VoceTitolo = (typeof VOCI_TITOLO)[number];
+/** ◇ Un anno ha una storia se ha la sua sceneggiatura o se da lì in poi c'è ancora qualche evento. */
+const conStoria = (anno: number): boolean => !!sceneggiature[anno] || classicRules.history.events.some((e) => (e.date ?? "") >= `${anno}`);
 
 export class Titolo implements Schermata {
   row = 0;
@@ -412,14 +422,13 @@ export class Titolo implements Schermata {
   private spiegazione(): string {
     const t = S.testi;
     const s = completaSetup(S.setup);
-    const anni = Object.keys(sceneggiature).sort().join(", ");
     switch (VOCI_TITOLO[this.row]) {
       case "anno": return t.spiegaVoci.anno;
       case "seme": return t.spiegaVoci.seme;
       case "deriva": return t.spiegaDeriva[s.drift] ?? "";
       case "elezioni": return t.spiegaVoci.elezioni;
       case "disastri": return t.spiegaVoci.disastri;
-      case "storia": return fill(sceneggiature[s.year] ? t.spiegaVoci.storia : t.spiegaVoci.storiaNessuna, { anno: String(s.year), anni });
+      case "storia": return fill(conStoria(s.year) ? t.spiegaVoci.storia : t.spiegaVoci.storiaNessuna, { anno: String(s.year) });
       case "agenda": return t.spiegaVoci.agenda;
       case "tick": return t.spiegaTick[s.classicWarTick ? 1 : 0] ?? "";
       default: return t.spiegaDifficolta[DIFFICULTIES.indexOf(s.difficulty)] ?? "";
@@ -443,7 +452,7 @@ export class Titolo implements Schermata {
     center(t.lingua, theme.textDim);
     y += 8;
     const s = completaSetup(S.setup);
-    const senzaStoria = !sceneggiature[s.year];
+    const senzaStoria = !conStoria(s.year);
     const valori: Record<VoceTitolo, [string, string]> = {
       anno: [t.voceAnno, String(s.year)],
       seme: [t.voceSeme, String(s.seed)],

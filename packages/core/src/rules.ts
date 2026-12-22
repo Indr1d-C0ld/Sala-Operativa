@@ -1,3 +1,5 @@
+import type { HistoryEvent, Newborn } from "./systems/history.js";
+
 /**
  * Regole e tabelle della simulazione. Il nucleo non contiene costanti di gioco "speciali":
  * tutto ciò che è una scelta di bilanciamento o un'eccezione per singoli paesi arriva da qui,
@@ -113,6 +115,86 @@ export interface Rules {
      */
     autoSurrenderAfter: number;
   };
+
+  /**
+   * ◇ Guerra con un fronte (fase 3 della revisione del 22 dicembre 2026). Il fronte avanza di
+   * `speed`·|ln(potenza di chi attacca/di chi difende)|^`exponent` punti al giorno, al più `maxDaily`, più o
+   * meno `noise`, diviso per la grandezza del paese ((abitanti/10 milioni)^`sizeExponent`). Chi
+   * attacca perde potenza più si allontana da casa: `supplyNear` a fondo paese se confina,
+   * `supplyFar` se combatte oltremare. Ogni giorno arrivano al fronte riserve e reclute:
+   * `reserveFlow` delle riserve, `conscription` della popolazione [chi attacca, chi difende] fino
+   * a `conscriptionCap` in tutto, con `equipment` della spesa per soldato. Il lato a cui il fronte
+   * è contrario oltre `collapse` può cedere di schianto. La guerra finisce a 0 (respinta) o quando
+   * si raggiunge l'obiettivo (`aims`). Se in `stallSamples` campioni il fronte si sposta meno di
+   * `stallMove` punti, ogni campione porta una tregua con probabilità `truceChance`: chi attacca
+   * tiene `cession`·fronte del paese, se il fronte è almeno a `cessionMin`. enabled false: la resa
+   * a caso dell'originale.
+   */
+  front: {
+    enabled: boolean;
+    start: number;
+    /** Peso della qualità (spesa per soldato) sul fronte: 1 pieno, 0 contano solo i numeri. */
+    quality: number;
+    speed: number;
+    exponent: number;
+    maxDaily: number;
+    noise: number;
+    sizeExponent: number;
+    supplyNear: number;
+    supplyFar: number;
+    reserveFlow: number;
+    conscription: [number, number];
+    conscriptionCap: number;
+    equipment: number;
+    collapse: number;
+    aims: { territory: number; regime: number; conquest: number; liberation: number };
+    sampleDays: number;
+    stallSamples: number;
+    stallMove: number;
+    truceChance: number;
+    truceDays: number;
+    cession: number;
+    cessionMin: number;
+    /** Capitale politico di un'offerta di tregua e di un invio di rinforzi del giocatore, e giorni fra due offerte. */
+    offerCost: number;
+    reinforceCost: number;
+    offerDays: number;
+    /** Quota dell'esercito in patria in un invio di rinforzi del giocatore. */
+    reinforceShare: number;
+  };
+
+  /**
+   * ◇ Occupazione al posto dell'annessione definitiva. La resistenza parte da `start`, ogni mese
+   * sale di `growth` (più `ideology` se l'occupante ha un'altra ideologia, più `war` se combatte
+   * altrove) e scende fino a `suppress` secondo i soldati dell'occupante per abitante (`garrison`:
+   * soldati ogni mille abitanti che bastano) e di `fade` dopo `fadeYears` anni. Costa
+   * all'occupante `losses`·resistenza dei soldati che servono, malcontento e LER. Oltre
+   * `liberateAt` il paese può liberarsi, con probabilità mensile fino a `liberateChance`. Le armi
+   * ai ribelli aggiungono `arms`. Chi torna libero riprende `recover` della sua economia.
+   */
+  occupation: {
+    enabled: boolean;
+    start: number;
+    growth: number;
+    ideology: number;
+    war: number;
+    suppress: number;
+    garrison: number;
+    fade: number;
+    fadeYears: number;
+    losses: number;
+    outcry: number;
+    ler: number;
+    liberateAt: number;
+    liberateChance: number;
+    arms: number;
+    recover: number;
+    /** Popolarità mensile che costa al giocatore un'occupazione contestata. */
+    popularity: number;
+  };
+
+  /** ◇ Storia con condizioni (systems/history.ts): eventi e stati che possono nascere. */
+  history: { enabled: boolean; events: HistoryEvent[]; newborns: Newborn[] };
 
   /** Il presidente e il suo paese: regole nostre (◇) dall'audit del dicembre 2026, ognuna disattivabile. */
   player: {
@@ -547,6 +629,8 @@ export interface GenerationRules {
   priceIndex: [number, number][];
   /** Spesa militare in % del PIL dove il Factbook non la dà. */
   militaryPct: { code: string; pct: number; from?: number; to?: number }[];
+  /** ◇ Soldati per anno (interpolati) dove il Factbook non li dà; per gli altri il 3 per mille degli abitanti. */
+  troops: { code: string; men: [number, number][] }[];
   democracyPattern: string;
   authoritarianPattern: string;
   /** Regioni: prima regola che corrisponde all'area geografica del Factbook ("Map references") e alle coordinate. */

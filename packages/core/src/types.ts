@@ -171,7 +171,24 @@ export interface WorldState {
   /** `base`: produzione mancante a cui il mercato si è già adattato. */
   oil?: { price: number; shock: boolean; base: number };
   refugees?: { from: number; to: number; count: number }[];
+  /** ◇ Paesi occupati che possono tornare liberi (systems/occupation.ts). */
+  occupations?: Occupation[];
+  /** ◇ Tregue: fino al giorno `until` l'IA non riapre la guerra fra i due paesi. */
+  truces?: { a: number; b: number; until: number }[];
 }
+
+/** ◇ Un paese occupato: che cosa era prima, per ridarglielo quando torna libero. */
+export interface Occupation {
+  country: number;
+  occupier: number;
+  since: number;
+  /** Resistenza 0–100. */
+  resistance: number;
+  keep: { econPower: number; milSpend: number; population: number; troops: number; ideology: string; ethic: number; ambition: number; oil: number };
+}
+
+/** ◇ Obiettivo di chi attacca: una parte del territorio, un governo amico, tutto il paese, o liberare un paese occupato. */
+export type WarAim = "territory" | "regime" | "conquest" | "liberation";
 
 /** ◇ Un'alleanza: `hub` è un fascio di trattati bilaterali con chi guida. */
 export interface Alliance {
@@ -232,6 +249,18 @@ export interface War {
   sides: [WarSide, WarSide];
   /** Mobilitazioni generali già ordinate dal giocatore difensore. */
   mobilized?: number;
+  /** ◇ Avanzata di chi attacca, 0 (respinto) … 100 (paese preso); manca con `rules.front` spento. */
+  front?: number;
+  /** ◇ Obiettivo di chi attacca (manca: conquista). */
+  aim?: WarAim;
+  /** ◇ Il fronte ogni `rules.front.sampleDays` giorni, dal più vecchio. */
+  track?: number[];
+  /** ◇ Reclute entrate in guerra, per lato. */
+  drafted?: [number, number];
+  /** ◇ Rifornimenti di chi attacca nell'ultimo tick (1: pieni). */
+  supply?: number;
+  /** ◇ Ultima offerta di tregua del giocatore. */
+  lastOffer?: number;
   /** Volte in cui la difesa del giocatore ha ceduto senza che si arrendesse (◇ resa automatica). */
   refusals?: number;
 }
