@@ -1,11 +1,11 @@
 /**
- * Sala Operativa nel browser: collega la pila di schermate (pila.ts) allo schermo 640×480, alla
+ * Sala Operativa nel browser: collega la pila di schermate (pila.ts) allo schermo 960×540, alla
  * tastiera, al mouse e al tocco (input.ts), alla barra dei comandi a tocco, all'audio e ai lettori
  * di schermo. Le regole del gioco stanno in @melchior/core; le schermate in partita.ts e
  * schermate.ts; il flusso della partita in gioco.ts.
  */
 import type { Report } from "@melchior/core";
-import { CELL_W, HEIGHT, RAMP, Screen, WIDTH, defaultPalette, drawText, textLength } from "@melchior/ui";
+import { CELL_W, HEIGHT, RAMP, Screen, WIDTH, defaultPalette, drawPlate, drawText, textLength } from "@melchior/ui";
 import { comando, dopoIlTocco, partita } from "./gioco.js";
 import { BARRA, collegaIngresso, type Cmd } from "./input.js";
 import { BARRA_ALTO, BARRA_BASSO, COLONNE_BARRA } from "./layout.js";
@@ -85,11 +85,13 @@ function render(): void {
   updateAudio();
   aree = new Aree(true);
   const t = S.testi;
-  fb.ditherRect(0, 0, WIDTH, HEIGHT, RAMP.blue + 0, RAMP.blue + 2, 6);
+  // fondo: acciaio scuro con il reticolo di una carta operativa
+  fb.gradient(0, 0, WIDTH, HEIGHT, RAMP.steel + 3, RAMP.steel);
+  for (let k = 40; k < WIDTH; k += 40) fb.vline(k, 0, HEIGHT, RAMP.steel + 2);
+  for (let k = 30; k < HEIGHT; k += 40) fb.hline(0, k, WIDTH, RAMP.steel + 2);
 
   // barra in alto: titolo a sinistra, voto, popolarità e data a destra
-  fb.fillRect(0, 0, WIDTH, BARRA_ALTO, RAMP.grey + 2);
-  fb.hline(0, BARRA_ALTO, WIDTH, RAMP.grey + 9);
+  drawPlate(fb, 0, 0, WIDTH, BARRA_ALTO + 1);
   let x = WIDTH - 8;
   // con la barra piena (in inglese, o con l'avviso di salvataggio fallito) gli spazi si stringono
   // e poi la data si accorcia: il titolo a sinistra deve restare leggibile
@@ -108,11 +110,15 @@ function render(): void {
 
   // schermate, dal fondo alla cima: solo la cima registra le aree cliccabili
   const top = cima();
-  for (const s of pila) s.draw(s === top ? aree : new Aree(false));
+  for (const s of pila) {
+    // quello che sta sotto una finestra aperta va in ombra
+    if (s === top && pila.length > 1) fb.shadow(0, BARRA_ALTO + 1, WIDTH, BARRA_BASSO.y - BARRA_ALTO - 1);
+    s.draw(s === top ? aree : new Aree(false));
+  }
 
   // barra in basso: avviso o aiuto della schermata in cima, e a destra i comandi del tempo
   const b = BARRA_BASSO;
-  fb.fillRect(b.x, b.y, b.w, b.h, RAMP.grey + 2);
+  drawPlate(fb, b.x, b.y, b.w, b.h);
   const y = b.y + 4;
   let destra = WIDTH - 8;
   if (!S.notice && top?.aiutoDestra) destra -= top.aiutoDestra(aree, y) + CELL_W * 2;

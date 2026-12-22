@@ -1,5 +1,5 @@
 /**
- * Posizioni delle finestre sullo schermo 640×480 e colonne di testo disponibili. Stanno qui, senza
+ * Posizioni delle finestre sullo schermo 960×540 e colonne di testo disponibili. Stanno qui, senza
  * dipendere dal browser, perché anche il test dei cataloghi le usa per misurare i testi.
  */
 import { CELL_H, CELL_W, HEIGHT, WIDTH } from "@melchior/ui";
@@ -8,6 +8,13 @@ export interface Rett { x: number; y: number; w: number; h: number }
 
 /** Area interna di una finestra disegnata con drawWindow (sotto la barra del titolo). */
 export const interno = (r: Rett): Rett => ({ x: r.x + 4, y: r.y + CELL_H + 6, w: r.w - 8, h: r.h - CELL_H - 10 });
+/** Il punto (x, y) sta nel rettangolo. */
+export const dentro = (r: Rett, x: number, y: number): boolean => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+/** La finestra accorciata al suo contenuto (altezza interna `alto`), senza spostarne il centro. */
+export const adatta = (r: Rett, alto: number): Rett => {
+  const h = Math.min(r.h, alto + CELL_H + 10);
+  return { ...r, y: r.y + Math.floor((r.h - h) / 2), h };
+};
 /** Colonne per il testo di una finestra, con `margine` pixel per lato. */
 export const colonne = (r: Rett, margine = 4): number => Math.floor((interno(r).w - 2 * margine) / CELL_W);
 /** Colonne per il titolo di una finestra. */
@@ -16,34 +23,39 @@ export const colonneTitolo = (r: Rett): number => Math.floor((r.w - 12) / CELL_W
 /** Barra in alto (titolo, voto, popolarità, data) e barra d'aiuto in basso. */
 export const BARRA_ALTO = CELL_H + 4;
 export const BARRA_BASSO: Rett = { x: 0, y: HEIGHT - CELL_H - 8, w: WIDTH, h: CELL_H + 8 };
-export const COLONNE_BARRA = Math.floor((WIDTH - 16) / CELL_W);       // 78
+export const COLONNE_BARRA = Math.floor((WIDTH - 16) / CELL_W);       // 118
 
-/** Carta del mondo (640×321) e riquadri sotto la carta. */
+/**
+ * Carta del mondo (960×481), a tutto schermo. La scheda e le notizie galleggiano sopra gli oceani: il
+ * Pacifico del sud a sinistra, l'Atlantico e l'Indiano del sud al centro, dove non coprono paesi.
+ */
 export const MAP_Y = CELL_H + 6;
-export const CARTA_H = 321;
-const SOTTO = MAP_Y + CARTA_H + 4;
-const ALTO_SOTTO = BARRA_BASSO.y - 4 - SOTTO;
+export const CARTA_H = 481;
+const FONDO = BARRA_BASSO.y - 8;
+const LARGO = 720;                       // le finestre grandi, al centro dello schermo
+const centrata = (w: number, y: number, h: number): Rett => ({ x: (WIDTH - w) / 2, y, w, h });
 
 export const F = {
-  titolo: { x: 72, y: 28, w: 496, h: 424 },
-  schedaMappa: { x: 8, y: SOTTO, w: 220, h: ALTO_SOTTO },
-  notizieMappa: { x: 236, y: SOTTO, w: 396, h: ALTO_SOTTO },
-  elenco: { x: 8, y: 28, w: 264, h: 300 },
-  schedaElenco: { x: 280, y: 28, w: 352, h: 300 },
-  notizieElenco: { x: 8, y: 334, w: 624, h: 118 },
-  menu: { x: 8, y: 28, w: 624, h: 422 },
-  bilancio: { x: 8, y: 28, w: 624, h: 330 },
-  consiglieri: { x: 8, y: 28, w: 624, h: 380 },
-  dialogo: { x: 92, y: 0, w: 456, h: 0 },          // y e h dipendono dal contenuto
-  fine: { x: 40, y: 28, w: 560, h: 422 },
-  rapporto: { x: 40, y: 36, w: 560, h: 408 },
-  posta: { x: 40, y: 40, w: 560, h: 400 },
-  agenda: { x: 40, y: 48, w: 560, h: 372 },
-  guerre: { x: 8, y: 28, w: 624, h: 422 },
-  aiuto: { x: 24, y: 28, w: 592, h: 424 },
-  partite: { x: 8, y: 28, w: 624, h: 422 },
-  archivio: { x: 8, y: 28, w: 624, h: 422 },
-  guida: { x: 72, y: 90, w: 496, h: 250 },
+  titolo: { x: 444, y: 32, w: 500, h: 472 },
+  schedaMappa: { x: 8, y: FONDO - 172, w: 236, h: 172 },
+  notizieMappa: { x: 322, y: FONDO - 94, w: 456, h: 94 },
+  elenco: { x: 8, y: 30, w: 316, h: FONDO - 30 },
+  schedaElenco: { x: 332, y: 30, w: 364, h: 334 },
+  cartina: { x: 704, y: 30, w: 248, h: 334 },
+  notizieElenco: { x: 332, y: 372, w: 620, h: FONDO - 372 },
+  menu: centrata(LARGO, 46, 440),
+  bilancio: centrata(LARGO, 120, 272),
+  consiglieri: centrata(LARGO + 40, 80, 372),
+  dialogo: centrata(496, 0, 0),          // y e h dipendono dal contenuto
+  fine: centrata(600, 42, 450),
+  rapporto: centrata(616, 88, 340),
+  posta: centrata(600, 56, 420),          // queste tre si accorciano, se c'è poco da mostrare (adatta)
+  agenda: centrata(600, 72, 384),
+  guerre: centrata(LARGO, 40, 456),
+  aiuto: centrata(616, 44, 446),
+  partite: centrata(LARGO, 50, 432),
+  archivio: centrata(LARGO + 80, 34, 470),
+  guida: centrata(528, 128, 260),
 } satisfies Record<string, Rett>;
 
 /** Colonne per le etichette dei rapporti annuali (rapporto di fine anno e consuntivo). */

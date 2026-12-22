@@ -8,7 +8,7 @@ Dal concept (conversazione Grok), dalla [sintesi del modello](MODELLO.md) e da q
 
 1. **Simulazione profonda e verificabile.** Il nucleo deve riprodurre esattamente le formule verificate sugli scenari originali, che usano numeri in virgola mobile a 64 e 32 bit, e deve essere testabile senza interfaccia.
 2. **Determinismo.** Il caso deve passare da un generatore con seme salvato, così che le partite siano ripetibili.
-3. **Estetica "486 + SVGA".** Risoluzione logica 640×480 con pixel netti, palette limitata ma più ampia della VGA, dithering, font bitmap, testo verde su nero. Lo schermo va scalato solo per multipli interi.
+3. **Estetica "486 + SVGA".** Risoluzione logica 960×540, in 16:9 (fino al 22 dicembre 2026 era 640×480), con pixel netti, 256 colori, dithering, font bitmap, testo verde su nero. Lo schermo va scalato solo per multipli interi.
 4. **Dati 1990–2026.** Il database Factbook in SQLite va convertito in pacchetti per anno.
 5. **Personalizzabile in ogni forma.** Regole, tabelle, scenari, testi e grafica devono stare in file modificabili, non nel codice.
 6. **Tutto in italiano**, con i testi in file separati.
@@ -44,7 +44,7 @@ melchior-shadow/
   packages/
     core/        simulazione pura (TypeScript, nessuna dipendenza): stato, regole, cicli, RNG con seme
     data/        tabelle e regole in JSON (ideologie, pesi, tabelle di perdita…), schema validato
-    ui/          framebuffer 640×480 a palette, finestre, widget, font bitmap, input
+    ui/          framebuffer 960×540 a palette, finestre, widget, font bitmap, input
     app/         il gioco: schermate, consiglieri, testi italiani, salvataggi
   tools/
     build_worldbook.py      (esistente) Factbook → SQLite
@@ -100,6 +100,21 @@ melchior-shadow/
    Le musiche sono loop esatti: la coda che supera l'ultima battuta si somma all'inizio. I livelli sono equilibrati: loudness momentanea di picco −14 dBFS per gli eventi, da −18 a −24 per l'interfaccia, −20 dBFS RMS per le musiche, picco sempre sotto −1 dBFS. Lo script scrive Vorbis mono a 44,1 kHz (`ffmpeg`, qualità 4) e lascia MIDI e WAV in `data/sources/audio/`. Il rumore usa un seme per nome, quindi `python3 tools/build_audio.py <nome>` rifà un solo file identico.
 
 La grafica pixel-art (ritratti dei consiglieri, icone, mappa, elementi d'interfaccia) si genera con PixelLab, riducendo poi i colori alla palette del gioco.
+
+## Schermo 960×540 (22 dicembre 2026)
+
+Lo schermo è passato da 640×480 a 960×540: 16:9, 256 colori. Le misure dei punti qui sopra (640×480, carta 640×321, vista ingrandita «4×») sono quelle di allora. Il gioco resta nel browser, in TypeScript.
+
+- **Palette** (`packages/ui/src/palette.ts`). Sedici rampe da sedici toni. Le nuove (mare, foresta, sabbia, roccia, ghiaccio, pelle, acciaio) cambiano tinta dallo scuro al chiaro, così le ombre sono fredde e le luci calde. Gli script Python usano la stessa tavola in `tools/palette.py`, e un test le confronta.
+- **Carta** (`tools/build_map.py`). La base è larga quanto lo schermo, 960×481; quella ingrandita resta 2560×1284 e non è cambiata.
+- **Rilievo** (`tools/build_relief.py`). C'è una sola sorgente, il montaggio a 2560 fatto con PixelLab. Lo stadio `rilievo 2560` lo riduce alle rampe nuove, lo stadio `mondo` ne ricava la carta 960×481.
+- **Vista politica** (`map.ts`). `hillshade` confronta ogni punto del rilievo con la media dei suoi dintorni: ne restano monti e valli, non le macchie di clima. I confini hanno la tinta del paese, più scura, e i laghi restano d'acqua. L'app ricopia l'ultimo disegno finché colori, evidenza e vista sono gli stessi.
+- **Vista fisica.** Il velo del colore copre 3 pixel su 16, 6 sotto il mouse e 5 per il paese scelto, che si riconosce dal contorno: il rilievo si vede sempre.
+- **Globo** (`globe.ts`). La carta del rilievo proiettata su una sfera, con luce, atmosfera e notte a dithering, centrata sul paese scelto nella schermata iniziale.
+- **Ritratti** (`refine.ts`). I file restano 64×64. `refine2x` li porta a 128×128 smussando le diagonali e sfumando i passaggi di tono, sempre dentro la palette. Nella riunione di gabinetto il volto è 48×48.
+- **Finestre** (`widgets.ts`, `layout.ts`). Cornice d'acciaio, titolo sfumato, ombra, viti; quello che sta sotto una finestra aperta va in ombra. Sulla carta la scheda e le notizie galleggiano sugli oceani. L'elenco mostra anche la cartina del paese. Agenda, posta, gabinetto e sala della guerra si accorciano al contenuto (`adatta`).
+
+Nessuna immagine nuova da PixelLab: i crediti sono finiti, e tutto è ricavato dal materiale che c'era.
 
 ## Partite salvate, gioco senza rete e controlli
 

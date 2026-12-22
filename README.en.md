@@ -10,7 +10,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 
 ![The political map of 1990](docs/immagini/mappa-1990.png)
 
-> Playable prototype in the browser, a 640×480, 256-color screen in the style of 1990s SVGA. Play online at https://timrouter.dns.army/sala-operativa/ (add `?lang=en` for English). License: [GPL-3.0](LICENSE).
+> Playable prototype in the browser, a 960×540 (16:9), 256-color screen in the style of 1990s SVGA. Play online at https://timrouter.dns.army/sala-operativa/ (add `?lang=en` for English). License: [GPL-3.0](LICENSE).
 
 ## Screenshots
 
@@ -19,7 +19,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | ![Start screen](docs/immagini/en/titolo.png) | ![World map with the latest news](docs/immagini/en/mappa.png) |
 | **New game**: country, starting year, world seed, difficulty, scripted history, drift, elections, disasters, agenda and war pace; L switches language | **The situation room**: political map by ideology and news from the world |
 | ![Region view](docs/immagini/en/regione.png) | ![Cabinet meeting](docs/immagini/en/gabinetto.png) |
-| **Region view**: the zoomed pixel-art relief of Europe, with Germany selected | **Cabinet meeting**: the advisors' opinions before sending a peace envoy to Moscow |
+| **Region view**: the zoomed pixel-art relief of Europe, with Germany selected | **Cabinet meeting**: the advisors' opinions before offering Iraq closer economic ties |
 | ![Year-end report](docs/immagini/en/rapporto-anno.png) | ![War room](docs/immagini/en/sala-guerra.png) |
 | **Year-end report**: approval and its causes, GDP, world peace, wars, fallen regimes, friends and enemies | **War room**: the liberation of Kuwait, with troops, casualties, front line, aim and supplies; you can offer a truce or send reinforcements |
 | ![Presidential agenda](docs/immagini/en/agenda.png) | ![An ally has been invaded](docs/immagini/en/alleato-invaso.png) |
@@ -27,7 +27,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | ![Map of ties with us](docs/immagini/en/mappa-rapporti.png) | ![Report of the Secretary of State](docs/immagini/en/memoria.png) |
 | **Ties with us**: friends in green, hostile countries in red | **A world that remembers**: the Secretary of State says what a country remembers about us |
 | ![The Gulf crisis: Kuwait is occupied](docs/immagini/en/storia.png) | ![The world at the end of 1993](docs/immagini/en/mappa-1993.png) |
-| **History asks for a choice**: September 1990, Kuwait is occupied; coalition, sanctions or a fait accompli | **A world that changes shape**: in 1993 the USSR and Yugoslavia are gone; the padlock marks an occupied country |
+| **History asks for a choice**: September 1990, Kuwait is occupied; coalition, sanctions or a fait accompli | **A world that changes shape**: in 1993 the USSR and Yugoslavia are gone, and the map follows the new borders |
 | ![Saved games](docs/immagini/en/partite.png) | ![Italy and the Gulf War](docs/immagini/en/italia.png) |
 | **Saved games**: the current game and eight slots, to load, export to a file or import from one | **History as seen from Rome**: the coalition attacks in Kuwait and asks Italy to contribute |
 | ![The Italian cabinet](docs/immagini/en/gabinetto-italia.png) | ![Calling an election in the United Kingdom](docs/immagini/en/elezioni-anticipate.png) |
@@ -48,6 +48,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 ## What's in the game
 
 - **The real world, year by year**: all 37 editions of the CIA World Factbook, 1990–2026, including the states that disappeared (USSR, Yugoslavia, Czechoslovakia, the two Germanys, the two Yemens).
+- **Pixel art at 960×540, 16:9, 256 colors.** One palette of sixteen ramps for map, portraits and windows; the globe on the start screen turns to the country you pick, the full-screen map shows shaded relief under the political colors, and every country card has its own small map.
 - **Five countries to lead**: the **United States**, which leads the alliances; **China**, the giant growing under Washington's eyes; **Russia** from 1992, a vast arsenal on a fragile economy; the **United Kingdom**, a nuclear power in Washington's shadow; and **Italy**, a middle power in NATO. Italy votes every five years, but below 38% approval Parliament can open a government crisis: ask for a confidence vote, spending political capital, or call an early election. When Washington goes to war you choose whether to send troops, lend only the bases or stay out. Ten historical events have Italian choices, from the Gulf in 1990 to the lira, the bond spread and Ukraine. The United Kingdom can call an election when it suits the government (P key), spending political capital and risking a bad campaign; below 35% the party challenges its own leader. It has twelve events of its own, from the poll tax to sterling, Northern Ireland, Scotland and Brexit. China does not vote: every five years the Party congress judges approval, hold on the country and growth, and if the verdict collapses earlier the leaders ask for an extraordinary congress. Those who cannot vote protest, and the answer is yours: force costs lives, approval and trust. The United States is the adversary, and limits trade when trust is low. Fourteen events, from the year after Tiananmen to Hong Kong, the pandemic and the housing crisis. In Russia the vote also weighs the government's hold on the country, and the neighbors of the former Soviet Union look west: you can help them, let them go or threaten them, but threats drive them away. Its sixteen events, from the free prices of 1992 to Chechnya, the Kursk, Crimea and Ukraine, put the wars in the player's hands: none starts by itself, the texts name the dead, and aggression does not pay. Offices, advisors, guide and budget follow the country you pick.
 - **Generated at start-up**: what the Factbook does not say (ideology, ethics and ambition of governments, peace levels, nuclear arsenals, alliances, troops abroad) comes from rules and a seed; a "drift" setting moves history from faithful to alternate.
 - **26 actions** with the success odds of the original model, from peace envoys to coups, embargoes, troop deployments and nuclear strikes.

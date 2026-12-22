@@ -5,7 +5,7 @@
  * Ogni schermata, mentre si disegna, registra le sue aree cliccabili (righe di menu, scelte,
  * bottoni); un tocco fuori da queste va al suo gestore `tap`, se ce l'ha.
  */
-import { CELL_H, CELL_W, textLength } from "@melchior/ui";
+import { CELL_H, CELL_W, drawPlate, textLength } from "@melchior/ui";
 import type { Cmd } from "./input.js";
 import type { Rett } from "./layout.js";
 import { fb, font, theme } from "./stato.js";
@@ -75,8 +75,7 @@ export function base(s: Schermata): void {
  */
 export function bottone(aree: Aree, x: number, y: number, testo: string, on: () => void, attivo = true): number {
   const w = textLength(testo) * CELL_W + 12;
-  fb.fillRect(x, y, w, CELL_H + 4, theme.windowFace);
-  fb.bevel(x, y, w, CELL_H + 4, theme.windowLight, theme.windowDark);
+  drawPlate(fb, x, y, w, CELL_H + 4);
   font.draw(fb, testo, x + 6, y + 2, attivo ? theme.titleText : theme.windowLight);
   if (attivo) aree.add({ x, y, w, h: CELL_H + 4 }, on);
   return w;

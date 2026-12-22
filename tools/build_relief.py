@@ -1,36 +1,35 @@
 #!/usr/bin/env python3
 """
 Rilievo pixel-art della carta del mondo, allineato pixel per pixel alla carta politica
-(packages/app/public/mappa/carta.bin, tools/build_map.py).
+(packages/app/public/mappa/carta*.bin, tools/build_map.py).
 
-Tre fasi:
+Il lavoro si fa sulla carta ingrandita (2560×1284), in tre fasi:
   sorgente   dipinge una carta "fisica" dalla maschera terra/mare della carta: mare con fondali
              vicino alle coste, biomi stimati da latitudine e longitudine (ghiacci, tundra, taiga,
              foreste temperate, steppe, deserti, savane, foreste pluviali), catene montuose con
-             ombreggiatura. Nessun confine politico. Scrive data/sources/rilievo/sorgente.png
-             (640×321) e i tasselli ingranditi 2× da mandare a PixelLab (tassello_N.png).
+             ombreggiatura. Nessun confine politico. Scrive data/sources/rilievo/2560/sorgente.png
+             e i tasselli 512×460 da mandare a PixelLab (tassello_N.png), con almeno 32 pixel di
+             sovrapposizione (fusi in modo graduale per non vedere le giunture); quelli di solo
+             mare (meno dello 0,5% di terra) non partono.
   rilievo    rimonta i tasselli convertiti da PixelLab (pixellab_N.png, image_to_pixelart in
-             modalità faithful, uno per tassello) e li riduce alla palette del gioco
-             (packages/ui/src/palette.ts). La maschera della carta decide terra e mare: i pixel di
-             terra prendono solo colori delle rampe di terra, quelli di mare solo blu, così le coste
-             restano esattamente quelle della carta politica. Scrive
-             packages/app/public/mappa/rilievo.bin (un indice di palette per pixel) e
-             data/sources/rilievo/rilievo.png (anteprima).
+             modalità faithful, uno per tassello) in montaggio.png e li riduce alla palette del
+             gioco (tools/palette.py). La maschera della carta decide terra e mare: i pixel di
+             terra prendono solo colori delle rampe di terra, quelli di mare solo la rampa del mare,
+             così le coste restano esattamente quelle della carta politica. Scrive
+             packages/app/public/mappa/rilievo_2560.bin (un indice di palette per pixel) e
+             data/sources/rilievo/2560/rilievo.png (anteprima).
   anteprima  come rilievo, ma parte da sorgente.png invece che dai tasselli di PixelLab: utile per
              provare la riduzione senza spendere generazioni.
-
-Con una larghezza (per esempio 2560) lavora sulla carta ingrandita carta_<larghezza>.bin, per
-le viste per regione e per paese: le scale in pixel del dipinto crescono con la carta, i tasselli
-sono 512×460 con almeno 32 pixel di sovrapposizione (fusi in modo graduale per non vedere le giunture),
-quelli di solo mare (meno dello 0,5% di terra) non vanno a PixelLab, e i file sono in data/sources/rilievo/<larghezza>/ e
-in packages/app/public/mappa/rilievo_<larghezza>.bin.
+Poi, per la carta del mondo a 960×481:
+  mondo      riduce montaggio.png alla carta piccola (terra e mare per conto loro, perché le coste
+             restino nette), ne rinforza i contrasti e scrive rilievo.bin.
 
 Se c'è il raster di Natural Earth "NE1_50M_SR_W" (pubblico dominio: vegetazione, clima e rilievo
 ombreggiato; in data/sources/naturalearth/NE1_50M_SR_W/, fuori dal repository) la terra della
 sorgente viene da lì, riproiettata in Miller; il mare resta dipinto con i fondali. I laghi del
 raster (acqua lontana dalla costa dentro un paese) restano blu.
 
-Uso: python3 tools/build_relief.py sorgente|rilievo|anteprima [larghezza]
+Uso: python3 tools/build_relief.py sorgente|rilievo|anteprima|mondo
 """
 import json
 import math
@@ -41,21 +40,17 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
+from palette import rampe, tavola
+
 ROOT = Path(__file__).resolve().parent.parent
 MAPPA = ROOT / "packages/app/public/mappa"
-WORK = ROOT / "data/sources/rilievo"
+WORK = ROOT / "data/sources/rilievo/2560"
 RASTER = ROOT / "data/sources/naturalearth/NE1_50M_SR_W/NE1_50M_SR_W/NE1_50M_SR_W.tif"
-WIDTH = int(sys.argv[2]) if len(sys.argv) > 2 else 640
-SUFFIX = "" if WIDTH == 640 else f"_{WIDTH}"
-if WIDTH != 640:
-    WORK = WORK / str(WIDTH)
-OVERLAP = 0 if WIDTH == 640 else 32
+OVERLAP = 32
 
 
 def tiles(w, h):
     """Tasselli (x0, y0, x1, y1). PixelLab restituisce al massimo 512×512."""
-    if w == 640:
-        return [(0, 0, 320, h), (320, 0, 640, h)]
     tw, th = 512, 460
     def starts(size, t):
         n = math.ceil((size - OVERLAP) / (t - OVERLAP))
@@ -63,10 +58,10 @@ def tiles(w, h):
     return [(x, y, x + tw, y + th) for y in starts(h, th) for x in starts(w, tw)]
 
 
-def load_map():
-    meta = json.loads((MAPPA / f"carta{SUFFIX}.json").read_text())
+def load_map(suffix="_2560"):
+    meta = json.loads((MAPPA / f"carta{suffix}.json").read_text())
     w, h = meta["width"], meta["height"]
-    grid = np.frombuffer((MAPPA / f"carta{SUFFIX}.bin").read_bytes(), np.uint8).reshape(h, w)
+    grid = np.frombuffer((MAPPA / f"carta{suffix}.bin").read_bytes(), np.uint8).reshape(h, w)
     return meta, grid
 
 
@@ -155,7 +150,7 @@ C = {
 
 def paint(meta, grid):
     h, w = grid.shape
-    k = w / 640                       # le distanze in pixel sono pensate per la carta da 640
+    k = w / 640                       # le distanze in pixel sono pensate per una carta larga 640
     lon, lat = lonlat(meta)
     land = grid > 0
     n1, n2, n3 = (noise((h, w), round(12 * k), 1), noise((h, w), round(5 * k), 2),
@@ -285,76 +280,87 @@ def paint_raster(meta, grid, sea):
     return np.clip(img, 0, 255).astype(np.uint8), lakes
 
 
-def palette():
-    """La stessa palette di packages/ui/src/palette.ts (rampe da 16 colori)."""
-    def ramp(a, b):
-        return [tuple(round(a[c] + (b[c] - a[c]) * k / 15) for c in range(3)) for k in range(16)]
-    ramps = {
-        "grey": (16, ramp((0, 0, 0), (255, 255, 255))),
-        "green": (32, ramp((0, 24, 0), (140, 255, 120))),
-        "amber": (48, ramp((28, 14, 0), (255, 200, 60))),
-        "blue": (80, ramp((0, 6, 30), (90, 140, 255))),
-        "brown": (112, ramp((24, 14, 6), (220, 180, 120))),
-        "olive": (128, ramp((16, 20, 4), (190, 210, 90))),
-    }
-    return ramps
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - 0.47
+LUCE = np.array([0.30, 0.59, 0.11])
 
 
-def quantize(rgb, land, warm=None):
-    """Indici di palette: terra solo dalle rampe di terra, mare (e laghi) solo dalla rampa blu."""
-    ramps = palette()
-    def choices(names, lo=0, hi=16):
-        idx, cols = [], []
-        for n in names:
-            start, cs = ramps[n]
-            for k in range(lo, hi):
-                idx.append(start + k)
-                cols.append(cs[k])
-        return np.array(idx), np.array(cols, float)
-    # niente toni troppo scuri (si confonderebbero con confini e coste) né il verde fosforescente
-    # i grigi neutri solo per neve e ghiaccio; l'ambra sarebbe troppo accesa per le sabbie
-    parts = [choices(["brown", "olive"], 3, 16), choices(["green"], 3, 9), choices(["grey"], 11, 16)]
-    land_idx = np.concatenate([i for i, _ in parts])
-    land_col = np.concatenate([c for _, c in parts])
-    sea_idx, sea_col = choices(["blue"], 1, 11)
+def retino(shape):
+    """La matrice di Bayer 4×4 ripetuta su tutta l'immagine, fra −0,47 e +0,47."""
+    h, w = shape
+    return np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w]
+
+
+def quantize(rgb, land, lat):
+    """Indici di palette: terra solo dalle rampe di terra, mare (e laghi) solo dalla rampa del mare."""
+    ramps = rampe()
+    # niente toni troppo scuri (si confonderebbero con confini e coste); la neve solo dove può esserci:
+    # le sabbie chiare altrimenti diventerebbero bianche
+    parts = [(n, k) for n, lo in (("brown", 3), ("olive", 3), ("forest", 3), ("sand", 2), ("rock", 3)) for k in range(lo, 16)]
+    neve = [("ice", k) for k in range(8, 16)]
     out = np.zeros(land.shape, np.uint8)
-    px = rgb.reshape(-1, 3).astype(float)
-    lm = land.reshape(-1)
-    # `warm`: terre dove la neve non c'è (sabbie chiare che altrimenti diventerebbero bianche)
-    wm = np.zeros_like(lm) if warm is None else warm.reshape(-1)
-    groups = [(lm & ~wm, land_idx, land_col), (~lm, sea_idx, sea_col)]
-    if warm is not None:
-        groups.append((lm & wm, land_idx[:-5], land_col[:-5]))
-    for mask, idx, col in groups:
+    # la trama del retino sfuma da un tono all'altro senza campiture piatte
+    trama = retino(land.shape)[..., None]
+    px = rgb.astype(float) + trama * 9
+    for mask, voci in ((land & (np.abs(lat) >= 48), parts + neve), (land & (np.abs(lat) < 48), parts)):
+        idx = np.array([ramps[n][0] + k for n, k in voci])
+        col = np.array([ramps[n][1][k] for n, k in voci], float)
         sub = px[mask]
-        # distanza pesata per luminanza percepita
-        d = (((sub[:, None, :] - col[None, :, :]) * np.array([0.30, 0.59, 0.11]) ** 0.5) ** 2).sum(-1)
-        out.reshape(-1)[mask] = idx[d.argmin(1)]
+        best = np.zeros(len(sub), np.uint8)
+        for a in range(0, len(sub), 100_000):
+            d = (((sub[a:a + 100_000, None, :] - col[None]) * LUCE ** 0.5) ** 2).sum(-1)
+            best[a:a + 100_000] = idx[d.argmin(1)]
+        out[mask] = best
+    # mare: conta solo la profondità, cioè la luminosità del dipinto
+    lum = rgb.astype(float) @ LUCE
+    tono = np.interp(lum, [28, 45, 62, 100], [1.5, 4.0, 7.0, 11.5]) + trama[..., 0]
+    out[~land] = (ramps["sea"][0] + np.clip(np.round(tono), 1, 13)).astype(np.uint8)[~land]
     return out
 
 
-def save_relief(rgb, grid):
-    land = grid > 0
-    lakes_path = WORK / "laghi.png"
-    if lakes_path.exists():
-        land = land & ~(np.asarray(Image.open(lakes_path)) > 0)
-    warm = None
-    if WIDTH != 640:
-        _, lat = lonlat({"width": grid.shape[1], "height": grid.shape[0],
-                         "projection": {"latN": 84.0, "latS": -58.0}})
-        warm = np.abs(lat) < 48
-    ind = quantize(rgb, land, warm)
-    (MAPPA / f"rilievo{SUFFIX}.bin").write_bytes(ind.tobytes())
-    pal = np.zeros((256, 3), np.uint8)
-    for start, cs in palette().values():
-        pal[start:start + 16] = cs
-    Image.fromarray(pal[ind]).save(WORK / "rilievo.png")
-    Image.fromarray(pal[ind]).resize((ind.shape[1] * 2, ind.shape[0] * 2), Image.NEAREST).save(WORK / "rilievo_2x.png")
-    print(f"rilievo{SUFFIX}.bin {ind.shape[1]}×{ind.shape[0]}, {len(np.unique(ind))} colori")
+def salva(rgb, land, meta, nome, anteprima):
+    ind = quantize(rgb, land, lonlat(meta)[1])
+    (MAPPA / nome).write_bytes(ind.tobytes())
+    im = Image.fromarray(tavola().astype(np.uint8)[ind])
+    im.save(anteprima)
+    print(f"{nome} {ind.shape[1]}×{ind.shape[0]}, {len(np.unique(ind))} colori")
+
+
+def terra_asciutta(grid):
+    """La terra senza i laghi, sulla carta ingrandita."""
+    laghi = WORK / "laghi.png"
+    return (grid > 0) & ~(np.asarray(Image.open(laghi)) > 0) if laghi.exists() else grid > 0
+
+
+def mondo():
+    """Riduce il montaggio della carta ingrandita alla carta del mondo."""
+    meta, piccola = load_map("")
+    _, grande = load_map()
+    rgb = np.asarray(Image.open(WORK / "montaggio.png").convert("RGB")).astype(np.float32)
+    asciutto = terra_asciutta(grande)
+    h, w = piccola.shape
+    def riduci(a):
+        return np.asarray(Image.fromarray(a.astype(np.float32)).resize((w, h), Image.BOX))
+    quota = riduci(asciutto)
+    laghi = (piccola > 0) & (riduci((grande > 0) & ~asciutto) > 0.5)
+    land = (piccola > 0) & ~laghi
+    def media(maschera):
+        """Media dei soli pixel della maschera; dove non ce n'è nessuno, il colore più vicino."""
+        peso = riduci(maschera)
+        m = np.stack([riduci(rgb[..., c] * maschera) for c in range(3)], -1) / np.maximum(peso, 1e-6)[..., None]
+        _, (iy, ix) = ndimage.distance_transform_edt(peso < 0.05, return_indices=True)
+        return m[iy, ix]
+    def nitido(m, forza):
+        """Rinforza le differenze con i dintorni, che la riduzione attenua."""
+        sfocato = np.stack([ndimage.gaussian_filter(m[..., c], 1.6) for c in range(3)], -1)
+        return m + (m - sfocato) * forza
+    out = np.where(land[..., None], nitido(media(asciutto), 0.9), media(~asciutto))
+    salva(np.clip(out, 0, 255), land, meta, "rilievo.bin", WORK.parent / "mondo.png")
 
 
 def main():
     stage = sys.argv[1] if len(sys.argv) > 1 else "sorgente"
+    if stage == "mondo":
+        return mondo()
     meta, grid = load_map()
     WORK.mkdir(parents=True, exist_ok=True)
     h, w = grid.shape
@@ -396,8 +402,6 @@ def main():
                 # peso che sale da 0 a 1 nei 32 pixel di sovrapposizione (ai bordi della carta vale 1)
                 def ramp(n, lo_edge, hi_edge):
                     i = np.arange(n) + 0.5
-                    if not OVERLAP:
-                        return np.ones(n)
                     r = np.minimum(1 if lo_edge else i / OVERLAP, 1 if hi_edge else (n - i) / OVERLAP)
                     return np.clip(r, 0, 1) * np.ones(n)
                 wgt = ramp(y1 - y0, y0 == 0, y1 == h)[:, None] * ramp(x1 - x0, x0 == 0, x1 == w)[None, :]
@@ -407,7 +411,8 @@ def main():
             cover = np.clip(wsum, 0, 1)[..., None]
             rgb = (acc / np.maximum(wsum, 1e-9)[..., None]) * cover + src * (1 - cover)
             rgb = np.clip(rgb, 0, 255).astype(np.uint8)
-        save_relief(rgb, grid)
+        Image.fromarray(rgb).save(WORK / "montaggio.png")
+        salva(rgb, terra_asciutta(grid), meta, "rilievo_2560.bin", WORK / "rilievo.png")
     else:
         sys.exit(__doc__)
 

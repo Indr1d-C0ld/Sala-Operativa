@@ -736,7 +736,7 @@
     "agenda": "Presidential agenda"
   },
   "ariaBarra": "Game commands",
-  "ariaSchermo": "Sala Operativa game screen, 640×480: play with the keyboard (H for help), the mouse or touch.",
+  "ariaSchermo": "Sala Operativa game screen, 960×540: play with the keyboard (H for help), the mouse or touch.",
   "ruota": "Turn your phone sideways: it plays better.",
   "voceDifficolta": "Difficulty",
   "livelliDifficolta": [

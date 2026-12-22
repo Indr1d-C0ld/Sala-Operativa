@@ -11,7 +11,7 @@ import { CELL_H, CELL_W, HEIGHT, RAMP, drawText, drawWindow, layoutText, textLen
 import { disegnaAnnali } from "./finestre.js";
 import { chiediElezioni, comando, tornaAlTitolo } from "./gioco.js";
 import type { Cmd } from "./input.js";
-import { F } from "./layout.js";
+import { F, adatta } from "./layout.js";
 import { advisorText, dataNotizia, notizieVere, reportText } from "./notizie.js";
 import { Aree, R, apri, bottoniADestra, chiudi, type Schermata } from "./pila.js";
 import { FACE, PORTRAIT, drawFace, drawPortrait, haRitratto } from "./ritratti.js";
@@ -82,7 +82,7 @@ export class Dialogo implements Schermata {
 
   draw(aree: Aree): void {
     const r0 = F.dialogo;
-    const w = r0.w - 8 - 8;
+    const w = r0.w - 8 - 16;
     const testi = this.o.righe().map((r) => ({ r, rows: layoutText({ x: 0, y: 0, w }, r.t, { maxLines: 4 }) }));
     const scelte = this.o.scelte();
     const altoTesto = testi.reduce((h, x) => h + x.rows.length * CELL_H, 0);
@@ -93,7 +93,7 @@ export class Dialogo implements Schermata {
     for (const { r, rows } of testi) {
       const color = r.colore ?? (r.evidenza ? theme.textHighlight : r.tenue ? theme.textDim : theme.text);
       for (const row of rows) {
-        font.draw(fb, row, area.x + 4, y, color);
+        font.draw(fb, row, area.x + 8, y, color);
         y += CELL_H;
       }
     }
@@ -450,13 +450,15 @@ export class Consiglieri implements Schermata {
     const v = this.v;
     const t = S.testi;
     const ctx = sim.advisorContext();
-    const r = F.consiglieri;
+    const brief = v.kind === "report" ? null : cabinetBriefing(ctx, v.target, v.code, sim.actionOdds(v.code, v.target));
+    const r = brief ? adatta(F.consiglieri, brief.opinions.length * (FACE + 4) + CELL_H + 20) : F.consiglieri;
     const area = drawWindow(fb, font, theme, r.x, r.y, r.w, r.h,
       v.kind === "report"
         ? fill(t.rapportoTitolo, { ruolo: t.consiglieri[v.who].ruolo, ...npBreve("paese", v.target) })
         : fill(t.riunione, { azione: t.azioni[v.code] ?? "", ...npBreve("paese", v.target) }));
     const yb = area.y + area.h - CELL_H - 8;
-    if (v.kind === "report") {
+    if (v.kind === "report" || !brief) {
+      if (v.kind !== "report") return;
       drawPortrait(v.who, area.x + 6, area.y + 6);
       // nome e cognome su due righe, per non invadere la colonna del testo
       t.consiglieri[v.who].nome.split(" ").forEach((w, k) =>
@@ -485,7 +487,6 @@ export class Consiglieri implements Schermata {
       return;
     }
     // riunione di gabinetto: un parere per consigliere
-    const brief = cabinetBriefing(ctx, v.target, v.code, sim.actionOdds(v.code, v.target));
     const ch = brief.chance === null ? t.sempre : `${brief.chance}%`;
     const sum = brief.opinions.reduce((s, x) => s + x.stance, 0);
     let y = area.y + 3;

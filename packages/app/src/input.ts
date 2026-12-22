@@ -1,6 +1,6 @@
 /**
  * Ingresso: traduce tastiera, mouse e tocco in comandi del gioco. Le schermate ricevono solo
- * comandi (`Cmd`) e tocchi in coordinate del framebuffer 640×480, mai eventi del browser.
+ * comandi (`Cmd`) e tocchi in coordinate del framebuffer 960×540, mai eventi del browser.
  *
  * - I tasti con Ctrl, Cmd o Alt restano al browser (ricarica, zoom, strumenti), come quelli che il
  *   gioco non usa.

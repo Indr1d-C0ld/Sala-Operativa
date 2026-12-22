@@ -1,9 +1,9 @@
 /**
- * Framebuffer indicizzato 640×480: ogni pixel è un indice di palette (0–255), come una scheda
+ * Framebuffer indicizzato 960×540 (16:9): ogni pixel è un indice di palette (0–255), come una scheda
  * SVGA a 256 colori. Si disegna qui e si presenta su un canvas in scala (intera da 2× in su).
  */
-export const WIDTH = 640;
-export const HEIGHT = 480;
+export const WIDTH = 960;
+export const HEIGHT = 540;
 
 /** Matrice di Bayer 4×4 per il dithering ordinato. */
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -42,6 +42,23 @@ export class Framebuffer {
     }
   }
 
+  /** Sfumatura verticale a dithering fra i toni consecutivi da `a` (in alto) a `b` (in basso). */
+  gradient(x: number, y: number, w: number, h: number, a: number, b: number): void {
+    const { x0, y0, x1, y1 } = this.clip;
+    for (let yy = Math.max(y, y0); yy < Math.min(y + h, y1); yy++) {
+      const v = a + ((b - a) * (yy - y)) / Math.max(1, h - 1);
+      const base = Math.floor(v), quota = (v - base) * 16;
+      for (let xx = Math.max(x, x0); xx < Math.min(x + w, x1); xx++) {
+        this.pixels[yy * WIDTH + xx] = base + (BAYER4[(yy & 3) * 4 + (xx & 3)]! < quota ? 1 : 0);
+      }
+    }
+  }
+
+  /** Ombra portata: annerisce a scacchiera i pixel del rettangolo, lasciando trasparire lo sfondo. */
+  shadow(x: number, y: number, w: number, h: number): void {
+    for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if ((xx + yy) & 1) this.plot(xx, yy, 0);
+  }
+
   hline(x: number, y: number, w: number, color: number): void {
     this.fillRect(x, y, w, 1, color);
   }
@@ -70,7 +87,7 @@ export class Framebuffer {
   }
 }
 
-/** Presenta il framebuffer su un canvas 640×480, convertendo gli indici con la palette. */
+/** Presenta il framebuffer su un canvas 960×540, convertendo gli indici con la palette. */
 export class Screen {
   private ctx: CanvasRenderingContext2D;
   private image: ImageData;

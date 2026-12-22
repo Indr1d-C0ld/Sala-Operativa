@@ -4,14 +4,14 @@
  */
 import { occupationOf, relationLevel, warOf, type Report } from "@melchior/core";
 import {
-  RAMP, WIDTH, drawMap, tileAt, windowToMap, type MapEmphasis, type MapRaster, type MapStyle, type MapWindow,
+  RAMP, WIDTH, drawMap, renderGlobe, tileAt, windowToMap, type MapEmphasis, type MapRaster, type MapStyle, type MapWindow,
 } from "@melchior/ui";
 import { classicRules } from "@melchior/data";
-import { MAP_Y } from "./layout.js";
+import { MAP_Y, type Rett } from "./layout.js";
 import { S, fb, scelto } from "./stato.js";
 
 export const MAP_STYLE: MapStyle = {
-  seaA: RAMP.blue + 2, seaB: RAMP.blue + 4, neutral: RAMP.grey + 7, coast: RAMP.blue + 0, border: RAMP.grey + 3,
+  seaA: RAMP.sea + 2, seaB: RAMP.sea + 3, neutral: RAMP.grey + 7, coast: RAMP.sea + 1, border: RAMP.grey + 3,
   highlight: RAMP.grey + 15,
   view: "politica",                // V passa alla vista fisica (rilievo PixelLab velato)
 };
@@ -29,11 +29,11 @@ export const M = {
   zoom: 0,
   dettaglio: null as MapRaster | null,
   dettaglioInCarica: false,
-  centro: [0, 0] as [number, number],      // centro della vista, in pixel della carta 4×
+  centro: [0, 0] as [number, number],      // centro della vista, in pixel della carta ingrandita
   trascina: null as { centro: [number, number] } | null,
 };
 type TileStats = { n: number; cx: number; sx: number; hx: Float64Array; hy: Float64Array }[];
-/** Statistiche delle tessere della carta 4× (per centrare la vista) e della carta del mondo (per le icone). */
+/** Statistiche delle tessere della carta ingrandita (per centrare la vista) e della carta del mondo (per le icone). */
 let tileStats: TileStats = [];
 let tileStatsCarta: TileStats = [];
 
@@ -82,7 +82,7 @@ export async function loadMap(): Promise<void> {
   tileStatsCarta = statistiche(meta, pixels);
 }
 
-// Vista ingrandita: finestra sulla carta 4× (tools/build_map.py 2560), caricata la prima volta che
+// Vista ingrandita: finestra sulla carta ingrandita (tools/build_map.py 2560), caricata la prima volta che
 // serve. Livello 1 "regione" a 1:1, livello 2 "paese" con i pixel raddoppiati.
 async function loadDetail(ridisegna: () => void): Promise<void> {
   if (M.dettaglio || M.dettaglioInCarica) return;
@@ -110,7 +110,7 @@ async function loadDetail(ridisegna: () => void): Promise<void> {
 }
 
 /**
- * Centro di un paese nella carta 4×: la mediana dei pixel delle tessere che governa, così le
+ * Centro di un paese nella carta ingrandita: la mediana dei pixel delle tessere che governa, così le
  * terre lontane (l'Alaska per gli Stati Uniti) non spostano il centro fuori dal paese. In x la
  * mediana parte dal punto opposto alla direzione media, perché la carta si ripete.
  */
@@ -145,7 +145,7 @@ export function centerOn(i: number | undefined): void {
   if (c) M.centro = c;
 }
 
-/** Carta e finestra da disegnare: il mondo, o la finestra sulla carta 4× attorno a `centro`. */
+/** Carta e finestra da disegnare: il mondo, o la finestra sulla carta ingrandita attorno a `centro`. */
 export function mapView(): { map: MapRaster; win?: MapWindow } | null {
   const { carta, dettaglio, zoom, centro } = M;
   if (!carta) return null;
@@ -206,7 +206,7 @@ function countryEmphasis(i: number): MapEmphasis {
 }
 
 /** ◇ Colori dei rapporti con noi, dal livello 1 (inimicizia) a 7 (armonia di interessi). */
-const RAPPORTI = [RAMP.red + 12, RAMP.red + 8, RAMP.amber + 10, RAMP.grey + 10, RAMP.cyan + 8, RAMP.green + 8, RAMP.green + 12];
+export const RAPPORTI = [RAMP.red + 12, RAMP.red + 8, RAMP.amber + 10, RAMP.grey + 10, RAMP.cyan + 8, RAMP.green + 8, RAMP.green + 12];
 let livelli: { sim: unknown; giorno: number; notizie: number; v: number[] } | null = null;
 /** ◇ Livello di relazione del paese `i` con il giocatore (1–7), calcolato una volta per tutti i paesi. */
 export function rapporto(i: number): number {
@@ -228,8 +228,8 @@ function countryColor(i: number): number {
   // con i colori dei rapporti il rosso vuol dire ostile: le guerre restano segnate dalle icone
   if (war && sel !== i && i !== S.hovered && S.colorMode !== 3) return war.theater === i ? RAMP.red + 13 : RAMP.red + 9;
   // con i colori dei rapporti il verde vuol dire amico: il paese scelto si riconosce dal bordo
-  if (sel === i && S.colorMode !== 3) return RAMP.green + 15;
-  if (i === S.hovered) return RAMP.grey + 15;
+  if (sel === i && S.colorMode !== 3) return RAMP.green + 10;
+  if (i === S.hovered) return RAMP.grey + 11;
   const w = sim.world;
   // ◇ un paese occupato ha il colore di chi lo occupa; il confine e l'icona lo distinguono
   const o = w.countries[i]!.econPower ? undefined : occupationOf(w, i);
@@ -246,8 +246,46 @@ function countryColor(i: number): number {
 export function disegnaCarta(): boolean {
   const v = mapView();
   if (!v) return false;
-  drawMap(fb, v.map, 0, MAP_Y, M.owners.map(ruler), countryColor, MAP_STYLE, countryEmphasis, v.win);
+  // finché colori, evidenza e vista sono gli stessi si ricopia l'ultimo disegno
+  const owners = M.owners.map(ruler);
+  const chiave = JSON.stringify([owners.map((o) => (o < 0 ? o : [o, countryColor(o), countryEmphasis(o)])), MAP_STYLE.view, v.win, v.map.width]);
+  const da = MAP_Y * WIDTH, a = da + M.carta!.height * WIDTH;
+  if (chiave !== disegno.chiave) {
+    drawMap(fb, v.map, 0, MAP_Y, owners, countryColor, MAP_STYLE, countryEmphasis, v.win);
+    disegno.chiave = chiave;
+    disegno.pixel = fb.pixels.slice(da, a);
+  } else fb.pixels.set(disegno.pixel, da);
   return true;
+}
+const disegno = { chiave: "", pixel: new Uint8Array(0) };
+
+/** La carta del mondo ingrandita attorno al paese `i` (più i piccoli, meno i grandi), dentro un riquadro; false se non c'è. */
+export function disegnaCartina(r: Rett, i: number): boolean {
+  const carta = M.carta;
+  const c = countryCenter(i, carta, tileStatsCarta);
+  if (!carta || !c) return false;
+  const superficie = M.owners.reduce((n, o, t) => n + (ruler(o) === i ? tileStatsCarta[t]?.n ?? 0 : 0), 0);
+  const scale = superficie > 4000 ? 1 : superficie > 400 ? 2 : superficie > 60 ? 3 : 4;
+  const h = Math.ceil(r.h / scale);
+  const y = Math.round(Math.min(Math.max(c[1] - h / 2, 0), carta.height - h));
+  fb.setClip(r.x, r.y, r.w, r.h);
+  drawMap(fb, carta, r.x, r.y, M.owners.map(ruler), countryColor, MAP_STYLE, countryEmphasis, { x: Math.round(c[0] - r.w / scale / 2), y, w: r.w, h: r.h, scale });
+  fb.resetClip();
+  return true;
+}
+
+/** Longitudine e latitudine che il globo della schermata iniziale mostra al centro, per paese. */
+const VISTA_GLOBO: Record<string, [number, number]> = { US: [-88, 28], IT: [12, 34], UK: [-6, 40], CH: [104, 26], RS: [72, 44] };
+const globi = new Map<string, ReturnType<typeof renderGlobe>>();
+/** Il globo girato su un paese giocabile, con il paese in evidenza; null finché la carta non c'è. */
+export function globo(paese: string): ReturnType<typeof renderGlobe> | null {
+  if (!M.carta?.relief) return null;
+  let g = globi.get(paese);
+  if (!g) {
+    const [lon, lat] = VISTA_GLOBO[paese] ?? [0, 20];
+    globi.set(paese, (g = renderGlobe(M.carta, 190, lon, lat, M.carta.tiles.indexOf(paese))));
+  }
+  return g;
 }
 
 /** Il paese (chi lo governa) sotto un punto dello schermo, o -1. */
@@ -263,57 +301,80 @@ export function paeseSotto(x: number, y: number): number {
 // ---------------------------------------------------------------------------------------------
 type Icona = "guerra" | "truppe" | "cia" | "occupato";
 
-/** Sprite delle icone: k contorno, r rosso, y ambra, g oliva, w bianco; "." trasparente. */
+/** Sprite delle icone: una lettera per colore (`COLORE_SPRITE`), "." trasparente. */
 const SPRITE: Record<Icona, string[]> = {
   // ◇ un lucchetto: paese occupato
   occupato: [
-    "..kkkk..",
-    ".kwkkwk.",
-    ".kw..wk.",
-    "kkkkkkkk",
-    "kyyyyyyk",
-    "kyykkyyk",
-    "kyykkyyk",
-    "kyyyyyyk",
-    "kkkkkkkk",
+    "...kkkkkkk...",
+    "..kwwsssmmk..",
+    ".kwskkkkksmk.",
+    ".kwk.....kmk.",
+    ".kwk.....kmk.",
+    "kkkkkkkkkkkkk",
+    "kYYYYYyyyyyok",
+    "kYyyyykkyyyok",
+    "kYyyykkkkyyok",
+    "kyyyyykkyyook",
+    "kyyyyykkyyook",
+    "kyyyyyyyyyook",
+    "kooooooooooOk",
+    "kkkkkkkkkkkkk",
   ],
-  // un punto caldo: rombo rosso con il cuore ambra
+  // un'esplosione: la guerra
   guerra: [
-    "....k....",
-    "...krk...",
-    "..krrrk..",
-    ".krryrrk.",
-    "krryyyrrk",
-    ".krryrrk.",
-    "..krrrk..",
-    "...krk...",
-    "....k....",
+    "......kk.......",
+    "..kk..krk..kk..",
+    "..krk.krrkkrk..",
+    "...krrkrrrrk...",
+    "...krooroorkkk.",
+    ".kkkroyyyorrrk.",
+    "krrroyyYyyork..",
+    ".kkroyYWYyorrk.",
+    "..kroyyYyyorrrk",
+    ".krrroyyyorkkk.",
+    "krrkkrooorrk...",
+    ".kk.krrrkrrrk..",
+    "...krrkrk.kkk..",
+    "...kkk.krk.....",
+    "........k......",
   ],
   // un carro armato: truppe al confine
   truppe: [
-    "....kkk....",
-    "...kgggkkkk",
-    ".kkgggggk..",
-    "kgggggggggk",
-    "kkkkkkkkkkk",
-    "kwkwkwkwkwk",
-    ".kkkkkkkkk.",
+    "......kkkkk......",
+    ".....kGGGggkkkkkk",
+    ".....kGggggdddddk",
+    "....kkggggdkkkkkk",
+    "..kkGGGGGGGGkk...",
+    ".kGGgggggggggdkk.",
+    "kGgggggggggggggdk",
+    "kddddddddddddddDk",
+    "kkkkkkkkkkkkkkkkk",
+    "kmsmksmskmsmksmsk",
+    ".kmkkkmkkkmkkkmk.",
+    "..kkkkkkkkkkkkk..",
   ],
-  // triangolo d'avviso: la CIA segnala un attacco o un complotto
+  // triangolo d'avviso: i servizi segreti segnalano un attacco o un complotto
   cia: [
-    "....k....",
-    "...kyk...",
-    "...kyk...",
-    "..kykyk..",
-    "..kykyk..",
-    ".kyykyyk.",
-    ".kyyyyyk.",
-    "kyyykyyyk",
-    "kkkkkkkkk",
+    ".......k.......",
+    "......kYk......",
+    "......kYk......",
+    ".....kYyyk.....",
+    ".....kYyyk.....",
+    "....kYykyyk....",
+    "....kYkkkyk....",
+    "...kYykkkyyk...",
+    "...kYyykyyyk...",
+    "..kYyyykyyyok..",
+    "..kYyyyyyyyok..",
+    ".kYyyyykyyyyok.",
+    ".kYyyyykyyyyok.",
+    "kyoooooooooooOk",
+    "kkkkkkkkkkkkkkk",
   ],
 };
 const COLORE_SPRITE: Record<string, number> = {
-  k: RAMP.grey + 0, r: RAMP.red + 12, y: RAMP.amber + 14, g: RAMP.olive + 11, w: RAMP.grey + 13,
+  k: RAMP.steel, r: RAMP.red + 12, o: RAMP.amber + 10, O: RAMP.amber + 7, y: RAMP.amber + 13, Y: RAMP.sand + 14, W: RAMP.ice + 15,
+  G: RAMP.olive + 13, g: RAMP.olive + 10, d: RAMP.olive + 7, D: RAMP.olive + 4, w: RAMP.steel + 14, s: RAMP.steel + 11, m: RAMP.steel + 7,
 };
 /** Le notizie degli ultimi giorni che mettono un'icona sulla carta. */
 const GIORNI_TENSIONE = 30;

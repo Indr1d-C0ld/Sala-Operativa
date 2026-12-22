@@ -736,7 +736,7 @@
     "agenda": "Agenda presidenziale"
   },
   "ariaBarra": "Comandi di gioco",
-  "ariaSchermo": "Schermo di Sala Operativa, 640×480: si gioca con la tastiera (H per l'aiuto), il mouse o il tocco.",
+  "ariaSchermo": "Schermo di Sala Operativa, 960×540: si gioca con la tastiera (H per l'aiuto), il mouse o il tocco.",
   "ruota": "Ruota il telefono in orizzontale: si gioca meglio.",
   "voceDifficolta": "Difficoltà",
   "livelliDifficolta": [

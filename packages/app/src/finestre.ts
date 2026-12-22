@@ -10,7 +10,7 @@ import { CELL_H, CELL_W, RAMP, drawText, drawWindow, textLength } from "@melchio
 import { avanzaFinoAllaSvolta, effettoProposta } from "./gioco.js";
 import { plurale } from "./i18n.js";
 import type { Cmd } from "./input.js";
-import { COLONNE_ETICHETTA_ANNALI, F, type Rett } from "./layout.js";
+import { COLONNE_ETICHETTA_ANNALI, F, adatta, type Rett } from "./layout.js";
 import { R, bottone, bottoniADestra, chiudi, type Aree, type Schermata } from "./pila.js";
 import { S, fb, font, money, nomeBreve, np, num, pct, sortCountries, theme, ui } from "./stato.js";
 import { fill } from "./testo.js";
@@ -212,7 +212,7 @@ export class Posta implements Schermata {
 
   draw(aree: Aree): void {
     const t = S.testi;
-    const r = F.posta;
+    const r = adatta(F.posta, Math.max(3, this.items.length) * ALTO_PROPOSTA + 3 * CELL_H + 18);
     const area = drawWindow(fb, font, theme, r.x, r.y, r.w, r.h, this.titolo());
     const yb = area.y + area.h - CELL_H - 8;
     drawText(fb, font, { x: area.x + 6, y: area.y + 4, w: area.w - 12 }, t.testoPosta, theme.textDim, { mode: "ellipsis" });
@@ -295,7 +295,7 @@ export class AgendaPresidenziale implements Schermata {
     const ag = sim?.agenda;
     if (!sim || !ag) return;
     const t = S.testi;
-    const r = F.agenda;
+    const r = adatta(F.agenda, 3 * (CELL_H + 2) + (7 + Math.max(1, ag.history.length)) * CELL_H + 32);
     const area = drawWindow(fb, font, theme, r.x, r.y, r.w, r.h, fill(t.agendaTitolo, { n: num(ag.term) }));
     const yb = area.y + area.h - CELL_H - 8;
     const x = area.x + 6;
@@ -437,7 +437,7 @@ export class SalaGuerra implements Schermata {
     const ax = xMax - W_ANDAMENTO;
     drawText(fb, font, { x: bx + W_FRONTE + CELL_W, y, w: ax - bx - W_FRONTE - 2 * CELL_W }, dati, theme.text, { mode: "ellipsis" });
     const storia = [...(w.track ?? []), w.front].slice(-W_ANDAMENTO / 3);
-    fb.fillRect(ax, y + 2, W_ANDAMENTO, 12, RAMP.grey + 2);
+    fb.fillRect(ax, y + 2, W_ANDAMENTO, 12, RAMP.steel + 3);
     storia.forEach((v, k) => {
       const h = Math.max(1, Math.round((12 * v) / 100));
       fb.fillRect(ax + k * 3, y + 14 - h, 2, h, RAMP.red + 11);
@@ -453,7 +453,7 @@ export class SalaGuerra implements Schermata {
     if (!sim) return;
     const t = S.testi;
     const ws = this.guerre();
-    const r = F.guerre;
+    const r = adatta(F.guerre, Math.max(2, ws.length) * ALTO_GUERRA + 4 * CELL_H + 24);
     const titolo = fill(plurale(t.guerreTitolo, ws.length), { n: num(ws.length) });
     const area = drawWindow(fb, font, theme, r.x, r.y, r.w, r.h, titolo);
     const yb = area.y + area.h - CELL_H - 8;

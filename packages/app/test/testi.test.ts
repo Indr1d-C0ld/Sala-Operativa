@@ -10,11 +10,11 @@ import { breve, forme, formeEn, parametri, voce, voceEn, type Forme } from "../s
 import { fill } from "../src/testo.js";
 import { formatMoney, plurale } from "../src/i18n.js";
 import { VARIANTI, unisci } from "../src/varianti.js";
-import { CELL_W, wrapText } from "@melchior/ui";
+import { CELL_W, WIDTH, wrapText } from "@melchior/ui";
 import { classicRules, generationRules } from "@melchior/data";
 import {
-  COLONNE_BARRA, COLONNE_ETICHETTA_ANNALI, COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_SCHEDA, COLONNE_VALORE_ELENCO,
-  COLONNE_VALORE_TITOLO, COLONNE_VOCE_BILANCIO, F, colonne, colonneTitolo, interno,
+  BARRA_ALTO, BARRA_BASSO, COLONNE_BARRA, COLONNE_ETICHETTA_ANNALI, COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_SCHEDA, COLONNE_VALORE_ELENCO,
+  COLONNE_VALORE_TITOLO, COLONNE_VOCE_BILANCIO, F, adatta, colonne, colonneTitolo, interno,
 } from "../src/layout.js";
 
 /** Tutte le stringhe di un catalogo, con il loro percorso (chiave.indice…). */
@@ -32,6 +32,26 @@ const radici = (s: string) => new Set([...s.matchAll(/\{(\w+?)(?:_\w+)?\}/g)].ma
 /** I cataloghi da controllare: quello di base e quelli dei paesi con le loro varianti. */
 const CATALOGHI = [["US", { it: it_, en }], ...Object.entries(VARIANTI).map(([paese, v]) => [paese, { it: unisci(it_, v.it), en: unisci(en, v.en) }])] as
   [string, { it: typeof it_; en: typeof en }][];
+
+describe("◇ le finestre sullo schermo 960×540", () => {
+  it("stanno tutte fra la barra in alto e quella in basso", () => {
+    for (const [nome, r] of Object.entries(F)) {
+      expect(r.x, nome).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.w, nome).toBeLessThanOrEqual(WIDTH);
+      if (!r.h) continue;                      // il dialogo si misura sul contenuto
+      expect(r.y, nome).toBeGreaterThanOrEqual(BARRA_ALTO);
+      expect(r.y + r.h, nome).toBeLessThanOrEqual(BARRA_BASSO.y);
+    }
+  });
+
+  it("si accorciano al contenuto senza spostare il centro, e non crescono mai", () => {
+    const corta = adatta(F.guerre, 100);
+    expect(corta.h).toBeLessThan(F.guerre.h);
+    expect(interno(corta).h).toBe(100);
+    expect(Math.abs(corta.y + corta.h / 2 - F.guerre.y - F.guerre.h / 2)).toBeLessThanOrEqual(1);
+    expect(adatta(F.guerre, 5000)).toEqual(F.guerre);
+  });
+});
 
 describe("◇ le varianti dei paesi giocabili", () => {
   it("ogni paese che si può scegliere ha nome, sigla, presentazione e, se non sono gli Stati Uniti, i suoi testi", () => {
@@ -174,7 +194,7 @@ describe.each(CATALOGHI)("i testi stanno nelle finestre (%s)", (_paese, cat) => 
       expect(fill(c.capitaleMenu, { v: "100", max: "100", mese: "30", costo: "100" }).length).toBeLessThanOrEqual(colonne(F.menu));
       expect(c.azioneRipetuta.length).toBeLessThanOrEqual(colonne(F.menu));
       expect(c.interessi.length).toBeLessThanOrEqual(12);
-      expect(righe(fill(c.credibilita, { c: "100%", v: "0,5" }), colonne(F.dialogo, 4))).toBeLessThanOrEqual(2);
+      expect(righe(fill(c.credibilita, { c: "100%", v: "0,5" }), colonne(F.dialogo, 8))).toBeLessThanOrEqual(2);
       for (const v of c.vociBilancio) expect(v.length, v).toBeLessThanOrEqual(COLONNE_VOCE_BILANCIO);
       for (const v of c.azioni) expect(v.length + 6, v).toBeLessThanOrEqual(Math.floor((F.menu.w - 8) / 2 / 8));
     }
@@ -248,7 +268,7 @@ describe.each(CATALOGHI)("i testi delle proposte di profondità stanno nelle fin
       const riga = `${"x".repeat(larga)} ${c.vetoBreve.padStart(4)}  LER -10%  ${fill(c.rischioAtomico, { p: "100%" })}`;
       expect(riga.length + 2, riga).toBeLessThanOrEqual(colonne(F.dialogo, 8));
       for (const s of c.scelteAppello) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
-      const cols = colonne(F.dialogo, 4);
+      const cols = colonne(F.dialogo, 8);
       expect(righe(con(c.testoAppello, l), cols)).toBeLessThanOrEqual(4);
       expect(righe(fill(c.spiegaAppello, { p: "100" }), cols)).toBeLessThanOrEqual(4);
       expect(righe(c.legendaReazione, cols)).toBeLessThanOrEqual(2);
@@ -259,7 +279,7 @@ describe.each(CATALOGHI)("i testi delle proposte di profondità stanno nelle fin
   it("un mondo che ricorda: chiamata degli alleati, embargo, scheda e rapporti", () => {
     for (const l of ["it", "en"] as const) {
       const c = cat[l];
-      const cols = colonne(F.dialogo, 4);
+      const cols = colonne(F.dialogo, 8);
       expect(c.titoloAlleanza.length).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
       for (const s of c.scelteAlleanza) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
       const alleanza = Object.values(c.alleanze).reduce((a, b) => (b.length > a.length ? b : a));
@@ -299,7 +319,7 @@ describe.each(CATALOGHI)("i testi delle proposte di profondità stanno nelle fin
         for (const x of Object.values(t.esiti)) expect(x.length, x).toBeLessThanOrEqual(84);     // due righe nel riquadro delle notizie
         if (e.choices.length === 1) continue;
         expect(t.titolo!.length, t.titolo).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
-        expect(righe(t.testo!, colonne(F.dialogo, 4)), e.id).toBeLessThanOrEqual(4);
+        expect(righe(t.testo!, colonne(F.dialogo, 8)), e.id).toBeLessThanOrEqual(4);
         expect(Object.keys(t.scelte!)).toEqual(e.choices.map((x) => x.id));
         for (const x of e.choices) {
           const voce = x.cost ? fill(c.storiaCosto, { scelta: t.scelte![x.id]!, c: String(x.cost) }) : t.scelte![x.id]!;
@@ -314,7 +334,7 @@ describe.each(CATALOGHI)("i testi delle proposte di profondità stanno nelle fin
       const c = cat[l];
       for (const s of c.scelteObiettivo) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
       for (const s of [...c.spiegaObiettivo.map((x) => fill(x, { f: "100" })), con(c.confermaLiberazione, l), con(c.confermaOccupante, l, { r: "100" })]) {
-        expect(righe(s, colonne(F.dialogo, 4)), s).toBeLessThanOrEqual(3);
+        expect(righe(s, colonne(F.dialogo, 8)), s).toBeLessThanOrEqual(3);
       }
       expect(righe(fill(c.ordiniGuerra, { a: "10", b: "10" }), colonne(F.guerre, 2))).toBeLessThanOrEqual(2);
       // tra la barra (8 colonne + 96 px) e l'andamento (72 px)

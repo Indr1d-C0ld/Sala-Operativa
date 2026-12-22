@@ -10,7 +10,7 @@ Uscita in packages/app/public/mappa/:
   carta.bin   un byte per pixel, riga per riga: 0 = mare, k = tessera k-1
   carta.json  dimensioni, proiezione, codici delle tessere e loro baricentro in pixel
 
-Con una larghezza diversa da 640 (per esempio 2560, la carta ingrandita 4× delle viste per
+Con una larghezza diversa da 960 (per esempio 2560, la carta ingrandita delle viste per
 regione e per paese) i file si chiamano carta_<larghezza>.bin e carta_<larghezza>.json; l'elenco
 delle tessere è lo stesso a ogni larghezza.
 
@@ -111,7 +111,7 @@ def rasterize(rings, width, height, project):
 
 
 def main():
-    width = int(sys.argv[1]) if len(sys.argv) > 1 else 640
+    width = int(sys.argv[1]) if len(sys.argv) > 1 else 960
     y_top, y_bottom = miller_y(LAT_N), miller_y(LAT_S)
     scale = width / (2 * math.pi)
     height = round((y_top - y_bottom) * scale)
@@ -172,7 +172,7 @@ def main():
         centroids.append([int(xs.mean()), int(ys.mean())] if len(xs) else None)
 
     OUT.mkdir(parents=True, exist_ok=True)
-    name = "carta" if width == 640 else f"carta_{width}"
+    name = "carta" if width == 960 else f"carta_{width}"
     (OUT / f"{name}.bin").write_bytes(grid.tobytes())
     (OUT / f"{name}.json").write_text(json.dumps({
         "format": "melchior-carta/1",

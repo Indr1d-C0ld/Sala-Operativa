@@ -4,11 +4,11 @@
  */
 import { ADVISORS, DIFFICULTIES, alliancesOf, newsLevel, occupationOf, opinion, teamLeader, warOf, type Simulation } from "@melchior/core";
 import { classicRules, sceneggiature } from "@melchior/data";
-import { CELL_H, CELL_W, HEIGHT, RAMP, WIDTH, drawGauge, drawList, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
+import { CELL_H, CELL_W, HEIGHT, RAMP, WIDTH, drawGauge, drawList, drawPlate, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
 import { avanzaGiorno, avanzaMese, chiediElezioni, chiediRicarica, comando, lasciandoLaPartita, loadSaved, newGame, riprendi, salva, savedGameDay, tornaAlTitolo } from "./gioco.js";
 import type { Cmd } from "./input.js";
-import { COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_VALORE_TITOLO, F, MAP_Y } from "./layout.js";
-import { M, MAP_STYLE, centerOn, disegnaCarta, disegnaTensioni, paeseSotto, rapporto, setZoom, trascina } from "./mappa.js";
+import { BARRA_ALTO, BARRA_BASSO, COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_VALORE_TITOLO, F, MAP_Y, dentro } from "./layout.js";
+import { M, MAP_STYLE, RAPPORTI, centerOn, disegnaCarta, disegnaCartina, disegnaTensioni, globo, paeseSotto, rapporto, setZoom, trascina } from "./mappa.js";
 import { dataNotizia, nomeAlleanza, reportText } from "./notizie.js";
 import { R, apri, type Aree, type Schermata } from "./pila.js";
 import { AgendaPresidenziale, SalaGuerra } from "./finestre.js";
@@ -135,8 +135,13 @@ export class Partita implements Schermata {
     } else if (c === "indietro") tornaAlTitolo();
   }
 
+  /** Il punto è sulla carta, e non sotto la scheda o le notizie che le galleggiano sopra. */
+  private sullaCarta(x: number, y: number): boolean {
+    return S.view === "mappa" && y >= MAP_Y && y < MAP_Y + (M.carta?.height ?? 0) && !dentro(F.schedaMappa, x, y) && !dentro(F.notizieMappa, x, y);
+  }
+
   tap(x: number, y: number): void {
-    if (S.view !== "mappa") return;
+    if (!this.sullaCarta(x, y)) return;
     const i = paeseSotto(x, y);
     if (i < 0) return;
     const k = S.order.indexOf(i);
@@ -145,7 +150,7 @@ export class Partita implements Schermata {
   }
 
   move(x: number, y: number): void {
-    const h = S.view === "mappa" ? paeseSotto(x, y) : -1;
+    const h = this.sullaCarta(x, y) ? paeseSotto(x, y) : -1;
     if (h !== S.hovered) {
       S.hovered = h;
       R.ridisegna();
@@ -153,11 +158,11 @@ export class Partita implements Schermata {
   }
 
   drag(x0: number, y0: number, x: number, y: number, fine: boolean): void {
-    if (S.view === "mappa" && y0 >= MAP_Y && y0 < MAP_Y + (M.carta?.height ?? 0)) trascina(x - x0, y - y0, fine);
+    if (this.sullaCarta(x0, y0)) trascina(x - x0, y - y0, fine);
   }
 
   wheel(x: number, y: number, verso: number): void {
-    if (S.view !== "mappa" || !M.carta || y < MAP_Y || y >= MAP_Y + M.carta.height) return;
+    if (!this.sullaCarta(x, y)) return;
     setZoom(M.zoom + verso, R.ridisegna, [x, y - MAP_Y]);
     ui("clic");
   }
@@ -176,27 +181,29 @@ export class Partita implements Schermata {
     // livello d'ingrandimento: si tocca per cambiarlo
     const label = fill(t.zoomEtichetta, { z: t.zoom[M.zoom] ?? "" });
     const lw = CELL_W * textLength(label) + 8;
-    fb.fillRect(0, MAP_Y, lw, CELL_H + 2, RAMP.grey + 2);
+    drawPlate(fb, 0, MAP_Y, lw, CELL_H + 2);
     font.draw(fb, label, 4, MAP_Y + 1, M.zoom ? theme.textHighlight : theme.text);
     aree.add({ x: 0, y: MAP_Y, w: lw, h: CELL_H + 6 }, () => this.cmd("zoom"));
     // ◇ capitale politico, accanto (a destra c'è il paese sotto il puntatore)
     if (classicRules.capital.enabled) {
       const cap = fill(t.capitaleBarra, { v: num(Math.floor(sim.capital)) });
       const cw = CELL_W * textLength(cap) + 8;
-      fb.fillRect(lw + 4, MAP_Y, cw, CELL_H + 2, RAMP.grey + 2);
+      drawPlate(fb, lw + 4, MAP_Y, cw, CELL_H + 2);
       font.draw(fb, cap, lw + 8, MAP_Y + 1, sim.capital < 20 ? RAMP.red + 13 : theme.text);
     }
     // il paese sotto il puntatore
     if (S.hovered >= 0) {
       const name = nomeBreve(S.hovered);
       const w = CELL_W * textLength(name) + 8;
-      fb.fillRect(WIDTH - w, MAP_Y, w, CELL_H + 2, RAMP.grey + 2);
+      drawPlate(fb, WIDTH - w, MAP_Y, w, CELL_H + 2);
       font.draw(fb, name, WIDTH - w + 4, MAP_Y + 1, theme.textHighlight);
     }
-    fb.hline(0, MAP_Y + M.carta!.height, WIDTH, RAMP.grey + 9);
+    fb.hline(0, MAP_Y + M.carta!.height, WIDTH, RAMP.steel + 9);
 
     const r = F.schedaMappa;
     const card = drawWindow(fb, font, theme, r.x, r.y, r.w, r.h, t.schedaPaese);
+    // la scheda completa sta nella vista a elenco
+    aree.add(r, () => this.cmd("vista"));
     const idx = scelto();
     if (idx !== undefined) {
       const c = sim.world.countries[idx]!;
@@ -218,6 +225,19 @@ export class Partita implements Schermata {
         const [a, d] = war.sides;
         pair(3, t.inGuerra, fill(t.statoGuerra, { a: num(a.strength), b: num(d.strength) }));
       } else pair(3, t.influenza, `${S.f.dec.format(c.influence)}%`);
+      pair(4, t.popolazione, num(c.population));
+      pair(5, t.truppe, num(c.troops));
+      const indicatore = (k: number, label: string, v: number, testo: string, a: number) => {
+        drawText(fb, font, { x: card.x + 4, y: at(k), w: 17 * CELL_W }, label, theme.textDim, { mode: "ellipsis" });
+        drawGauge(fb, card.x + 4 + 17 * CELL_W, at(k) + 2, 43, v, a + 6, a + 11);
+        font.draw(fb, testo, card.x + card.w - 4 - CELL_W * textLength(testo), at(k), theme.text);
+      };
+      indicatore(6, t.ler, c.ler, num(100 * c.ler), RAMP.green);
+      indicatore(7, t.malcontento, c.outcry / 100, num(c.outcry), RAMP.amber);
+      if (idx !== sim.player && c.econPower) {
+        const livello = rapporto(idx);
+        drawText(fb, font, { x: card.x + 4, y: at(8), w }, t.umori[7 - livello] ?? "", RAPPORTI[livello - 1] ?? theme.text, { mode: "ellipsis" });
+      }
     }
     this.drawNotizie(aree, F.notizieMappa, true);
   }
@@ -239,7 +259,7 @@ export class Partita implements Schermata {
     for (const n of recent) {
       const when = dataNotizia(n, breve);
       const tx = box.x + 4 + CELL_W * (textLength(when) + 1);
-      const rows = layoutText({ x: tx, y, w: box.x + box.w - 4 - tx }, reportText(n), { maxLines: 2 });
+      const rows = layoutText({ x: tx, y, w: box.x + box.w - 10 - tx }, reportText(n), { maxLines: 2 });
       const spazio = Math.floor((fondo - y) / CELL_H);
       if (spazio <= 0) break;
       const vis = rows.slice(0, spazio);
@@ -324,6 +344,15 @@ export class Partita implements Schermata {
       gauge(t.ler, c.ler, pct(c.ler));
       gauge(t.malcontento, c.outcry / 100, S.f.dec.format(c.outcry));
       gauge(t.ansiaSociale, c.anxiety.social / 100, S.f.dec.format(c.anxiety.social));
+    }
+    // dove si trova: la carta del mondo ingrandita attorno al paese
+    const q = F.cartina;
+    const cartina = drawWindow(fb, font, theme, q.x, q.y, q.w, q.h, idx === undefined ? "" : nomeBreve(idx));
+    if (idx !== undefined && disegnaCartina(cartina, idx)) {
+      aree.add(q, () => {
+        S.view = "mappa";
+        ui("clic");
+      });
     }
     this.drawNotizie(aree, F.notizieElenco, false);
   }
@@ -455,8 +484,27 @@ export class Titolo implements Schermata {
     }
   }
 
+  /** A sinistra della finestra: il titolo grande e il globo, girato sul paese scelto. */
+  private drawSpazio(): void {
+    const alto = BARRA_ALTO + 1, fondo = BARRA_BASSO.y;
+    fb.fillRect(0, alto, WIDTH, fondo - alto, RAMP.black);
+    // stelle: sempre le stesse, da un generatore minimo
+    let v = 20_251;
+    const caso = (n: number) => { v = (v * 48_271) % 2_147_483_647; return v % n; };
+    for (let k = 0; k < 420; k++) {
+      const x = caso(WIDTH), y = alto + caso(fondo - alto), luce = caso(100);
+      fb.plot(x, y, RAMP.ice + 2 + Math.floor(luce / 9));
+      if (luce > 96) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) fb.plot(x + dx, y + dy, RAMP.ice + 5);
+    }
+    const g = globo(completaSetup(S.setup).paese);
+    if (g) fb.blit(g.pixels, g.size, g.size, 222 - g.size / 2, 306 - g.size / 2, 0);
+    const titolo = S.testi.titolo.toUpperCase();
+    font.drawBig(fb, titolo, Math.max(8, 222 - textLength(titolo) * CELL_W * 1.5), 30, RAMP.amber + 15, RAMP.amber + 7, RAMP.steel + 1);
+  }
+
   draw(aree: Aree): void {
     const t = S.testi;
+    this.drawSpazio();
     const r = F.titolo;
     const area = drawWindow(fb, font, theme, r.x, r.y, r.w, r.h, t.nuovaPartita);
     let y = area.y + 8;
@@ -464,7 +512,6 @@ export class Titolo implements Schermata {
       drawText(fb, font, { x: area.x + 8, y, w: area.w - 16 }, s, color, { align: "center", mode: "ellipsis" });
       y += CELL_H;
     };
-    center(t.titolo, theme.textHighlight);
     center(t.sottotitoloGioco, theme.textDim);
     aree.add({ x: area.x, y, w: area.w, h: CELL_H }, () => {
       comando("lingua");           // come il tasto L

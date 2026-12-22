@@ -4,7 +4,7 @@
 
 [![Controlli](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml/badge.svg)](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml)
 
-> **In English.** *Sala Operativa* ("the situation room") is a pixel-art geopolitical simulation set between 1990 and 2026. You lead the United States, China, Russia, the United Kingdom or Italy in a world of more than two hundred countries built from the real CIA World Factbook: diplomacy, covert operations, wars, the federal budget, elections and nuclear crises, on a 640×480 screen in the style of 1990s SVGA games. It runs in the browser, in English or Italian: [play online](https://timrouter.dns.army/sala-operativa/?lang=en) (press **L** on the start screen to switch language) or read the full [English README](README.en.md).
+> **In English.** *Sala Operativa* ("the situation room") is a pixel-art geopolitical simulation set between 1990 and 2026. You lead the United States, China, Russia, the United Kingdom or Italy in a world of more than two hundred countries built from the real CIA World Factbook: diplomacy, covert operations, wars, the federal budget, elections and nuclear crises, on a 960×540, 256-color pixel-art screen inspired by 1990s SVGA games. It runs in the browser, in English or Italian: [play online](https://timrouter.dns.army/sala-operativa/?lang=en) (press **L** on the start screen to switch language) or read the full [English README](README.en.md).
 
 **Una simulazione geopolitica in pixel-art, dal 1990 al 2026.** Guidi gli Stati Uniti, la Cina, la Russia, il Regno Unito o l'Italia in un mondo di oltre duecento paesi costruito sui dati reali del CIA World Factbook, fra diplomazia, operazioni coperte, guerre, bilancio, elezioni e crisi nucleari. Ogni partita parte dall'anno che scegli e può restare fedele alla storia o deviare verso un mondo alternativo.
 
@@ -12,14 +12,14 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 
 ![La mappa politica del 1990](docs/immagini/mappa-1990.png)
 
-> Prototipo giocabile nel browser, schermo 640×480 a 256 colori in stile SVGA anni '90: si gioca anche online su https://timrouter.dns.army/sala-operativa/. Licenza [GPL-3.0](LICENSE).
+> Prototipo giocabile nel browser, schermo 960×540 (16:9) a 256 colori, in stile SVGA anni '90: si gioca anche online su https://timrouter.dns.army/sala-operativa/. Licenza [GPL-3.0](LICENSE).
 
 ## Immagini
 
 | | |
 |---|---|
 | ![Schermata iniziale](docs/immagini/titolo.png) | ![Mappa con le notizie del giorno](docs/immagini/mappa-notizie.png) |
-| **Nuova partita**: paese, anno, seme, difficoltà, storia scritta, deriva, elezioni, disastri, agenda, ritmo delle guerre | **La sala operativa**: carta politica per ideologia e notizie dal mondo |
+| **Nuova partita**: il globo mostra il paese scelto; anno, seme, difficoltà, storia scritta, deriva, elezioni, disastri, agenda, ritmo delle guerre | **La sala operativa**: carta politica per ideologia e notizie dal mondo |
 | ![Allarme rosso: l'Iraq sta per invadere il Kuwait](docs/immagini/reazione-probabilita.png) | ![Riunione di gabinetto](docs/immagini/gabinetto.png) |
 | **Allarme rosso**: 3 agosto 1990, l'Iraq sta per invadere il Kuwait; ogni reazione con la probabilità di fermarlo, il veto e il costo | **Riunione di gabinetto**: il parere dei consiglieri sull'azione scelta |
 | ![La crisi del Golfo sulla carta](docs/immagini/mappa-tensione.png) | ![Sala della guerra](docs/immagini/sala-guerra.png) |
@@ -29,7 +29,7 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | ![Posta diplomatica](docs/immagini/posta.png) | ![Menu delle azioni](docs/immagini/azioni.png) |
 | **Posta diplomatica**: le proposte minori del mese, tutte insieme, con il loro effetto | **Azioni**: diplomazia, commercio, operazioni coperte, forza militare e nucleare, con le probabilità di riuscita e il costo in capitale politico |
 | ![La crisi del Golfo: il Kuwait è occupato](docs/immagini/storia.png) | ![Il mondo alla fine del 1993](docs/immagini/mappa-1993.png) |
-| **La storia chiede una scelta**: settembre 1990, il Kuwait è occupato; coalizione, sanzioni o fatto compiuto | **Un mondo che cambia forma**: 1993, l'URSS e la Jugoslavia non ci sono più; il lucchetto segna un paese occupato |
+| **La storia chiede una scelta**: settembre 1990, il Kuwait è occupato; coalizione, sanzioni o fatto compiuto | **Un mondo che cambia forma**: 1993, l'URSS e la Jugoslavia non ci sono più e la carta segue i confini nuovi |
 | ![Bilancio federale](docs/immagini/bilancio.png) | ![Minaccia nucleare: credibilità e costo di un bluff](docs/immagini/reazione.png) |
 | **Bilancio federale**: imposte e spese, con la proiezione di crescita, saldo e popolarità | **Minacce credibili**: quanto vale la minaccia nucleare per il Kuwait, e quanto costa se cade nel vuoto |
 | ![Rapporto della Segretaria di Stato](docs/immagini/consigliera-stato.png) | ![Rapporto del Segretario alla Difesa](docs/immagini/consigliere-difesa.png) |
@@ -37,7 +37,7 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | ![Un alleato è stato invaso](docs/immagini/alleato-invaso.png) | ![La carta dei rapporti con noi](docs/immagini/mappa-rapporti.png) |
 | **Difesa collettiva**: la Russia invade la Polonia e il patto NATO ci chiama; onorarlo, limitarsi a un embargo o tradirlo | **Rapporti con noi**: verde gli amici, rosso gli ostili |
 | ![Elenco dei paesi](docs/immagini/elenco.png) | ![Squadre e alleanze](docs/immagini/squadre.png) |
-| **Scheda paese**: economia, forze armate, ideologia, leadership e malcontento | **Alleanze**: la carta colorata per squadre (o per regioni) |
+| **Elenco e scheda**: la cartina del paese, economia, forze armate, ideologia, leadership e malcontento | **Alleanze**: la carta colorata per squadre (o per regioni) |
 | ![Vista fisica](docs/immagini/vista-fisica.png) | ![L'Unione Sovietica selezionata](docs/immagini/mappa-urss.png) |
 | **Vista fisica**: il rilievo pixel-art sotto i confini | **Il mondo del 1990**: Unione Sovietica, Jugoslavia, le due Germanie |
 | ![Partite salvate](docs/immagini/partite.png) | ![L'Italia e la guerra del Golfo](docs/immagini/italia.png) |
@@ -77,6 +77,7 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 - **Disastri**: carestie, terremoti, alluvioni, incidenti; quelli provocati dall'uomo hanno un colpevole, che la CIA scopre.
 - **Elettori dalla memoria corta**: una guerra vinta o un grande evento spostano la popolarità, ma in un anno o due l'effetto svanisce; al voto contano economia, diplomazia e amici difesi. Quando un amico è attaccato conta il risultato: una protesta a vuoto costa quanto il silenzio.
 - **Il presidente**: bilancio federale con quattro imposte e quattro spese che seguono il PIL, debito con interessi, una difesa che se smantellata allontana gli alleati, popolarità, elezioni ogni quattro anni (cinque in Italia e nel Regno Unito; in Russia ogni sei dal 2012; in Cina il congresso del Partito, ogni cinque), rischio di destituzione sotto il 15% (con un mese di preavviso), vittoria dopo venticinque mandati o, con l'agenda, alle seconde elezioni. Golpe e attentati stranieri contro il presidente aprono una crisi invece di chiudere la partita, e la CIA permette di sventarli.
+- **Pixel-art a 960×540, in 16:9 e 256 colori.** Una sola palette di sedici rampe per carta, ritratti e finestre; il globo della schermata iniziale gira sul paese scelto, la carta a tutto schermo ha i rilievi ombreggiati sotto i colori politici, la scheda di ogni paese la sua cartina.
 - **Sette consiglieri** per ogni paese, con ritratti pixel-art e rapporti propri; la riunione di gabinetto prima di ogni decisione.
 - **Partite salvate**: quella in corso si salva da sola ogni mese; altre otto si conservano nel browser, e ciascuna si può esportare in un file, come copia o per continuare su un altro dispositivo.
 - **Installabile e senza rete**: dal menu del browser il gioco si installa come un'app, su computer e telefono. Alla prima visita scarica i suoi file (circa 30 MB, 5 compressi) e da lì funziona anche senza connessione.
@@ -151,9 +152,9 @@ A ogni push su `main` e a ogni pull request, GitHub rigenera gli scenari ed eseg
 
 | percorso | contenuto |
 |---|---|
-| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 303 test (404 in tutto) |
+| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 304 test (415 in tutto) |
 | `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo, sceneggiature (1990, 2008, 2026), eventi storici, stati che nascono e schede dei paesi giocabili (si guidano Stati Uniti, Cina, Russia, Regno Unito e Italia: `docs/PIANO-PAESI.md`) |
-| `packages/ui` | lo schermo 640×480 a palette: framebuffer, dithering, font bitmap, finestre, carta |
+| `packages/ui` | lo schermo 960×540 a 256 colori: framebuffer, palette, dithering, font bitmap, finestre, carta con rilievo ombreggiato, globo, raffinamento dei ritratti |
 | `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`, frasi diverse per paese guidato in `varianti/`), audio, mappa, ritratti, scenari, partite salvate e il service worker per giocare senza rete |
 | `data/` | `worldbook.sqlite`: il CIA World Factbook 1990–2026 normalizzato ([data/README.md](data/README.md)) |
 | `tools/` | strumenti Python: costruzione del database, esportazione degli scenari, carta, rilievo, ritratti, audio, reverse engineering |

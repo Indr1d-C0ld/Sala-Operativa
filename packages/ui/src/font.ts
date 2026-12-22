@@ -52,6 +52,42 @@ export class BitmapFont {
     }
     return x;
   }
+
+  /**
+   * Scritta grande tre volte tanto, con i bordi smussati lungo le diagonali (Scale3x), sfumata dal
+   * tono `alto` a `basso` della stessa rampa e con contorno scuro e ombra: per i titoli.
+   */
+  drawBig(fb: Framebuffer, text: string, x: number, y: number, alto: number, basso: number, contorno: number): void {
+    const chars = [...text];
+    const w = chars.length * CELL_W;
+    const acceso = (px: number, py: number): boolean => {
+      if (px < 0 || py < 0 || px >= w || py >= CELL_H) return false;
+      const rows = this.glyphs.get(chars[px >> 3]!.codePointAt(0)!);
+      return !!rows && (rows[py]! & (0x80 >> (px & 7))) !== 0;
+    };
+    const W = w * 3, H = CELL_H * 3;
+    const m = new Uint8Array(W * H);
+    for (let py = 0; py < CELL_H; py++) {
+      for (let px = 0; px < w; px++) {
+        const [a, b, c, d, e, f, g, h, i] = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => acceso(px + dx, py + dy))) as [
+          boolean, boolean, boolean, boolean, boolean, boolean, boolean, boolean, boolean];
+        const q = b !== h && d !== f ? [
+          d === b ? d : e, (d === b && e !== c) || (b === f && e !== a) ? b : e, b === f ? f : e,
+          (d === b && e !== g) || (d === h && e !== a) ? d : e, e, (b === f && e !== i) || (h === f && e !== c) ? f : e,
+          d === h ? d : e, (d === h && e !== i) || (h === f && e !== g) ? h : e, h === f ? f : e,
+        ] : Array<boolean>(9).fill(e);
+        q.forEach((on, k) => { if (on) m[(py * 3 + Math.floor(k / 3)) * W + px * 3 + (k % 3)] = 1; });
+      }
+    }
+    const ogni = (fai: (px: number, py: number) => void) => { for (let k = 0; k < m.length; k++) if (m[k]) fai(x + (k % W), y + Math.floor(k / W)); };
+    ogni((px, py) => { for (let k = 1; k <= 3; k++) fb.plot(px + k, py + k, contorno); });
+    ogni((px, py) => { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) fb.plot(px + dx, py + dy, contorno); });
+    // le lettere stanno fra la quarta e la quarantesima riga: la sfumatura va da cima a fondo di quelle
+    ogni((px, py) => {
+      const t = Math.min(1, Math.max(0, (py - y - 5) / 33));
+      fb.plot(px, py, Math.round(alto + (basso - alto) * t));
+    });
+  }
 }
 
 /** Glifi disegnati a mano: 16 righe di 8 colonne, "#" acceso. */

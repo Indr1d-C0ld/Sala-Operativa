@@ -1,4 +1,5 @@
 import type { Framebuffer } from "./framebuffer.js";
+import { RAMP, defaultPalette } from "./palette.js";
 
 /** Carta politica rasterizzata (tools/build_map.py): un byte per pixel, 0 = mare, k = tessera k-1. */
 export interface MapRaster {
@@ -25,8 +26,8 @@ export interface MapStyle {
   /** Contorno del paese evidenziato. */
   highlight?: number;
   /**
-   * "politica" (predefinita): ogni paese a tinta piena, con il rilievo ridotto a una leggera
-   * variazione di tono dentro la rampa del colore. "fisica": il rilievo con una velatura.
+   * "politica" (predefinita): ogni paese ha la sua tinta, e il rilievo diventa l'ombreggiatura di
+   * monti e valli dentro la rampa del colore. "fisica": il rilievo con una velatura.
    */
   view?: "politica" | "fisica";
 }
@@ -53,7 +54,57 @@ export type MapEmphasis = "normale" | "sopra" | "scelto";
 /** Matrice di Bayer 4×4, come in framebuffer.ts. */
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** Quota del colore del paese sul rilievo (su 16), per livello di evidenza. */
-const COVER: Record<MapEmphasis, number> = { normale: 4, sopra: 6, scelto: 10 };
+const COVER: Record<MapEmphasis, number> = { normale: 3, sopra: 6, scelto: 5 };
+
+const ombre = new WeakMap<Uint8Array, Int8Array>();
+/**
+ * Ombreggiatura del rilievo, in ottavi di tono: quanto ogni pixel è più chiaro o più scuro della sua
+ * zona. Così sulla carta politica si vedono i versanti, non i biomi (la taiga scura, il deserto chiaro).
+ */
+export function hillshade(map: MapRaster): Int8Array | undefined {
+  const { relief, width: w, height: h } = map;
+  if (!relief) return undefined;
+  const gia = ombre.get(relief);
+  if (gia) return gia;
+  const p = defaultPalette();
+  const lumDi = Float32Array.from({ length: 256 }, (_, k) => 0.3 * p[k * 3]! + 0.59 * p[k * 3 + 1]! + 0.11 * p[k * 3 + 2]!);
+  // il mare non conta nella media: vicino alle coste schiarirebbe la terra
+  const lum = new Float32Array(relief.length), terra = new Float32Array(relief.length);
+  for (let i = 0; i < relief.length; i++) {
+    const c = relief[i]!;
+    if (c >= RAMP.sea && c < RAMP.sea + 16) continue;
+    terra[i] = 1;
+    lum[i] = lumDi[c]!;
+  }
+  const raggio = Math.max(3, Math.round(w / 200));
+  const media = (v: Float32Array): Float32Array => {
+    const righe = new Float32Array(v.length), out = new Float32Array(v.length);
+    for (let y = 0; y < h; y++) {
+      let s = 0;
+      for (let x = -raggio; x < w; x++) {
+        if (x + raggio < w) s += v[y * w + x + raggio]!;
+        if (x - raggio - 1 >= 0) s -= v[y * w + x - raggio - 1]!;
+        if (x >= 0) righe[y * w + x] = s;
+      }
+    }
+    // per colonne, ma scorrendo la memoria per righe: la somma di ogni colonna si aggiorna insieme alle altre
+    const s = new Float32Array(w);
+    for (let y = -raggio; y < h; y++) {
+      const entra = (y + raggio) * w, esce = (y - raggio - 1) * w;
+      if (y + raggio < h) for (let x = 0; x < w; x++) s[x]! += righe[entra + x]!;
+      if (esce >= 0) for (let x = 0; x < w; x++) s[x]! -= righe[esce + x]!;
+      if (y >= 0) out.set(s, y * w);
+    }
+    return out;
+  };
+  const somma = media(lum), peso = media(terra);
+  const out = new Int8Array(relief.length);
+  for (let i = 0; i < out.length; i++) {
+    if (terra[i]) out[i] = Math.max(-32, Math.min(24, Math.round((lum[i]! - somma[i]! / Math.max(1, peso[i]!)) * 0.8)));
+  }
+  ombre.set(relief, out);
+  return out;
+}
 
 /**
  * Disegna la carta in (x, y). `owners` dà per ogni tessera il paese (-1 = nessuno), `colorOf`
@@ -71,22 +122,20 @@ export function drawMap(
   style: MapStyle, emphasis: (country: number) => MapEmphasis = () => "normale", win?: MapWindow,
 ): void {
   const { width: w, height: h, pixels, relief } = map;
-  const owner = (p: number) => {
-    const t = pixels[p]!;
-    return t === 0 ? -2 : owners[t - 1] ?? -1;
-  };
-  const colors = new Map<number, number>();
-  const levels = new Map<number, MapEmphasis>();
-  const colorFor = (o: number) => {
-    let k = colors.get(o);
-    if (k === undefined) colors.set(o, (k = colorOf(o)));
-    return k;
-  };
-  const levelFor = (o: number) => {
-    let k = levels.get(o);
-    if (k === undefined) levels.set(o, (k = emphasis(o)));
-    return k;
-  };
+  const ombra = style.view === "fisica" ? undefined : hillshade(map);
+  // il paese di ogni valore di pixel (0 = mare), e colore ed evidenza di ogni paese che c'è
+  const diTessera = new Int16Array(256).fill(-1);
+  diTessera[0] = -2;
+  owners.forEach((o, t) => { diTessera[t + 1] = o; });
+  const owner = (p: number) => diTessera[pixels[p]!]!;
+  const colors: number[] = [], levels: MapEmphasis[] = [];
+  for (const o of new Set(owners)) {
+    if (o < 0) continue;
+    colors[o] = colorOf(o);
+    levels[o] = emphasis(o);
+  }
+  const colorFor = (o: number) => colors[o]!;
+  const levelFor = (o: number) => levels[o]!;
   const colorAt = (xx: number, yy: number): number => {
     const p = yy * w + xx;
     const o = owner(p);
@@ -102,15 +151,17 @@ export function drawMap(
       if (level === "scelto" && style.highlight !== undefined && (right !== o || down !== o || left !== o || up !== o)) {
         c = style.highlight;
       } else if (right === -2 || down === -2) c = style.coast;
-      else if (right !== o || down !== o) c = style.border;
+      else if (right !== o || down !== o) c = o >= 0 && relief && style.view !== "fisica" ? shade(colorFor(o), -7) : style.border;
       else if (relief && style.view === "fisica") {
         c = relief[p]!;
         if (o >= 0 && BAYER4[(yy & 3) * 4 + (xx & 3)]! < COVER[level]) c = colorFor(o);
+      } else if (relief && relief[p]! >= RAMP.sea && relief[p]! < RAMP.sea + 16) {
+        c = relief[p]!;                              // un lago
       } else {
         c = o === -1 ? style.neutral : colorFor(o);
         if (o >= 0 && level !== "normale") c = shade(c, level === "scelto" ? 3 : 2);
-        // il rilievo come ombreggiatura: ±2 toni nella rampa del colore (rampe da 16)
-        if (relief) c = shade(c, Math.round(((relief[p]! & 15) - 8) / 4));
+        // i versanti, da −4 a +3 toni nella rampa del colore, sfumati a dithering
+        if (ombra) c = shade(c, Math.floor((ombra[p]! + BAYER4[(yy & 3) * 4 + (xx & 3)]! / 2) / 8));
       }
     }
     return c;
