@@ -1,4 +1,37 @@
-# Post per X: Sala Operativa, il mondo si sveglia (dicembre 2026)
+# Post per X: Sala Operativa, le scelte pesano (22 dicembre 2026)
+
+Un solo post con italiano e inglese insieme, senza limite di caratteri. Immagini da allegare, nell'ordine, in `docs/post-x/` (1280×960, pixel raddoppiati): `sala-operativa-minaccia.png`, `sala-operativa-azioni-capitale.png`, `sala-operativa-bilancio.png`.
+
+## Post
+
+```text
+☢️ Sala Operativa: le scelte pesano · choices carry weight
+
+🇮🇹 Nella simulazione geopolitica in pixel-art dove sei il presidente degli Stati Uniti, dal 1990 al 2026, ora ogni scelta ha un prezzo. Le azioni consumano capitale politico, e ripetere la stessa mossa costa di più e riesce meno. Le minacce valgono quanto sono credibili: un bluff costa popolarità, e anche lasciare solo un amico. Chi viene colpito con l'atomica e ha ancora un arsenale quasi sempre risponde. Il bilancio segue il PIL e il debito in più costa interessi. Ho fatto giocare presidenti automatici per nove anni, 18 partite per strategia: il prudente resta in carica 18 volte su 18, chi non fa niente 6, chi minaccia sempre l'atomica nessuna. Gratis, nel browser, anche dal telefono, in italiano e in inglese. Codice libero.
+
+🇬🇧 In the pixel-art geopolitical sim where you are President of the United States, from 1990 to 2026, every choice now has a price. Actions spend political capital, and repeating the same move costs more and succeeds less often. Threats are worth as much as they are credible: a bluff costs approval, and so does leaving a friend alone. A country hit by a nuclear strike that still has an arsenal almost always answers in kind. The budget follows GDP and extra debt bears interest. I had automatic presidents play for nine years, 18 games per strategy: the prudent one stays in office 18 times out of 18, the one who does nothing 6, the one who always threatens nuclear war never. Free, in your browser, on phones too, in Italian and English. Open source.
+
+▶️ https://timrouter.dns.army/sala-operativa/
+💾 https://github.com/Indr1d-C0ld/Sala-Operativa
+
+#pixelart #indiegame #gamedev #retrogaming #strategygame #geopolitics #browsergame #simulation #opensource #giochi #videogiochi
+```
+
+## Immagini
+
+1. La minaccia nucleare per difendere il Kuwait: probabilità, credibilità e costo di un bluff.
+2. Il menu delle azioni, con il capitale politico e l'avviso su una mossa ripetuta.
+3. Il bilancio federale: imposte, spese che seguono il PIL e proiezione.
+
+Testo alternativo (per l'accessibilità), da incollare su ciascuna immagine:
+
+1. Pixel-art strategy game: a red alert window says Iraq is preparing to invade Kuwait; the nuclear threat is selected, with 25% odds, 50% credibility and the approval lost if it fails.
+2. Pixel-art menu of 26 presidential actions against the Soviet Union, each with its odds, and a line showing political capital and the cost of the selected action.
+3. Pixel-art federal budget window with taxes, spending and a projection of revenue, balance, debt and growth.
+
+---
+
+# Post precedente: il mondo si sveglia (16 dicembre 2026)
 
 Un solo post con italiano e inglese insieme, senza limite di caratteri. Immagini da allegare, nell'ordine, in `docs/post-x/` (1280×960, pixel raddoppiati): `sala-operativa-allarme.png`, `sala-operativa-tensione.png`, `sala-operativa-guerra.png`, `sala-operativa-rapporto.png`.
 
