@@ -1,0 +1,119 @@
+{
+  "presidenteUcciso": "Il presidente è stato assassinato. Fine della partita.",
+  "avvisoCia": "SVR: attacco in preparazione da parte {attore_di} contro {paese_il}",
+  "avvisoCiaOperazione": "FSB: complotto {attore_di} contro {paese_il} ({azione})",
+  "scandaloCoperta": "Scandalo: la stampa straniera svela un'operazione segreta russa contro {paese_il}",
+  "bilancio": "Bilancio dello Stato: proposta per il prossimo anno",
+  "sconfittaElettorale": "Elezioni perse: giudizio {v} su 100",
+  "consiglieri": {
+    "chief": {
+      "nome": "Marina Orlova",
+      "ruolo": "Capo dell'Amministrazione"
+    },
+    "security": {
+      "nome": "Viktor Zimin",
+      "ruolo": "Segretario del Consiglio di sicurezza"
+    },
+    "state": {
+      "nome": "Roman Levin",
+      "ruolo": "Ministro degli Esteri",
+      "breve": "Esteri"
+    },
+    "defense": {
+      "nome": "Oleg Rudakov",
+      "ruolo": "Ministro della Difesa"
+    },
+    "press": {
+      "nome": "Daria Belova",
+      "ruolo": "Portavoce del Cremlino"
+    },
+    "intelligence": {
+      "nome": "Pavel Sorokin",
+      "ruolo": "Direttore dell'SVR",
+      "breve": "SVR"
+    },
+    "economy": {
+      "nome": "Galina Frolova",
+      "ruolo": "Consigliera economica"
+    }
+  },
+  "paeseConquistato": "La Russia è stata conquistata. Fine della partita.",
+  "resaRifiutata": "Richiesta di resa della Russia: rifiuto {attore_di}",
+  "titoloControspionaggio": "FSB: complotto contro il presidente",
+  "giorniControspionaggio": "Giorni all'operazione, secondo l'FSB: {n}",
+  "operazioneSventata": "FSB: sventato il complotto {attore_di} contro la Russia ({azione})",
+  "crisiPresidente": "Crisi al Cremlino: {azione} {attore_di}, popolarità -{v}",
+  "colpevole": " (l'FSB accusa {colpevole_il})",
+  "comandi": {
+    "bilancio": {
+      "1": "Bilancio dello Stato: tasse e spese"
+    },
+    "agenda": {
+      "1": "Programma del mandato: obiettivi e punteggio"
+    }
+  },
+  "spiegaLer": "LER: la presa di un governo sul paese (se scende: disordini, golpe). Popolarità: il consenso della gente. Al voto contano tutte e due.",
+  "guida": {
+    "0": {
+      "testo": "È il 1° gennaio {anno}. Sei il presidente della Russia. Hai un arsenale enorme, un'economia fragile e vicini che ricordano l'Unione Sovietica. Il tuo compito è restare al Cremlino, e lasciare un paese che stia meglio di come l'hai trovato."
+    },
+    "3": {
+      "testo": "I tasti da 1 a 7 chiamano ministri e consiglieri, ognuno con un rapporto sul paese scelto. Nel menu delle azioni, G riunisce il gabinetto sull'azione evidenziata. B apre il bilancio dello Stato: tasse e spese decidono crescita e popolarità."
+    },
+    "4": {
+      "testo": "Alle urne pesano la popolarità e, un po' meno, la LER: quanto il governo tiene in mano il paese. Il primo rapporto (1) dice a quanto sei: sotto 40 punti hai perso, da 50 hai vinto. Si vota ogni quattro anni, ogni sei dal 2012. Fra un voto e l'altro la gente può scendere in piazza: la forza costa vite, consenso e fiducia."
+    },
+    "5": {
+      "testo": "Ogni azione consuma capitale politico, che cresce ogni mese con popolarità e LER. Ripetere la stessa mossa costa di più e rende meno. Le testate nucleari sono migliaia, ma chi minaccia sempre non viene più creduto. Invadere un vicino porta poca gloria, molti morti e anni di embarghi."
+    },
+    "6": {
+      "testo": "Ogni paese ricorda quello che gli fai: fiducia e rancori sfumano solo con gli anni. I vicini dell'ex Unione Sovietica sentono il richiamo dell'Occidente: se si fidano poco vogliono andare per la loro strada, e tocca a te rispondere. Washington limita il commercio quando si fida poco. Il ministro degli Esteri (3) dice chi si allontana."
+    },
+    "8": {
+      "testo": "Invio si ferma al primo giorno di crisi. Le notizie minori restano nell'archivio (N, poi F per filtrarle). W apre la sala della guerra: truppe, forza e perdite di ogni guerra, e il comando per avanzare fino alla prossima svolta. Con il programma del mandato, O mostra gli obiettivi del mandato. A ogni capodanno arriva il rapporto sull'anno chiuso."
+    }
+  },
+  "barraAria": {
+    "bilancio": "Bilancio dello Stato",
+    "agenda": "Programma del mandato"
+  },
+  "voceAgenda": "Programma",
+  "spiegaVoci": {
+    "elezioni": "Ogni quattro anni, sei dal 2012, il voto pesa popolarità e LER: sotto 40 punti si perde.",
+    "agenda": "Tre obiettivi per mandato, giudicati al voto, con un punteggio: finito il programma, la partita è vinta (O lo mostra)."
+  },
+  "testoAppello": "Appello {paese_di} alla Russia: minaccia d'invasione da parte {attore_di}.",
+  "annali": {
+    "agenda": "Programma"
+  },
+  "agendaCompiuta": "Programma compiuto: punteggio {v}",
+  "agendaTitolo": "Programma del mandato · mandato {n}",
+  "agendaNonAttiva": "Nessun programma in questa partita.",
+  "agendaFine": "Fine del programma: {data}",
+  "pericoloPopolarita": "Popolarità al {v}%: al Cremlino si cerca già un altro presidente. Primo esame a fine mese.",
+  "alleanzaRisposta": {
+    "0": "{alleanza}: patto onorato, {n} soldati russi per la difesa {paese_di}",
+    "1": "{alleanza}: solo un embargo russo per la difesa {paese_di}",
+    "2": "{alleanza}: patto tradito, nessun aiuto russo per la difesa {paese_di}"
+  },
+  "testoProtesta": "In molte città la gente è in strada per i salari, la corruzione e gli abusi di chi comanda. Aspetta una risposta.",
+  "rapporti": {
+    "chiefJudgement": "Giudizio, se si votasse oggi: {v0} punti su 100. Sotto 40 è perso, da 50 è vinto."
+  },
+  "storia": {
+    "mutui": {
+      "esiti": {
+        "regole": "Washington dà nuove regole alle banche: meno crescita, meno rischi."
+      }
+    },
+    "pandemia": {
+      "esiti": {
+        "chiuso": "Pandemia: chiudono anche gli Stati Uniti, l'economia mondiale si ferma.",
+        "aperto": "Pandemia: gli Stati Uniti restano aperti, i morti sono moltissimi."
+      }
+    }
+  },
+  "fineMotivo": {
+    "agendaComplete": "Programma compiuto: il mandato entra nei libri di storia."
+  }
+}

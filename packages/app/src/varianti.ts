@@ -8,6 +8,8 @@ import varChEn from "./testi/varianti/CH.en.json";
 import varChIt from "./testi/varianti/CH.it.json";
 import varItEn from "./testi/varianti/IT.en.json";
 import varItIt from "./testi/varianti/IT.it.json";
+import varRsEn from "./testi/varianti/RS.en.json";
+import varRsIt from "./testi/varianti/RS.it.json";
 import varUkEn from "./testi/varianti/UK.en.json";
 import varUkIt from "./testi/varianti/UK.it.json";
 import { CATALOGHI, type Lingua, type Testi } from "./i18n.js";
@@ -17,6 +19,7 @@ export const VARIANTI: Record<string, Record<Lingua, Variante>> = {
   IT: { it: varItIt, en: varItEn },
   UK: { it: varUkIt, en: varUkEn },
   CH: { it: varChIt, en: varChEn },
+  RS: { it: varRsIt, en: varRsEn },
 };
 
 /** Copia di `base` con le frasi di `v` al posto delle sue. */

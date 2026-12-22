@@ -343,7 +343,9 @@
     "chiefGrowth": "Growth, net of embargoes and oil: {v}%. {v2}% is expected.",
     "securityRival_0": "Trust {paese_di} in us: {v0}. No limits on trade.",
     "securityRival_1": "Trust {paese_di} in us: {v0}. Trade is restricted.",
-    "securityRival_2": "Trust {paese_di} in us: {v0}. Trade is restricted, along with its allies."
+    "securityRival_2": "Trust {paese_di} in us: {v0}. Trade is restricted, along with its allies.",
+    "stateOrbit": "The neighbor that trusts us least: {paese}, trust {v0}.",
+    "stateOrbitGone": "Neighbors that now look west: {v0}."
   },
   "umori": [
     "harmony of interests",
@@ -407,6 +409,11 @@
       "nome": "China",
       "sigla": "CHN",
       "spiega": "The growing giant: no elections, but the Party congress wants growth and order, and Washington distrusts you."
+    },
+    "RS": {
+      "nome": "Russia",
+      "sigla": "RUS",
+      "spiega": "A vast arsenal and a fragile economy, from 1992: the neighbors look west, and whoever threatens them loses them."
     }
   },
   "voceSeme": "World seed",
@@ -1866,6 +1873,238 @@
         "lenta": "Real estate deflates slowly, and growth with it.",
         "crollo": "Developers fail one after another: families protest outside the building sites."
       }
+    },
+    "ru_prezzi": {
+      "titolo": "Free prices",
+      "testo": "The Soviet Union has been gone for three weeks. The shops are empty, and the government proposes to free all prices at once.",
+      "scelte": {
+        "libera": "Free prices at once",
+        "gradi": "Step by step, with support",
+        "fermi": "Keep state prices"
+      },
+      "esiti": {
+        "shock": "Prices are free: goods return, a lifetime of savings disappears.",
+        "gradi": "Prices rise slowly, and those who have least get support.",
+        "vuoti": "Prices stay fixed, and the shelves stay empty."
+      }
+    },
+    "ru_parlamento": {
+      "titolo": "Parliament under siege",
+      "testo": "Parliament blocks the reforms and has named its own president. The deputies are shut inside, with armed men at the doors.",
+      "scelte": {
+        "carri": "Send in the tanks",
+        "voto": "New elections for everyone",
+        "cedi": "Give in to parliament"
+      },
+      "esiti": {
+        "cannonate": "Tanks fire on parliament: about 150 dead in central Moscow.",
+        "accordo": "Votes for both president and parliament: nobody shoots.",
+        "stallo": "Parliament stays put, and Moscow has two masters."
+      }
+    },
+    "ru_cecenia": {
+      "titolo": "Chechnya breaks away",
+      "testo": "Chechnya has declared independence. The generals promise to take Grozny in a few hours.",
+      "scelte": {
+        "attacca": "Send in the army",
+        "autonomia": "Negotiate broad autonomy",
+        "aspetta": "Wait"
+      },
+      "esiti": {
+        "guerra": "Grozny lies in ruins: tens of thousands dead, most of them civilians.",
+        "resa": "Grozny surrenders after a few days. Thousands are dead.",
+        "autonomia": "Deal with Chechnya: broad autonomy, and no war.",
+        "stallo": "Chechnya goes its own way, and Moscow does not decide."
+      }
+    },
+    "ru_rublo": {
+      "titolo": "The ruble collapses",
+      "testo": "The Asian crisis has reached us. Oil is cheap, the coffers are empty and debts fall due in days.",
+      "scelte": {
+        "svaluta": "Devalue and default",
+        "prestito": "A large foreign loan",
+        "stampa": "Print rubles"
+      },
+      "esiti": {
+        "default": "Russia defaults: banks close, savings vanish.",
+        "retto": "The loan props up the ruble, at a high price.",
+        "inflazione": "The new rubles are worth less every day, and so are wages."
+      }
+    },
+    "ru_cecenia2": {
+      "titolo": "Chechnya again",
+      "testo": "Bombs in apartment blocks killed three hundred people in their sleep, and armed bands entered Dagestan. The generals want to go back to Chechnya.",
+      "scelte": {
+        "attacca": "A new war",
+        "confine": "Seal the border",
+        "tratta": "Negotiate with Grozny"
+      },
+      "esiti": {
+        "guerra": "Second Chechen war: Grozny razed to the ground, thousands of civilians killed.",
+        "contenuta": "The border holds: clashes and deaths, but no war.",
+        "tregua": "Truce with Grozny: talks on autonomy and rebuilding.",
+        "attentati": "More bombings, more dead: people blame the government."
+      }
+    },
+    "ru_kursk": {
+      "titolo": "The submarine Kursk",
+      "testo": "The Kursk lies on the floor of the Barents Sea with 118 sailors. Some may still be alive. Norway and the United Kingdom offer help.",
+      "scelte": {
+        "aiuti": "Accept help at once",
+        "verita": "Tell the families everything",
+        "taci": "Say that all is well"
+      },
+      "esiti": {
+        "aiuti": "Norwegian divers open the Kursk: no one is alive, but it was tried.",
+        "verita": "The president meets the Kursk families and tells the truth: 118 dead.",
+        "silenzio": "Kursk: days of lies, then the truth. The 118 sailors are dead."
+      }
+    },
+    "ru_nato": {
+      "titolo": "NATO at the border",
+      "testo": "Estonia, Latvia and Lithuania have joined NATO. Its planes now fly minutes away from St. Petersburg.",
+      "scelte": {
+        "consiglio": "Work together with NATO",
+        "protesta": "Protest in words",
+        "missili": "Missiles in Kaliningrad"
+      },
+      "esiti": {
+        "consiglio": "Russia and NATO exchange observers: less suspicion in the Baltic.",
+        "protesta": "Moscow protests, and NATO stays where it is.",
+        "missili": "Missiles in Kaliningrad: the neighbors feel less safe, and say so."
+      }
+    },
+    "ru_gas": {
+      "titolo": "Ukraine's gas",
+      "testo": "Ukraine pays far less for gas than Europe does, and looks west more and more. The contract expired at midnight.",
+      "scelte": {
+        "chiudi": "Close the pipelines",
+        "gradi": "Fair prices in five years",
+        "sconto": "Keep the discount"
+      },
+      "esiti": {
+        "chiuso": "Gas to Ukraine cut off in midwinter: less reaches Europe too.",
+        "piegata": "Ukraine accepts the new price, and will remember it.",
+        "gradi": "Gas deal: the price will rise slowly, with no closed pipelines.",
+        "sconto": "Ukraine keeps its discount, and we pay the bill."
+      }
+    },
+    "ru_georgia": {
+      "titolo": "Night in Ossetia",
+      "testo": "The Georgian army is shelling Tskhinvali, where our peacekeepers are too. The tanks are ready to cross the border.",
+      "scelte": {
+        "invadi": "Enter Georgia",
+        "respingi": "Defend Ossetia only",
+        "parigi": "Accept mediation"
+      },
+      "esiti": {
+        "guerra": "Russian tanks enter Georgia: war between two neighbors.",
+        "respinti": "Clashes in Ossetia: hundreds dead, then the guns fall silent.",
+        "tregua": "Europe mediates: everyone goes back to where they were.",
+        "umiliati": "Mediation fails, and Moscow talks of humiliation."
+      }
+    },
+    "ru_petrolio": {
+      "titolo": "Oil in free fall",
+      "testo": "In four months oil has lost two thirds of its price. Half the budget comes from it, and factories are laying people off.",
+      "scelte": {
+        "fondo": "Use the reserve fund",
+        "imprese": "Invest in other industries",
+        "nulla": "Wait for it to rise"
+      },
+      "esiti": {
+        "fondo": "The reserve fund pays wages and pensions: the crisis hurts less.",
+        "imprese": "New industries appear: Russia depends a little less on oil.",
+        "sprechi": "The money for new industries ends up in the usual pockets.",
+        "crollo": "Idle factories and unpaid wages: the crisis enters every home."
+      }
+    },
+    "ru_brogli": {
+      "titolo": "The December ballot",
+      "testo": "Videos and observers show fraud in the vote for parliament. In Moscow tens of thousands ask for a new one.",
+      "scelte": {
+        "ripeti": "Hold the vote again",
+        "arresta": "Arrest the protest leaders",
+        "ignora": "Do not answer"
+      },
+      "esiti": {
+        "ripetute": "A new vote with observers: the government loses seats and gains respect.",
+        "arresti": "Hundreds of arrests and harsher laws against protests.",
+        "ignorati": "The Kremlin is silent, and the marches return every month."
+      }
+    },
+    "ru_crimea": {
+      "titolo": "A new government in Kyiv",
+      "testo": "After months of protest and a hundred dead in the square, Kyiv has a government that looks to Europe. Our fleet is in Crimea.",
+      "scelte": {
+        "annetti": "Take Crimea",
+        "base": "Negotiate over the naval base",
+        "accetta": "Recognize the new government"
+      },
+      "esiti": {
+        "annessa": "Russia annexes Crimea: sanctions follow, and people die in Donbas.",
+        "base": "Deal with Kyiv: the fleet stays, Crimea is Ukrainian.",
+        "persa": "Kyiv wants the base back: the fleet will have to leave.",
+        "kiev": "Moscow recognizes the government in Kyiv: the two countries talk again."
+      }
+    },
+    "ru_siria": {
+      "titolo": "The war in Syria",
+      "testo": "The Syrian government, our ally, is losing. The war has already killed more than two hundred thousand people.",
+      "scelte": {
+        "bombarda": "Send the air force",
+        "ginevra": "Bring everyone to Geneva",
+        "fuori": "Stay out"
+      },
+      "esiti": {
+        "bombe": "Russian planes save the Syrian government: the bombs kill thousands of civilians.",
+        "colloqui": "A truce is signed in Geneva: Syria can breathe again.",
+        "vani": "The Geneva talks end without a deal.",
+        "fuori": "Moscow stays out of Syria and leaves its ally alone."
+      }
+    },
+    "ru_ucraina": {
+      "titolo": "Troops at the border",
+      "testo": "We have 150,000 soldiers on Ukraine's borders. The generals say Kyiv will fall in three days. Ukraine has not attacked us.",
+      "scelte": {
+        "invadi": "Invade Ukraine",
+        "tratta": "Negotiate on security",
+        "ritira": "Bring the soldiers home"
+      },
+      "esiti": {
+        "invasione": "Russia invades Ukraine. Kyiv resists, and millions of people flee.",
+        "accordo": "Agreement on security in Europe: the soldiers go home.",
+        "ritiro": "The soldiers return to barracks. Nobody has died."
+      }
+    },
+    "ru_mobilitazione": {
+      "titolo": "Not enough soldiers",
+      "testo": "After seven months of war the losses are enormous and the front is falling back. The general staff wants to call up 300,000 men.",
+      "scelte": {
+        "richiama": "Call up the reservists",
+        "volontari": "Pay for volunteers",
+        "ritirati": "Withdraw from Ukraine"
+      },
+      "esiti": {
+        "richiamati": "Mobilization: 300,000 called up, and as many leave the country.",
+        "volontari": "Rich contracts for those who go: the poorest leave for the front.",
+        "ritirata": "Russia withdraws from Ukraine: the war is over."
+      }
+    },
+    "ru_fronte": {
+      "titolo": "Another year of war",
+      "testo": "The war in Ukraine has left hundreds of thousands dead and wounded. The front moves a few kilometers a month.",
+      "scelte": {
+        "tregua": "Propose a truce",
+        "avanti": "Continue the war",
+        "ritirati": "Withdraw from Ukraine"
+      },
+      "esiti": {
+        "tregua": "Truce in Ukraine: the front stops where it is, and the guns fall silent.",
+        "rifiuto": "Kyiv refuses a truce that leaves occupied land to Russia.",
+        "logoramento": "The war goes on: tens of thousands dead for a few villages.",
+        "ritirata": "Russia withdraws from Ukraine: the war is over."
+      }
     }
   },
   "storiaCosto": "{scelta} · capital {c}",
@@ -1965,5 +2204,23 @@
     "Tougher limits on trade with {paese_il}: the allies {attore_di} join in",
     "The allies {attore_di} lift their limits on trade with {paese_il}",
     "{attore_il}: no more limits on trade with {paese_il}"
+  ],
+  "titoloVicino": "A neighbor looks west",
+  "testoVicino": "{attore_il} trusts us less and less and is turning to the West. It wants to choose its own friends.",
+  "scelteVicino": [
+    "Cheap gas and loans",
+    "Part as friends",
+    "Threats and closed pipelines"
+  ],
+  "spiegaVicino": [
+    "It costs {c} points of political capital: we have {n}. Trust will grow, but only for a few years.",
+    "Approval {v}, LER {ler}%. It stays a good neighbor, and the West trusts us a little more.",
+    "It works {p} times in 100. It leaves a grudge, scares the other neighbors and alarms the West."
+  ],
+  "vicinoRisposta": [
+    "Cheap gas and loans: {attore_il} stays close to us",
+    "{attore_il} looks west, and stays on good terms with us",
+    "{attore_il} gives in to our threats, but does not forget",
+    "Threats are not enough: {attore_il} breaks with us and looks west"
   ]
 }

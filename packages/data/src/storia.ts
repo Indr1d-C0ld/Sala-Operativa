@@ -312,7 +312,7 @@ export const storia: HistoryEvent[] = [
     effects: { si: [{ secede: "OD", from: "SU" }] },
   },
   {
-    id: "crimea", date: "2014-02-27", country: "UP", when: [{ free: "UP" }, { free: "RS" }, { not: { war: "UP" } }, { not: { member: "UP", of: "nato" } }], auto: 1,
+    id: "crimea", date: "2014-02-27", country: "UP", except: "RS", when: [{ free: "UP" }, { free: "RS" }, { not: { war: "UP" } }, { not: { member: "UP", of: "nato" } }], auto: 1,
     choices: [
       { id: "truppe", cost: 25, outcomes: [{ to: "ferma", weight: 45 }, { to: "presa", weight: 55 }] },
       { id: "sanzioni", cost: 10, outcomes: [{ to: "presa", weight: 85 }, { to: "ferma", weight: 15 }] },
@@ -338,7 +338,7 @@ export const storia: HistoryEvent[] = [
     },
   },
   {
-    id: "ucraina", date: "2021-12-17", jitter: 20, country: "UP",
+    id: "ucraina", date: "2021-12-17", jitter: 20, country: "UP", except: "RS",
     when: [{ free: "UP" }, { free: "RS" }, { not: { war: "UP" } }, { not: { member: "UP", of: "nato" } }, { not: { ideology: "UP", in: "B" } }], auto: 3,
     choices: [
       { id: "armi", cost: 20, outcomes: [{ to: "dissuasa", weight: 30 }, { to: "armata", weight: 70 }] },
@@ -355,7 +355,7 @@ export const storia: HistoryEvent[] = [
   },
   {
     id: "nordici", date: "2023-04-04", country: "FI",
-    when: [{ any: [{ happened: "ucraina", branch: "invasione" }, { happened: "ucraina", branch: "armata" }] }, { member: "US", of: "nato" }, { free: "FI" }], ...sempre(),
+    when: [{ any: [{ happened: "ru_ucraina", branch: "invasione" }, { happened: "ucraina", branch: "invasione" }, { happened: "ucraina", branch: "armata" }] }, { member: "US", of: "nato" }, { free: "FI" }], ...sempre(),
     effects: { si: [{ ally: "nato", join: ["FI", "SW"] }, { opinion: ["RS", "US", -10] }] },
   },
 ];

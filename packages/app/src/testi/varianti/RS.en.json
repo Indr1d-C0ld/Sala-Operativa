@@ -1,0 +1,119 @@
+{
+  "presidenteUcciso": "The President has been assassinated. Game over.",
+  "avvisoCia": "SVR: {attore_il} is preparing an attack on {paese_il}",
+  "avvisoCiaOperazione": "FSB: {attore_il} is plotting against {paese_il} ({azione})",
+  "scandaloCoperta": "Scandal: the foreign press uncovers a secret Russian operation against {paese_il}",
+  "bilancio": "State budget: proposal for next year",
+  "sconfittaElettorale": "Election lost: verdict {v} out of 100",
+  "consiglieri": {
+    "chief": {
+      "nome": "Marina Orlova",
+      "ruolo": "Kremlin Chief of Staff"
+    },
+    "security": {
+      "nome": "Viktor Zimin",
+      "ruolo": "Security Council Secretary"
+    },
+    "state": {
+      "nome": "Roman Levin",
+      "ruolo": "Foreign Minister",
+      "breve": "Foreign"
+    },
+    "defense": {
+      "nome": "Oleg Rudakov",
+      "ruolo": "Defense Minister"
+    },
+    "press": {
+      "nome": "Daria Belova",
+      "ruolo": "Kremlin Spokeswoman"
+    },
+    "intelligence": {
+      "nome": "Pavel Sorokin",
+      "ruolo": "Director of the SVR",
+      "breve": "SVR"
+    },
+    "economy": {
+      "nome": "Galina Frolova",
+      "ruolo": "Economic Advisor"
+    }
+  },
+  "paeseConquistato": "Russia has been conquered. Game over.",
+  "resaRifiutata": "{attore_il} rejects Russia's demand for surrender",
+  "titoloControspionaggio": "FSB: plot against the President",
+  "giorniControspionaggio": "Days to the operation, according to the FSB: {n}",
+  "operazioneSventata": "FSB: {azione} plot by {attore_il} against Russia foiled",
+  "crisiPresidente": "Crisis in the Kremlin: {azione} by {attore_il}, approval -{v}",
+  "colpevole": " (the FSB blames {colpevole_il})",
+  "comandi": {
+    "bilancio": {
+      "1": "State budget: taxes and spending"
+    },
+    "agenda": {
+      "1": "Program of the term: goals and score"
+    }
+  },
+  "spiegaLer": "LER: a government's grip on its country (if it falls: unrest, coups). Approval: the people's support. The vote weighs both.",
+  "guida": {
+    "0": {
+      "testo": "It is January 1, {anno}. You are the President of Russia. You have a vast arsenal, a fragile economy and neighbors who remember the Soviet Union. Your task is to stay in the Kremlin, and to leave a country better off than you found it."
+    },
+    "3": {
+      "testo": "Keys 1 to 7 call your ministers and advisors, each with a report on the selected country. In the actions menu, G convenes the cabinet on the highlighted action. B opens the state budget: taxes and spending drive growth and approval."
+    },
+    "4": {
+      "testo": "At the polls approval counts and so does, a little less, LER: how firmly the government holds the country. The first report (1) shows where you stand: below 40 points you lose, from 50 you win. Votes come every four years, every six from 2012. In between, people may take to the streets: force costs lives, approval and trust."
+    },
+    "5": {
+      "testo": "Every action spends political capital, which grows monthly with approval and LER. Repeating the same move costs more and yields less. We have thousands of nuclear warheads, but those who always threaten are no longer believed. Invading a neighbor brings little glory, many dead and years of embargoes."
+    },
+    "6": {
+      "testo": "Every country remembers what you do to it: trust and grudges fade only over the years. The neighbors of the former Soviet Union feel the pull of the West: when trust is low they want to go their own way, and the answer is yours. Washington limits trade when it trusts us little. The Foreign Minister (3) says who is drifting away."
+    },
+    "8": {
+      "testo": "Enter stops on the first day of a crisis. Minor news stays in the archive (N, then F to filter it). W opens the war room: troops, strength and losses of every war, and the command to advance to the next turning point. With the program of the term, O shows the goals of the term. Every New Year brings the report on the year just closed."
+    }
+  },
+  "barraAria": {
+    "bilancio": "State budget",
+    "agenda": "Program of the term"
+  },
+  "voceAgenda": "Program",
+  "spiegaVoci": {
+    "elezioni": "Every four years, six from 2012, the vote weighs approval and LER: below 40 points you lose.",
+    "agenda": "Three goals per term, judged at the election, with a score: finish the program and you win (O shows it)."
+  },
+  "testoAppello": "Appeal {paese_da} to Russia: invasion threat {attore_da}.",
+  "annali": {
+    "agenda": "Program"
+  },
+  "agendaCompiuta": "Program complete: score {v}",
+  "agendaTitolo": "Program of the term · term {n}",
+  "agendaNonAttiva": "No program in this game.",
+  "agendaFine": "End of the program: {data}",
+  "pericoloPopolarita": "Approval at {v}%: the Kremlin is already looking for another president. First review at month's end.",
+  "alleanzaRisposta": {
+    "0": "{alleanza}: pact honored, {n} Russian soldiers for the defense {paese_di}",
+    "1": "{alleanza}: only a Russian embargo for the defense {paese_di}",
+    "2": "{alleanza}: pact betrayed, no Russian help for the defense {paese_di}"
+  },
+  "testoProtesta": "In many cities people are in the streets over wages, corruption and abuse of power. They are waiting for an answer.",
+  "rapporti": {
+    "chiefJudgement": "The verdict, if the vote were today: {v0} points out of 100. Below 40 is lost, from 50 is won."
+  },
+  "storia": {
+    "mutui": {
+      "esiti": {
+        "regole": "Washington gives banks new rules: less growth, less risk."
+      }
+    },
+    "pandemia": {
+      "esiti": {
+        "chiuso": "Pandemic: the United States closes too, the world economy stops.",
+        "aperto": "Pandemic: the United States stays open, the dead are very many."
+      }
+    }
+  },
+  "fineMotivo": {
+    "agendaComplete": "Program complete: the term goes into the history books."
+  }
+}

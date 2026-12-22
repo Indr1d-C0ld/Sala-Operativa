@@ -5,7 +5,6 @@ import type { Nation } from "@melchior/core";
  * del giudizio. `ready: false`: la scheda serve alle misure, ma il gioco non la offre ancora.
  *
  * Le date sono quelle vere; una partita parte dall'ultima prima del suo inizio e poi segue la cadenza.
- * Il giudizio della Russia è provvisorio: si tara nella tappa 4.
  */
 export const giocabili: Record<string, Nation> = {
   US: { code: "US", ready: true, government: "elections", vote: "november" },
@@ -73,13 +72,38 @@ export const giocabili: Record<string, Nation> = {
     judge: { popularity: 0.4, ler: 0.3, growth: 0.3 },
   },
 
-  // elezioni presidenziali: cinque anni il primo mandato, poi quattro, sei dal 2012
+  /*
+   * Russia, dal 1992: un arsenale enorme sopra un'economia fragile. Si vota per il presidente (cinque
+   * anni il primo mandato, poi quattro, sei dal 2012), ma alle urne pesa anche quanto il governo tiene
+   * in mano il paese. I vicini che stavano nell'URSS sentono il richiamo dell'Occidente: tenerli con le
+   * minacce li allontana. Washington stringe quando si fida poco, e finché dura un'invasione non allenta.
+   */
   RS: {
-    code: "RS", ready: false, from: 1992, government: "elections",
+    code: "RS", ready: true, from: 1992, government: "elections",
+    objectives: ["growth", "popularity", "peace", "debt", "rival"], growthGoal: 0.02,
+    expects: [[1992, 0.002], [2000, 0.035], [2008, 0.033], [2024, 0.039]], burden: 0.7, glory: 0.2,
+    grudges: [
+      { from: 2009, to: 2014, opinions: { GG: -55, UP: -10, PL: -12 } },
+      { from: 2015, to: 2022, opinions: { UP: -75, GG: -55, MD: -25, US: -30, UK: -30, PL: -40, GM: -25, FR: -20, CA: -25, JA: -15 } },
+      { from: 2023, opinions: { UP: -98, GG: -60, MD: -55, KZ: -15, AM: -25, US: -60, UK: -75, PL: -85, GM: -65, FR: -65, CA: -65, JA: -55, IT: -50, FI: -70 } },
+    ],
+    protests: {
+      outcry: 50, popularity: 42, chance: 0.1, pause: 400,
+      talk: { cost: 20, popularity: 3, ler: -0.03, debt: 0.004 },
+      wait: { popularity: -2, ler: -0.05 },
+      force: { popularity: -8, ler: 0, toll: [5, 120], opinion: -10 },
+    },
+    rival: { code: "US", allies: ["UK", "GM", "FR", "PL", "JA", "CA"], fear: 20, steps: [-35, -60], ease: 12, weights: [0.3, 0.6], chance: 0.15, pause: 120, war: 40 },
+    orbit: {
+      pulls: { UP: 30, GG: 28, MD: 25, AJ: 18, AM: 12, UZ: 14, KZ: 8, KG: 8, BO: 5, TI: 4 }, below: -15, war: 25, chance: 0.12, pause: 500,
+      gift: { cost: 15, debt: 0.004, opinion: 25 },
+      release: { popularity: -4, ler: -0.02, opinion: 15, west: 6 },
+      press: { hold: 45, popularity: [-1, -6], ler: -0.04, opinion: -35, others: -8, west: -12 },
+    },
     vote: {
       dates: ["1991-06-12", "1996-06-16", "2000-03-26", "2004-03-14", "2008-03-02", "2012-03-04", "2018-03-18", "2024-03-17"],
       years: [[1991, 5], [1996, 4], [2012, 6]],
     },
-    judge: { popularity: 0.7, ler: 0.3 },
+    judge: { popularity: 0.6, ler: 0.4 },
   },
 };

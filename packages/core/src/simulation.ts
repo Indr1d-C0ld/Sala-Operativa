@@ -84,7 +84,7 @@ export interface Report {
     | "troopsApproaching" | "troopsDeployed" | "troopsIncreased" | "deployRefused" | "warJoined" | "troopsSurrendered"
     | "mobilization" | "surrenderDemandRefused" | "disaster" | "agendaComplete" | "popularityDanger" | "alliesLeft"
     | "coalitionAnswer" | "confidenceWon" | "earlyVote" | "snapVote" | "campaign"
-    | "protestAnswer" | "rivalStep"
+    | "protestAnswer" | "rivalStep" | "orbitAnswer"
     | "allianceInvoked" | "allianceAnswer" | "allianceLeft" | "allianceEnded" | "oilShock" | "oilCalm" | "refugees"
     | "ceasefire" | "warTerritory" | "warRegime" | "liberated" | "withdrawalRefused" | "reinforcements" | "ceasefireRefused" | "history";
   /** ◇ Evento storico e suo esito (`rules.history`). */
@@ -145,6 +145,8 @@ export type PendingChoice =
   | { kind: "confidence" }
   /** ◇ La piazza protesta e il governo deve rispondere (`Nation.protests`): `decideProtest`. */
   | { kind: "protest" }
+  /** ◇ Un vicino vuole andare per la sua strada (`Nation.orbit`): `decideOrbit`. */
+  | { kind: "orbit"; actor: number }
   /** ◇ Un evento storico che il giocatore può cambiare: si risponde con `decideHistory`. */
   | { kind: "history"; event: string };
 
@@ -159,6 +161,9 @@ export type ConfidenceChoice = (typeof CONFIDENCE_CHOICES)[number];
 /** ◇ Risposte a una protesta di piazza: trattare, aspettare, usare la forza. */
 export const PROTEST_CHOICES = ["talk", "wait", "force"] as const;
 export type ProtestChoice = (typeof PROTEST_CHOICES)[number];
+/** ◇ Risposte a un vicino che guarda altrove: aiutarlo, lasciarlo andare, fare pressione. */
+export const ORBIT_CHOICES = ["gift", "release", "press"] as const;
+export type OrbitChoice = (typeof ORBIT_CHOICES)[number];
 /** ◇ Perché non si possono indire le elezioni: non tocca al governo, già fissate, troppo presto, ormai vicine, poco capitale. */
 export type SnapRefusal = "never" | "called" | "tooSoon" | "tooLate" | "noCapital";
 export type AllianceChoice = (typeof ALLIANCE_CHOICES)[number];
@@ -297,6 +302,8 @@ export interface SimulationSnapshot {
   lastProtest?: number | null;
   rivalStage?: number;
   lastRivalOffer?: number | null;
+  lastOrbit?: number | null;
+  orbitGone?: string[];
 }
 
 /** ◇ Una minaccia del giocatore, e un attacco nucleare che lo riguarda, con il giorno. */
@@ -334,6 +341,9 @@ export class Simulation {
   /** ◇ Quanto stringe l'avversario (`Nation.rival`): 0 niente, 1 limiti al commercio, 2 anche gli alleati; e la sua ultima proposta. */
   rivalStage = 0;
   private lastRivalOffer: number | null = null;
+  /** ◇ Giorno dell'ultima risposta a un vicino, e quelli che se ne sono andati (`Nation.orbit`). */
+  lastOrbit: number | null = null;
+  orbitGone: string[] = [];
   /** Giorni dall'1/1/1970 (UTC). */
   day: number;
   queue: GameEvent[] = [];
@@ -410,6 +420,7 @@ export class Simulation {
       shiftPeace(this.world, this.rules.difficulty[o.difficulty].peaceShift);
     }
     if (o.script) this.applyScript(o.script);
+    this.rivalStage = this.rivalNow();
     if (o.history) this.startHistory();
     this.yearOpen = openYear(this.world, this.rules, this.player, this.budget?.popularity ?? 0, this.day);
     if (o.agenda && this.budget) this.agenda = startAgenda(this.agendaContext(), this.rng);
@@ -420,12 +431,11 @@ export class Simulation {
    * eventi vanno in coda. Restituisce il numero di eventi messi in coda.
    */
   applyScript(script: Script): number {
-    const { events, wars } = resolveScript(this.world, this.rules, script, this.day);
-    for (const war of wars) this.report({ key: "warStarted", actor: war.sides[0].countries[0]!, country: war.theater });
     // quello che il copione farebbe fare al nostro paese lo decide il giocatore
-    const others = this.interactive ? events.filter((e) => !(e.kind === "action" && e.actor === this.player)) : events;
-    this.queue.push(...others);
-    return others.length;
+    const { events, wars } = resolveScript(this.world, this.rules, script, this.day, this.interactive ? this.player : -1);
+    for (const war of wars) this.report({ key: "warStarted", actor: war.sides[0].countries[0]!, country: war.theater });
+    this.queue.push(...events);
+    return events.length;
   }
 
   /** ◇ La scheda del paese guidato. */
@@ -480,6 +490,12 @@ export class Simulation {
   /** ◇ Mette in programma gli eventi storici da oggi in poi (anche in una partita già cominciata). */
   startHistory(): void {
     if (this.rules.history.enabled) this.history = planHistory(this.rules.history.events, this.rng, this.day, this.nation);
+    // ◇ i rancori di quello che è successo prima della partita
+    const year = this.date.getUTCFullYear();
+    for (const g of this.interactive ? this.card.grudges ?? [] : []) {
+      if (year < g.from || (g.to !== undefined && year > g.to)) continue;
+      for (const [code, v] of Object.entries(g.opinions)) if (indexOf(this.world, code) >= 0) shiftOpinion(this.world, indexOf(this.world, code), this.player, v);
+    }
   }
 
   /** ◇ L'evento storico su cui il giocatore deve decidere, o undefined. */
@@ -555,6 +571,12 @@ export class Simulation {
       this.report({ key: "regimeChange", country });
       forgetRegime(this.world, this.rules, country);
     },
+    truce: (a, t, keep) => {
+      const war = this.world.wars.find((x) => x.theater === t && x.sides[0].countries[0] === a);
+      if (!war) return;
+      if (!keep && war.front !== undefined) war.front = 0;
+      this.truce(war);
+    },
     // via dalla coda attacchi chirurgici, invasioni, e gli avvisi che li annunciano
     calm: (i) => {
       this.queue = this.queue.filter((e) => !("actor" in e && e.actor === i
@@ -627,6 +649,7 @@ export class Simulation {
       ...(this.budget && this.card.judge ? { judgement: this.judgement } : {}),
       ...(this.budget && this.card.judge?.growth ? { growth: this.realGrowth, expects: this.budgetRules().expectedGrowth } : {}),
       ...(this.rivalIndex() >= 0 ? { rival: { country: this.rivalIndex(), stage: this.rivalStage, trust: this.rivalTrust()! } } : {}),
+      ...(this.weakestNeighbour() ? { orbit: { ...this.weakestNeighbour()!, gone: this.orbitGone.length } } : {}),
       news: this.reports.slice(-400).filter((r) => r.key !== "endOfMonth" && r.key !== "endOfYear"),
       deeds: this.deeds, day: this.day,
       pending: this.queue.flatMap((e) => (e.kind === "action" ? [{ actor: e.actor, target: e.target, code: e.code, day: e.day }] : [])),
@@ -835,7 +858,9 @@ export class Simulation {
     if (playerSide >= 0 && (won || loser === 0)) {
       // ◇ in una guerra guidata da altri una media potenza rischia, e guadagna, di meno
       const led = war.sides[playerSide]!.countries[0] === this.player || war.theater === this.player;
-      this.popularity((playerSide === loser ? -10 : 10) * (led ? 1 : this.card.burden ?? 1), "wars", true);
+      // ◇ vincere una guerra d'invasione, dove la scheda lo dice, non porta la stessa gloria
+      const glory = playerSide !== loser && attacker === this.player && aim !== "liberation" ? this.card.glory ?? 1 : 1;
+      this.popularity((playerSide === loser ? -10 : 10) * (led ? glory : this.card.burden ?? 1), "wars", true);
       if (playerSide === loser) {
         this.warsLost += 1;
         this.tally.warsLost += 1;
@@ -1238,30 +1263,128 @@ export class Simulation {
     const i = this.rivalIndex();
     if (i < 0) return null;
     const [P, R] = [this.world.countries[this.player]!, this.world.countries[i]!];
-    return opinion(this.world, i, this.player) - this.card.rival!.fear * Math.min(1, P.influence / Math.max(R.influence, 0.1));
+    return opinion(this.world, i, this.player) - this.card.rival!.fear * Math.min(1, P.influence / Math.max(R.influence, 0.1)) - (this.invading ? this.card.rival!.war ?? 0 : 0);
+  }
+
+  /** ◇ Stiamo invadendo qualcuno: una guerra cominciata da noi, e non per liberare un paese occupato. */
+  get invading(): boolean {
+    return this.world.wars.some((x) => x.sides[0].countries[0] === this.player && x.aim !== "liberation");
+  }
+
+  /** ◇ Quanto stringe già l'avversario, per embarghi nati fuori da qui (scenari ed eventi storici): 0–2. */
+  private rivalNow(): number {
+    const i = this.rivalIndex();
+    const on = (a: number) => (this.world.embargoes ?? []).some((e) => e.from === a && e.to === this.player && e.until === null);
+    if (i < 0 || !on(i)) return this.rivalStage;
+    const allies = this.card.rival!.allies.map((c) => indexOf(this.world, c));
+    return Math.max(this.rivalStage, 2 * allies.filter((a) => a >= 0 && on(a)).length >= allies.length ? 2 : 1);
   }
 
   /** ◇ Fine mese: l'avversario stringe o allenta di un gradino. */
   private rivalCheck(): void {
     const r = this.card.rival;
     const i = this.rivalIndex();
-    if (!r || i < 0 || !this.interactive || this.rng.next() >= r.chance) return;
+    if (!r || i < 0 || !this.interactive) return;
+    this.rivalStage = this.rivalNow();
+    if (this.rng.next() >= r.chance) return;
     const trust = this.rivalTrust()!;
     const s = this.rivalStage;
-    const next = s < 2 && trust <= r.steps[s]! ? s + 1 : s > 0 && trust > r.steps[s - 1]! + r.ease ? s - 1 : s;
+    const next = s < 2 && trust <= r.steps[s]! ? s + 1 : s > 0 && !this.invading && trust > r.steps[s - 1]! + r.ease ? s - 1 : s;
     if (next === s) return;
     this.rivalStage = next;
     const w = this.world;
-    if (next) setEmbargo(w, i, this.player, r.weights[next - 1]!, this.day, null);
+    // stringendo non si addolcisce un embargo già più duro
+    const limit = (a: number, k: number) => {
+      const now = next > s ? w.embargoes?.find((e) => e.from === a && e.to === this.player)?.weight ?? 0 : 0;
+      setEmbargo(w, a, this.player, Math.max(now, r.weights[k]!), this.day, null);
+    };
+    if (next) limit(i, next - 1);
     else liftEmbargo(w, i, this.player);
     for (const code of r.allies) {
       const a = indexOf(w, code);
       if (a < 0 || a === this.player || !w.countries[a]!.econPower) continue;
       // si muovono solo gli alleati rimasti con lui
-      if (next === 2 && relationLevel(w, this.rules, i, a, 0) >= 5) setEmbargo(w, a, this.player, r.weights[1], this.day, null);
+      if (next === 2 && relationLevel(w, this.rules, i, a, 0) >= 5) limit(a, 1);
       else if (s === 2) liftEmbargo(w, a, this.player);
     }
     this.report({ key: "rivalStep", actor: i, country: this.player, stage: next, value: next > s ? 1 : -1 });
+  }
+
+  /** ◇ Quanto si fida di noi un vicino, tolto il richiamo dell'Occidente (`Nation.orbit`); null se non ne sente. */
+  neighbourTrust(i: number): number | null {
+    const o = this.card.orbit;
+    const c = this.world.countries[i];
+    const pull = c && o?.pulls[c.key];
+    if (!o || !c || pull === undefined) return null;
+    return opinion(this.world, i, this.player) - pull - (this.invading ? o.war : 0);
+  }
+
+  /** ◇ Il vicino meno fiducioso fra quelli rimasti, indipendenti e in pace con noi. */
+  private weakestNeighbour(): { weakest: number; trust: number } | null {
+    const w = this.world;
+    let out: { weakest: number; trust: number } | null = null;
+    for (const code of Object.keys(this.card.orbit?.pulls ?? {})) {
+      const i = indexOf(w, code);
+      if (i < 0 || i === this.player || this.orbitGone.includes(code) || !w.countries[i]!.econPower || w.countries[i]!.controlledBy !== i) continue;
+      if (w.wars.some((x) => x.theater === i || (x.sides.some((s) => s.countries.includes(i)) && x.sides.some((s) => s.countries.includes(this.player))))) continue;
+      const trust = this.neighbourTrust(i)!;
+      if (!out || trust < out.trust) out = { weakest: i, trust };
+    }
+    return out;
+  }
+
+  /** ◇ Fine mese: un vicino può chiedere di andare per la sua strada. */
+  private orbitCheck(): void {
+    const o = this.card.orbit;
+    if (!o || !this.interactive || !this.budget || this.pending || this.gameOver) return;
+    if (this.lastOrbit !== null && this.day - this.lastOrbit < o.pause) return;
+    const n = this.weakestNeighbour();
+    if (n && n.trust <= o.below && this.rng.next() < o.chance) this.pending = { kind: "orbit", actor: n.weakest };
+  }
+
+  /** ◇ Risponde a un vicino che guarda altrove; false se il capitale politico non basta per aiutarlo. */
+  decideOrbit(choice: OrbitChoice): boolean {
+    const o = this.card.orbit;
+    const p = this.pending;
+    if (p?.kind !== "orbit" || !o || !this.budget) return false;
+    if (choice === "gift" && this.rules.capital.enabled) {
+      if (o.gift.cost > this.capital) return false;
+      this.capital -= o.gift.cost;
+    }
+    const w = this.world;
+    const P = w.countries[this.player]!;
+    const west = (d: number) => {
+      const r = this.card.rival;
+      for (const code of r ? [r.code, ...r.allies] : []) if (indexOf(w, code) >= 0) shiftOpinion(w, indexOf(w, code), this.player, d);
+    };
+    const stays = choice === "gift" || (choice === "press" && this.rng.int(1, 100) <= o.press.hold);
+    if (choice === "gift") {
+      this.budget.debt -= o.gift.debt * P.econPower * 1e5;
+      shiftOpinion(w, p.actor, this.player, o.gift.opinion);
+    } else if (choice === "release") {
+      shiftOpinion(w, p.actor, this.player, o.release.opinion);
+      this.popularity(o.release.popularity, "crises", true);
+      P.ler = Math.min(1, Math.max(0.05, P.ler + o.release.ler));
+      west(o.release.west);
+    } else {
+      shiftOpinion(w, p.actor, this.player, o.press.opinion);
+      for (const code of Object.keys(o.pulls)) {
+        const i = indexOf(w, code);
+        if (i >= 0 && i !== p.actor) shiftOpinion(w, i, this.player, o.press.others);
+      }
+      west(o.press.west);
+      this.popularity(o.press.popularity[stays ? 0 : 1], "crises", true);
+      if (!stays) P.ler = Math.min(1, Math.max(0.05, P.ler + o.press.ler));
+    }
+    if (!stays) {
+      this.orbitGone.push(w.countries[p.actor]!.key);
+      for (const a of alliancesOf(w, p.actor)) if (a.leader === this.player) leaveAlliance(w, a, p.actor);
+    }
+    this.report({ key: "orbitAnswer", actor: p.actor, country: this.player, stage: ORBIT_CHOICES.indexOf(choice), value: stays ? 1 : 0 });
+    this.lastOrbit = this.day;
+    this.pending = null;
+    this.continueDay();
+    return true;
   }
 
   /**
@@ -2093,7 +2216,8 @@ export class Simulation {
     this.rivalCheck();
     this.confidenceCheck();
     this.protestCheck();
-    if (this.pending?.kind === "confidence" || this.pending?.kind === "protest") return;
+    this.orbitCheck();
+    if (this.pending?.kind === "confidence" || this.pending?.kind === "protest" || this.pending?.kind === "orbit") return;
     // ◇ la posta diplomatica del mese: le proposte di paesi che esistono ancora
     const mail = this.mail.filter((m) => this.world.countries[m.actor]!.econPower > 0);
     this.mail = [];
@@ -2153,6 +2277,7 @@ export class Simulation {
       capital: this.capital, recent: this.recent, threats: this.threats, strikes: this.strikes, history: this.history, rally: this.rally,
       nation: this.nation, voteAnchor: this.voteAnchor, earlyVote: this.earlyVote, snapVote: this.snapVote, lastConfidence: this.lastConfidence,
       lastProtest: this.lastProtest, rivalStage: this.rivalStage, lastRivalOffer: this.lastRivalOffer,
+      lastOrbit: this.lastOrbit, orbitGone: this.orbitGone,
     });
   }
 
@@ -2189,6 +2314,8 @@ export class Simulation {
     sim.lastProtest = s.lastProtest ?? null;
     sim.rivalStage = s.rivalStage ?? 0;
     sim.lastRivalOffer = s.lastRivalOffer ?? null;
+    sim.lastOrbit = s.lastOrbit ?? null;
+    sim.orbitGone = [...(s.orbitGone ?? [])];
     sim.pending = clone(s.pending ?? null);
     sim.budget = clone(s.budget ?? null);
     sim.elections = s.elections ?? sim.elections;

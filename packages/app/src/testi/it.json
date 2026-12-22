@@ -343,7 +343,9 @@
     "chiefGrowth": "Crescita, tolti embarghi e petrolio: {v}%. Se ne aspettano {v2}%.",
     "securityRival_0": "Fiducia {paese_di} in noi: {v0}. Nessun limite al commercio.",
     "securityRival_1": "Fiducia {paese_di} in noi: {v0}. Limita il commercio.",
-    "securityRival_2": "Fiducia {paese_di} in noi: {v0}. Limita il commercio insieme agli alleati."
+    "securityRival_2": "Fiducia {paese_di} in noi: {v0}. Limita il commercio insieme agli alleati.",
+    "stateOrbit": "Il vicino che si fida meno di noi: {paese}, fiducia {v0}.",
+    "stateOrbitGone": "Vicini che ormai guardano a ovest: {v0}."
   },
   "umori": [
     "armonia di interessi",
@@ -407,6 +409,11 @@
       "nome": "Cina",
       "sigla": "CHN",
       "spiega": "Il gigante che cresce: niente elezioni, ma il congresso del Partito vuole crescita e ordine, e Washington diffida di te."
+    },
+    "RS": {
+      "nome": "Russia",
+      "sigla": "RUS",
+      "spiega": "Un grande arsenale e un'economia fragile, dal 1992: i vicini guardano a ovest, e chi li minaccia li perde."
     }
   },
   "voceSeme": "Seme del mondo",
@@ -1866,6 +1873,238 @@
         "lenta": "Il mattone si sgonfia piano, e con lui la crescita.",
         "crollo": "I costruttori falliscono uno dopo l'altro: famiglie in strada davanti ai cantieri."
       }
+    },
+    "ru_prezzi": {
+      "titolo": "I prezzi liberi",
+      "testo": "L'Unione Sovietica non c'è più da tre settimane. I negozi sono vuoti, e il governo propone di lasciare liberi i prezzi in un colpo solo.",
+      "scelte": {
+        "libera": "Liberare subito i prezzi",
+        "gradi": "Un passo alla volta, con aiuti",
+        "fermi": "Tenere i prezzi di Stato"
+      },
+      "esiti": {
+        "shock": "Prezzi liberi: tornano le merci, spariscono i risparmi di una vita.",
+        "gradi": "I prezzi salgono piano, e chi ha meno riceve un aiuto.",
+        "vuoti": "I prezzi restano fermi, e gli scaffali restano vuoti."
+      }
+    },
+    "ru_parlamento": {
+      "titolo": "Il parlamento assediato",
+      "testo": "Il parlamento blocca le riforme e ha nominato un suo presidente. I deputati si sono chiusi nel palazzo, con uomini armati alle porte.",
+      "scelte": {
+        "carri": "Mandare i carri armati",
+        "voto": "Nuove elezioni per tutti",
+        "cedi": "Cedere al parlamento"
+      },
+      "esiti": {
+        "cannonate": "I carri sparano sul parlamento: circa 150 morti nel centro di Mosca.",
+        "accordo": "Si vota per il presidente e per il parlamento: nessuno spara.",
+        "stallo": "Il parlamento resta dov'è, e a Mosca comandano in due."
+      }
+    },
+    "ru_cecenia": {
+      "titolo": "La Cecenia se ne va",
+      "testo": "La Cecenia si è proclamata indipendente. I generali promettono di prendere Groznyj in poche ore.",
+      "scelte": {
+        "attacca": "Mandare l'esercito",
+        "autonomia": "Trattare una larga autonomia",
+        "aspetta": "Aspettare"
+      },
+      "esiti": {
+        "guerra": "Groznyj è in macerie: decine di migliaia di morti, quasi tutti civili.",
+        "resa": "Groznyj si arrende dopo pochi giorni. I morti sono migliaia.",
+        "autonomia": "Accordo con la Cecenia: larga autonomia, e nessuna guerra.",
+        "stallo": "La Cecenia fa da sé, e Mosca non decide."
+      }
+    },
+    "ru_rublo": {
+      "titolo": "Il rublo crolla",
+      "testo": "La crisi asiatica è arrivata fin qui. Il petrolio costa poco, le casse sono vuote e fra pochi giorni scadono i debiti.",
+      "scelte": {
+        "svaluta": "Svalutare e non pagare",
+        "prestito": "Un grande prestito estero",
+        "stampa": "Stampare rubli"
+      },
+      "esiti": {
+        "default": "La Russia non paga i debiti: le banche chiudono, i risparmi svaniscono.",
+        "retto": "Il prestito tiene in piedi il rublo, a caro prezzo.",
+        "inflazione": "I rubli nuovi valgono sempre meno, e gli stipendi pure."
+      }
+    },
+    "ru_cecenia2": {
+      "titolo": "Di nuovo la Cecenia",
+      "testo": "Bombe nei palazzi hanno ucciso trecento persone nel sonno, e bande armate sono entrate in Daghestan. I generali chiedono di tornare in Cecenia.",
+      "scelte": {
+        "attacca": "Una nuova guerra",
+        "confine": "Chiudere il confine",
+        "tratta": "Trattare con Groznyj"
+      },
+      "esiti": {
+        "guerra": "Seconda guerra in Cecenia: Groznyj rasa al suolo, migliaia di civili uccisi.",
+        "contenuta": "Il confine regge: scontri e morti, ma non una guerra.",
+        "tregua": "Tregua con Groznyj: si parla di autonomia e di ricostruzione.",
+        "attentati": "Altri attentati, altri morti: la gente accusa il governo."
+      }
+    },
+    "ru_kursk": {
+      "titolo": "Il sommergibile Kursk",
+      "testo": "Il Kursk è sul fondo del mare di Barents con 118 marinai. Qualcuno, forse, è ancora vivo. Norvegia e Regno Unito offrono aiuto.",
+      "scelte": {
+        "aiuti": "Accettare subito gli aiuti",
+        "verita": "Dire tutto alle famiglie",
+        "taci": "Dire che va tutto bene"
+      },
+      "esiti": {
+        "aiuti": "I sommozzatori norvegesi aprono il Kursk: nessuno è vivo, ma si è tentato.",
+        "verita": "Il presidente incontra le famiglie del Kursk e dice la verità: 118 morti.",
+        "silenzio": "Kursk: giorni di bugie, poi la verità. I 118 marinai sono morti."
+      }
+    },
+    "ru_nato": {
+      "titolo": "La NATO ai confini",
+      "testo": "Estonia, Lettonia e Lituania sono entrate nella NATO. I suoi aerei volano ora a pochi minuti da San Pietroburgo.",
+      "scelte": {
+        "consiglio": "Lavorare insieme alla NATO",
+        "protesta": "Protestare a parole",
+        "missili": "Missili a Kaliningrad"
+      },
+      "esiti": {
+        "consiglio": "Russia e NATO si scambiano osservatori: meno sospetti sul Baltico.",
+        "protesta": "Mosca protesta, e la NATO resta dov'è.",
+        "missili": "Missili a Kaliningrad: i vicini si sentono meno sicuri, e lo dicono."
+      }
+    },
+    "ru_gas": {
+      "titolo": "Il gas ucraino",
+      "testo": "L'Ucraina paga il gas molto meno dell'Europa, e guarda sempre più a ovest. Il contratto è scaduto a mezzanotte.",
+      "scelte": {
+        "chiudi": "Chiudere i rubinetti",
+        "gradi": "Prezzi giusti in cinque anni",
+        "sconto": "Lasciare lo sconto"
+      },
+      "esiti": {
+        "chiuso": "Gas chiuso all'Ucraina in pieno inverno: ne arriva meno anche in Europa.",
+        "piegata": "L'Ucraina accetta il prezzo nuovo, e se lo ricorderà.",
+        "gradi": "Accordo sul gas: il prezzo salirà piano, senza rubinetti chiusi.",
+        "sconto": "Lo sconto all'Ucraina resta, e il conto lo paghiamo noi."
+      }
+    },
+    "ru_georgia": {
+      "titolo": "Notte in Ossezia",
+      "testo": "L'esercito georgiano spara su Tskhinvali, dove ci sono anche i nostri soldati di pace. I carri sono pronti a passare il confine.",
+      "scelte": {
+        "invadi": "Entrare in Georgia",
+        "respingi": "Difendere solo l'Ossezia",
+        "parigi": "Accettare la mediazione"
+      },
+      "esiti": {
+        "guerra": "I carri russi entrano in Georgia: è guerra fra due paesi vicini.",
+        "respinti": "Scontri in Ossezia: centinaia di morti, poi le armi tacciono.",
+        "tregua": "L'Europa media: tutti tornano alle posizioni di prima.",
+        "umiliati": "La mediazione va a vuoto, e a Mosca si parla di umiliazione."
+      }
+    },
+    "ru_petrolio": {
+      "titolo": "Il petrolio a picco",
+      "testo": "In quattro mesi il petrolio ha perso due terzi del suo prezzo. Metà del bilancio viene da lì, e le fabbriche licenziano.",
+      "scelte": {
+        "fondo": "Usare il fondo di riserva",
+        "imprese": "Investire in altre industrie",
+        "nulla": "Aspettare che risalga"
+      },
+      "esiti": {
+        "fondo": "Il fondo di riserva paga stipendi e pensioni: la crisi fa meno male.",
+        "imprese": "Nascono industrie nuove: la Russia dipende un po' meno dal petrolio.",
+        "sprechi": "I soldi per le industrie nuove finiscono nelle tasche dei soliti.",
+        "crollo": "Fabbriche ferme e salari non pagati: la crisi arriva in ogni casa."
+      }
+    },
+    "ru_brogli": {
+      "titolo": "Le urne di dicembre",
+      "testo": "Video e osservatori mostrano brogli nel voto per il parlamento. A Mosca decine di migliaia di persone chiedono di rifarlo.",
+      "scelte": {
+        "ripeti": "Rifare il voto",
+        "arresta": "Arrestare chi guida i cortei",
+        "ignora": "Non rispondere"
+      },
+      "esiti": {
+        "ripetute": "Si rivota con gli osservatori: il governo perde seggi e guadagna rispetto.",
+        "arresti": "Centinaia di arresti e leggi più dure contro i cortei.",
+        "ignorati": "Il Cremlino tace, e i cortei tornano ogni mese."
+      }
+    },
+    "ru_crimea": {
+      "titolo": "Kiev cambia governo",
+      "testo": "Dopo mesi di proteste e cento morti in piazza, a Kiev c'è un governo che guarda all'Europa. In Crimea c'è la nostra flotta.",
+      "scelte": {
+        "annetti": "Prendere la Crimea",
+        "base": "Trattare sulla base navale",
+        "accetta": "Riconoscere il nuovo governo"
+      },
+      "esiti": {
+        "annessa": "La Russia si annette la Crimea: sanzioni, e nel Donbass si muore.",
+        "base": "Accordo con Kiev: la flotta resta, la Crimea è ucraina.",
+        "persa": "Kiev vuole indietro la base: la flotta dovrà andarsene.",
+        "kiev": "Mosca riconosce il governo di Kiev: i due paesi tornano a parlarsi."
+      }
+    },
+    "ru_siria": {
+      "titolo": "La guerra in Siria",
+      "testo": "Il governo siriano, nostro alleato, sta perdendo. La guerra ha già ucciso più di duecentomila persone.",
+      "scelte": {
+        "bombarda": "Mandare gli aerei",
+        "ginevra": "Riunire tutti a Ginevra",
+        "fuori": "Restarne fuori"
+      },
+      "esiti": {
+        "bombe": "Gli aerei russi salvano il governo siriano: le bombe uccidono migliaia di civili.",
+        "colloqui": "A Ginevra si firma una tregua: in Siria si torna a respirare.",
+        "vani": "I colloqui di Ginevra finiscono senza un accordo.",
+        "fuori": "Mosca resta fuori dalla Siria e lascia solo l'alleato."
+      }
+    },
+    "ru_ucraina": {
+      "titolo": "Le truppe al confine",
+      "testo": "Abbiamo 150.000 soldati ai confini dell'Ucraina. I generali dicono che Kiev cadrà in tre giorni. L'Ucraina non ci ha attaccato.",
+      "scelte": {
+        "invadi": "Invadere l'Ucraina",
+        "tratta": "Trattare sulla sicurezza",
+        "ritira": "Riportare a casa i soldati"
+      },
+      "esiti": {
+        "invasione": "La Russia invade l'Ucraina. Kiev resiste, e milioni di persone fuggono.",
+        "accordo": "Accordo sulla sicurezza in Europa: i soldati tornano a casa.",
+        "ritiro": "I soldati tornano nelle caserme. Nessuno è morto."
+      }
+    },
+    "ru_mobilitazione": {
+      "titolo": "Mancano i soldati",
+      "testo": "Dopo sette mesi di guerra le perdite sono enormi e il fronte arretra. Lo stato maggiore chiede di richiamare 300.000 uomini.",
+      "scelte": {
+        "richiama": "Richiamare i riservisti",
+        "volontari": "Pagare dei volontari",
+        "ritirati": "Ritirarsi dall'Ucraina"
+      },
+      "esiti": {
+        "richiamati": "Mobilitazione: 300.000 richiamati, e altrettanti lasciano il paese.",
+        "volontari": "Contratti ricchi per chi parte: vanno al fronte i più poveri.",
+        "ritirata": "La Russia si ritira dall'Ucraina: la guerra è finita."
+      }
+    },
+    "ru_fronte": {
+      "titolo": "Ancora un anno di guerra",
+      "testo": "La guerra in Ucraina ha fatto centinaia di migliaia di morti e feriti. Il fronte si muove di pochi chilometri al mese.",
+      "scelte": {
+        "tregua": "Proporre una tregua",
+        "avanti": "Continuare la guerra",
+        "ritirati": "Ritirarsi dall'Ucraina"
+      },
+      "esiti": {
+        "tregua": "Tregua in Ucraina: il fronte si ferma dov'è, e le armi tacciono.",
+        "rifiuto": "Kiev rifiuta una tregua che lascia ai russi le terre occupate.",
+        "logoramento": "La guerra continua: decine di migliaia di morti per pochi villaggi.",
+        "ritirata": "La Russia si ritira dall'Ucraina: la guerra è finita."
+      }
     }
   },
   "storiaCosto": "{scelta} · capitale {c}",
@@ -1965,5 +2204,23 @@
     "Limiti più duri al commercio con {paese_il}: gli alleati {attore_di} si uniscono",
     "Gli alleati {attore_di} tolgono i limiti al commercio con {paese_il}",
     "Fine dei limiti {attore_di} al commercio con {paese_il}"
+  ],
+  "titoloVicino": "Un vicino guarda a ovest",
+  "testoVicino": "Il governo {attore_di} si fida sempre meno di noi e cerca l'Occidente. Vuole decidere da solo con chi stare.",
+  "scelteVicino": [
+    "Gas e crediti a buon prezzo",
+    "Lasciarlo andare in amicizia",
+    "Minacce e rubinetti chiusi"
+  ],
+  "spiegaVicino": [
+    "Costa {c} punti di capitale politico: ne abbiamo {n}. Si fiderà di più, ma solo per qualche anno.",
+    "Popolarità {v}, LER {ler}%. Resta un buon vicino, e l'Occidente si fida un po' di più.",
+    "Riesce {p} volte su 100. Lascia rancore, spaventa gli altri vicini e allarma l'Occidente."
+  ],
+  "vicinoRisposta": [
+    "Gas e crediti a buon prezzo: il governo {attore_di} resta vicino a noi",
+    "Il governo {attore_di} guarda a ovest, e resta in buoni rapporti con noi",
+    "Il governo {attore_di} cede alle minacce, ma non dimentica",
+    "Le minacce non bastano: il governo {attore_di} rompe con noi e guarda a ovest"
   ]
 }

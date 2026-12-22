@@ -16,7 +16,7 @@ const partita = (anno: number, opz: object = {}, seme = 1) => {
   const world = mondo(anno, seme);
   return new Simulation({ world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player: idx(world, "US"), elections: false, disasters: false, ...opz });
 };
-const muto: HistoryHost = { popularity: () => {}, capital: () => {}, debt: () => {}, war: () => {}, regime: () => {}, calm: () => {}, reinforce: () => {}, schedule: () => {} };
+const muto: HistoryHost = { popularity: () => {}, capital: () => {}, debt: () => {}, war: () => {}, regime: () => {}, calm: () => {}, reinforce: () => {}, schedule: () => {}, truce: () => {} };
 const applica = (w: WorldState, xs: Effect[]) => { for (const e of xs) applyEffect(w, rules, e, 0, muto); };
 const somma = (w: WorldState, k: "econPower" | "population" | "troops") => w.countries.reduce((s, c) => s + c[k], 0);
 

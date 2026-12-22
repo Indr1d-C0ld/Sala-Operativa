@@ -19,7 +19,7 @@ export { dampGrowth, computeGrowth, computeMilitary, computeQualityOfLife, compu
 export { aidAmount, distributeAid, addAid } from "./systems/aid.js";
 export { distributeSpies } from "./systems/spies.js";
 export { leadershipRecovery, planSocialEvents, resolveSocialEvent, changeRegime } from "./systems/social.js";
-export { Simulation, updateLeaderEthic, type GameEvent, type Report, type GameOver, type PendingChoice, type MailItem, type SurrenderChoice, APPEAL_CHOICES, type AppealChoice, ALLIANCE_CHOICES, CONFIDENCE_CHOICES, type ConfidenceChoice, PROTEST_CHOICES, type ProtestChoice, type SnapRefusal, type AllianceChoice, WAR_AIMS, type Deed, COUNTER_INTEL_CHOICES, type CounterIntelChoice, type CounterIntelOutcome, type SimulationSnapshot, type SimulationOptions } from "./simulation.js";
+export { Simulation, updateLeaderEthic, type GameEvent, type Report, type GameOver, type PendingChoice, type MailItem, type SurrenderChoice, APPEAL_CHOICES, type AppealChoice, ALLIANCE_CHOICES, CONFIDENCE_CHOICES, type ConfidenceChoice, PROTEST_CHOICES, ORBIT_CHOICES, type ProtestChoice, type OrbitChoice, type SnapRefusal, type AllianceChoice, WAR_AIMS, type Deed, COUNTER_INTEL_CHOICES, type CounterIntelChoice, type CounterIntelOutcome, type SimulationSnapshot, type SimulationOptions } from "./simulation.js";
 export { worldFromPack, linkWorld, warheadsIn, type ScenarioPack, type WorldOptions } from "./scenario.js";
 export { tileOwners, type Succession } from "./map.js";
 export { ACTIONS, actionThreshold, actionRefusal, performAction, affinity, type ActionDef, type ActionGroup, type ActionOutcome, type ActionRefusal } from "./systems/actions.js";

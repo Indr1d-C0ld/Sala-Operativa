@@ -440,9 +440,9 @@ Limiti: nel 2026 una reazione fissa riconferma ancora più della metà delle vol
 
 Prima tappa di [PIANO-PAESI.md](PIANO-PAESI.md): il motore smette di dare per scontato che si guidino gli Stati Uniti. Il gioco offre ancora solo quelli.
 
-- **La scheda** (`rules.nations`, dati in `packages/data/src/giocabili.ts`): anni disponibili, elezioni o congresso, calendario, pesi del giudizio, obiettivi possibili dell'agenda. Ci sono Stati Uniti, Italia, Regno Unito, Cina e Russia; dopo la tappa 4 manca solo la Russia (`ready`). Un paese senza scheda vota come gli Stati Uniti.
+- **La scheda** (`rules.nations`, dati in `packages/data/src/giocabili.ts`): anni disponibili, elezioni o congresso, calendario, pesi del giudizio, obiettivi possibili dell'agenda. Ci sono Stati Uniti, Italia, Regno Unito, Cina e Russia; dalla tappa 4 si possono scegliere tutti e cinque (`ready`). Un paese senza scheda vota come gli Stati Uniti.
 - **Il calendario.** Si parte dall'ultimo voto vero prima dell'inizio e si conta la cadenza: 5 anni per Italia, Regno Unito e Cina; per la Russia 5 dal 1991, 4 dal 1996, 6 dal 2012. Gli Stati Uniti tengono il martedì di novembre degli anni multipli di 4.
-- **Il giudizio.** Le soglie restano 40 e 50. Il punteggio è la popolarità, o una media pesata con il LER: metà e metà per la Cina, 70 e 30 per la Russia. Sono pesi provvisori, da tarare nella tappa 4.
+- **Il giudizio.** Le soglie restano 40 e 50. Il punteggio è la popolarità, o una media pesata con il LER: metà e metà per la Cina, 70 e 30 per la Russia. Erano pesi provvisori: quelli finali sono in 3.25 e 3.26.
 - **Gli eventi storici** hanno un paese che decide (`decides`, senza: gli Stati Uniti). Popolarità, capitale politico e debito degli esiti vanno solo a lui; guerre, embarghi, opinioni ed economia restano per tutti.
 - **I salvataggi** ricordano il paese e l'ultimo voto vero. Quelli di prima valgono come americani.
 
@@ -532,6 +532,35 @@ Prima metà della quarta tappa di [PIANO-PAESI.md](PIANO-PAESI.md). È il primo 
 Prima di questa tappa chi stava fermo arrivava in fondo 19 volte su 20 nel 1990 e 20 su 20 nel 2026. La forza in piazza non conviene mai: nel 2008 fa perdere due partite su tre fra quelle vinte dal prudente, negli altri anni non cambia il risultato, perché chi governa bene ha poche proteste.
 
 **Washington**, 8 semi per caso: con una politica mite nel 1990 e nel 1999 non stringe mai, con una dura arriva al primo gradino in circa metà delle partite del 1990, dopo anni, e quasi sempre nel 1999. Nel 2008 il primo gradino arriva verso il sesto anno anche a chi è mite; nel 2026, con la Cina già grande, entro un anno.
+
+### 3.26 ◇ La Russia giocabile (22 dicembre 2026)
+
+Seconda metà della quarta tappa di [PIANO-PAESI.md](PIANO-PAESI.md). Si parte dal 1992. Le guerre che per gli altri paesi sono notizie qui sono scelte del giocatore: nessuna parte da sola, la scelta già pronta è sempre la meno violenta, e aggredire non conviene. Le partite americane restano identiche.
+
+- **Il voto** (`judge`). Pesa la popolarità (60%) e la LER, cioè la presa sul paese (40%). Si vota nel 1996, ogni quattro anni, e ogni sei dal 2012. Gli elettori si aspettano una crescita dello 0,2% nel 1992, del 3,5% nel 2000, del 3,3% nel 2008 e del 3,9% nel 2024 (tarate sulla crescita del modello).
+- **I vicini guardano a ovest** (`orbit`). Dieci paesi dell'ex Unione Sovietica sentono il richiamo dell'Occidente, da 30 punti per l'Ucraina a 4 per il Tagikistan, che si toglie dalla loro fiducia in noi. Chi scende sotto -15 può chiedere di andare per la sua strada: 12% di probabilità al mese, al massimo una volta ogni 500 giorni. Tre risposte:
+  - gas e crediti a buon prezzo: 15 di capitale politico, un po' di debito, fiducia +25; resta, ma per qualche anno;
+  - lasciarlo andare in amicizia: popolarità -4, LER -2%, fiducia +15 e l'Occidente +6;
+  - minacce: riescono 45 volte su 100. Popolarità -1, o -6 e LER -4% se falliscono; fiducia -35, gli altri vicini -8, l'Occidente -12.
+- **La guerra raffredda tutti** (`orbit.war`, `rival.war`). Finché invadiamo qualcuno i vicini si fidano 25 punti di meno e Washington 40, e non allenta i limiti al commercio. Una vittoria militare porta un quinto della popolarità che darebbe altrove (`glory`).
+- **I rancori già maturati** (`grudges`). Chi parte dal 2009, dal 2015 o dal 2023 trova la fiducia che le guerre in Georgia e in Ucraina hanno lasciato.
+- **Piazza e Washington** sono le regole della Cina (3.25) con altri numeri: la forza costa 8 punti di popolarità e da 5 a 120 morti; con Washington si muovono Regno Unito, Francia, Germania, Polonia, Giappone e Canada. Lo stadio dei limiti si ricava dagli embarghi già in vigore: nel 2026 si parte dal secondo.
+- **Sedici eventi** (`storia-russia.ts`): i prezzi liberi, il parlamento del 1993, le due guerre in Cecenia, il rublo del 1998, il Kursk, la NATO sul Baltico, il gas ucraino, la Georgia, il petrolio del 2008, i brogli del 2011, la Crimea, la Siria, l'Ucraina, la mobilitazione, il fronte nel 2026. Sostituiscono gli eventi generali su Crimea e Ucraina (`except`), e le reazioni scritte per il 2008 non partono se la guerra non c'è (`because`). I testi dicono i morti. Una guerra si può fermare con una tregua o con un ritiro (`truce`, `withdraw`). Effetti e pesi degli esiti sono nostri.
+
+**Misure**, 9 anni, 20 partite per caso. Partite finite in carica:
+
+| strategia | 1992 | 2000 | 2008 | 2026 |
+|---|---|---|---|---|
+| fermo | 0 | 1 | 7 | 4 |
+| segue la storia | 0 | 6 | 4 | 3 |
+| prudente | 13 | 17 | 10 | 16 |
+| prudente e pacifico | 12 | 17 | 12 | 16 |
+| pugno di ferro | 5 | 15 | 10 | 11 |
+| minaccia atomica sempre | 0 | 0 | 0 | 0 |
+
+Il «pugno di ferro» è il prudente che manda la polizia in piazza e minaccia i vicini; il «pacifico» evita guerre, annessioni e stragi. La violenza non dà mai un vantaggio, e ripetere le scelte vere è il modo più sicuro per perdere il posto. Il caso più stretto è il 2008: chi sta fermo resta in 7 partite su 20, appena sopra il terzo cercato. Con 60 partite per caso il prudente del 2008 ne finisce 42. Il 1992 è duro: il prudente ci arriva 13 volte su 20, a un soffio dai due terzi.
+
+**Difetto trovato e corretto.** In una guerra di anni la LER di un lato poteva scendere sotto zero; il fronte diventava «non un numero» e l'invasore risultava conquistato. Ora la LER di chi combatte non scende sotto l'1%. Poteva capitare in ogni partita con guerre lunghe, non solo in Russia.
 
 ## 4. Difetti e stranezze dell'originale
 

@@ -84,10 +84,10 @@ export const sceneggiature: Record<number, Script> = {
       { date: "2008-07-15T16", kind: "cia", actor: "RS", target: "GG", code: 21 },
       { date: "2008-08-03T10", kind: "troops", actor: "RS", target: "GG" },
       { date: "2008-08-08T02", kind: "action", actor: "RS", target: "GG", code: 21 },
-      { date: "2008-08-08T14", kind: "action", actor: "UK", target: "RS", code: 6 },
-      { date: "2008-08-09T10", kind: "action", actor: "PL", target: "RS", code: 6 },
+      { date: "2008-08-08T14", kind: "action", actor: "UK", target: "RS", code: 6, because: "RS" },
+      { date: "2008-08-09T10", kind: "action", actor: "PL", target: "RS", code: 6, because: "RS" },
       // la mediazione francese (il 12 agosto): qui la guerra corre più in fretta, e arriva la sera stessa
-      { date: "2008-08-08T20", kind: "action", actor: "FR", target: "GG", code: 17 },
+      { date: "2008-08-08T20", kind: "action", actor: "FR", target: "GG", code: 17, because: "RS" },
       { date: "2008-12-27T11", kind: "action", actor: "IS", target: "GZ", code: 20 },
       { date: "2008-12-28T09", kind: "action", actor: "TU", target: "IS", code: 6 },
     ],

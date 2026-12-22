@@ -3,6 +3,7 @@ import { storia } from "./storia.js";
 import { storiaItalia } from "./storia-italia.js";
 import { storiaRegnoUnito } from "./storia-regno-unito.js";
 import { storiaCina } from "./storia-cina.js";
+import { storiaRussia } from "./storia-russia.js";
 import { nascite } from "./nascite.js";
 import type { Rules } from "@melchior/core";
 
@@ -119,7 +120,7 @@ export const classicRules: Rules = {
     outcry: 6, ler: 0.004, liberateAt: 55, liberateChance: 0.12, arms: 12, recover: 0.8, popularity: 0.4,
   },
   nations: giocabili,
-  history: { enabled: true, events: [...storia, ...storiaItalia, ...storiaRegnoUnito, ...storiaCina], newborns: nascite },
+  history: { enabled: true, events: [...storia, ...storiaItalia, ...storiaRegnoUnito, ...storiaCina, ...storiaRussia], newborns: nascite },
   // ◇ regole nostre per il presidente (audit del dicembre 2026): vedi Rules.player
   player: {
     minDefenseRepression: 0.5,

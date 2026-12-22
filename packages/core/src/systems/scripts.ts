@@ -24,6 +24,8 @@ export interface ScriptEvent {
   actor: string;
   target: string;
   code?: number;
+  /** ◇ È la risposta a quello che ha fatto questo paese: se lo guida il giocatore, non arriva. */
+  because?: string;
 }
 
 /** Guerra già in corso all'avvio, con la forza dei due lati (%). */
@@ -65,7 +67,7 @@ export function scriptTime(date: string): { day: number; hour: number } {
  * gli eventi dal giorno `today` in poi tornano da mettere in coda. Paesi assenti o inattivi
  * nell'anno (o con la deriva) fanno saltare l'evento.
  */
-export function resolveScript(w: WorldState, rules: Rules, script: Script, today: number): { events: GameEvent[]; wars: War[] } {
+export function resolveScript(w: WorldState, rules: Rules, script: Script, today: number, player = -1): { events: GameEvent[]; wars: War[] } {
   const index = new Map(w.countries.map((c, i) => [c.key, i]));
   const active = (k: string) => {
     const i = index.get(k);
@@ -92,6 +94,7 @@ export function resolveScript(w: WorldState, rules: Rules, script: Script, today
     const target = active(e.target);
     const { day, hour } = scriptTime(e.date);
     if (actor === undefined || target === undefined || day < today) continue;
+    if (player >= 0 && (actor === player || (e.because && active(e.because) === player))) continue;
     if (e.kind === "action") events.push({ kind: "action", actor, target, code: e.code ?? 6, day, hour });
     else if (e.kind === "cia") events.push({ kind: "cia", actor, target, code: e.code ?? 21, day, hour });
     else events.push({ kind: "news", key: e.kind === "troops" ? "troopsApproaching" : "militaryExercises", actor, target, day, hour });

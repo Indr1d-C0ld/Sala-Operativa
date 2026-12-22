@@ -99,6 +99,7 @@ export function reportText(r: Report): string {
     case "allianceAnswer": return f(t.alleanzaRisposta[r.stage ?? 0] ?? "", { alleanza: nomeAlleanza(r.alliance), n: S.f.num.format(r.value ?? 0) });
     case "coalitionAnswer": return f(t.coalizioneRisposta[r.stage ?? 0] ?? "", { n: S.f.num.format(r.value ?? 0) });
     case "confidenceWon": return t.fiduciaOttenuta;
+    case "orbitAnswer": return f(t.vicinoRisposta[r.stage === 2 && !r.value ? 3 : r.stage ?? 0] ?? "", { attore: actor });
     case "protestAnswer": return fill(t.protestaRisposta[r.stage ?? 0] ?? "", { n: S.f.num.format(r.value ?? 0) });
     // ◇ l'avversario stringe (di uno o due gradini) o allenta
     case "rivalStep": return f(t.avversario[(r.value ?? 0) > 0 ? (r.stage ?? 1) - 1 : r.stage ? 2 : 3] ?? "", { attore: actor, paese: country });
@@ -157,7 +158,7 @@ export const SOUND_OF: Partial<Record<Report["key"], SoundName>> = {
   ciaWarning: "allarme", popularityDanger: "allarme", alliesLeft: "allarme", allianceInvoked: "allarme", allianceLeft: "allarme", allianceEnded: "allarme", oilShock: "allarme",
   history: "notizia", ceasefire: "vittoria", liberated: "vittoria", warTerritory: "guerra", warRegime: "guerra",
   reinforcements: "truppe", ceasefireRefused: "fallimento", withdrawalRefused: "fallimento",
-  allianceAnswer: "conferma", coalitionAnswer: "conferma", confidenceWon: "vittoria", protestAnswer: "disordini", rivalStep: "allarme", earlyVote: "allarme", snapVote: "squillo", campaign: "notizia", oilCalm: "notizia", refugees: "notizia", nuclearAlert: "allarme", mobilization: "allarme", covertExposed: "fallimento",
+  allianceAnswer: "conferma", coalitionAnswer: "conferma", confidenceWon: "vittoria", protestAnswer: "disordini", orbitAnswer: "notizia", rivalStep: "allarme", earlyVote: "allarme", snapVote: "squillo", campaign: "notizia", oilCalm: "notizia", refugees: "notizia", nuclearAlert: "allarme", mobilization: "allarme", covertExposed: "fallimento",
   troopsDeployed: "truppe", troopsIncreased: "truppe", militaryExercises: "truppe", deployRefused: "fallimento",
   socialHappened: "disordini", socialSuppressed: "notizia",
   actionSucceeded: "conferma", actionFailed: "fallimento", reactionPrevented: "conferma", reactionFailed: "fallimento",

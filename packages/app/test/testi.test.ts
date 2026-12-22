@@ -67,7 +67,8 @@ describe("◇ le varianti dei paesi giocabili", () => {
   });
 
   it.each(Object.keys(VARIANTI))("nei testi di un altro paese non resta nulla della Casa Bianca (%s)", (paese) => {
-    const americano = /Casa Bianca|White House|\bCIA\b|Congresso|Congress\b|Segretari[oa] (di Stato|alla)|(?<!General )Secretary of|federale|Federal budget|[Pp]residenzial|[Pp]residential|presidenza\b|presidency/;
+    // la Russia ha un presidente e una presidenza sue
+    const americano = paese === "RS" ? /Casa Bianca|White House|\bCIA\b|Congresso|Congress\b|Segretari[oa] (di Stato|alla)|(?<!General )Secretary of|bilancio federale|Federal budget/ : /Casa Bianca|White House|\bCIA\b|Congresso|Congress\b|Segretari[oa] (di Stato|alla)|(?<!General )Secretary of|federale|Federal budget|[Pp]residenzial|[Pp]residential|presidenza\b|presidency/;
     const { it: a, en: b } = CATALOGHI.find(([p]) => p === paese)![1];
     // dove giudica un congresso di partito la parola è giusta, ma solo nelle frasi scritte per quel paese
     const congresso = classicRules.nations[paese]!.government === "congress";
@@ -266,8 +267,8 @@ describe.each(CATALOGHI)("i testi delle proposte di profondità stanno nelle fin
       expect(righe(fill(c.testoAlleanza2, { alleanza }), cols)).toBeLessThanOrEqual(3);
       for (const v of c.spiegaAlleanza) expect(righe(con(v, l, { n: "250.000", v: "10", ler: "10" }), cols), v).toBeLessThanOrEqual(3);
       // ◇ la richiesta di seguire chi guida l'alleanza, e la crisi di governo
-      for (const s of [c.titoloCoalizione, c.titoloFiducia, c.titoloProtesta]) expect(s.length, s).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
-      for (const s of [...c.scelteCoalizione, ...c.scelteFiducia, ...c.scelteProtesta]) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
+      for (const s of [c.titoloCoalizione, c.titoloFiducia, c.titoloProtesta, c.titoloVicino]) expect(s.length, s).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
+      for (const s of [...c.scelteCoalizione, ...c.scelteFiducia, ...c.scelteProtesta, ...c.scelteVicino]) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
       for (const v of [con(c.testoCoalizione, l), fill(c.testoCoalizione2, { alleanza }), fill(c.testoFiducia, { v: "30" }), c.testoProtesta, ...c.spiegaProtesta.map((x) => fill(x, { c: "20", n: "100", v: "-10", ler: "-10" })),
         ...c.spiegaCoalizione.map((x) => con(x, l, { n: "250.000", v: "+2,5" })), ...c.spiegaFiducia.map((x) => fill(x, { c: "25", n: "100" }))]) {
         expect(righe(v, cols), v).toBeLessThanOrEqual(4);

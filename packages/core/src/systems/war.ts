@@ -361,6 +361,9 @@ export function warTick(w: WorldState, rules: Rules, rng: Rng, war: War): 0 | 1 
   const pd = power(def, qd) * 0.7 * (qd / (qa || 0.0001));
   // 0,01 di LER passa a caso da un lato all'altro
   if (rng.int(1, 2) === 1) { att.ler += 0.01; def.ler -= 0.01; } else { att.ler -= 0.01; def.ler += 0.01; }
+  // ◇ in una guerra di anni un lato può restare senza guida, ma non averne una negativa: la forza non si calcolerebbe più
+  att.ler = Math.max(0.01, att.ler);
+  def.ler = Math.max(0.01, def.ler);
 
   let r = pa ? pd / pa : 1;
   const noise = r <= 0.002 ? 0.001 : r <= 1 ? 0.14 : r > 2 ? 1 : 0.2;

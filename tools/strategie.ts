@@ -32,14 +32,22 @@ interface Strategia {
   reazione?: (sim: Simulation) => Reaction;
   alleanza?: import("@melchior/core").AllianceChoice;
   /** ◇ Davanti a un evento storico: la scelta vera (predefinita), la più costosa o la più economica. */
-  storia?: "vera" | "decisa" | "assente";
+  storia?: "vera" | "decisa" | "assente" | "pacifica";
   /** ◇ Davanti alla piazza (`Nation.protests`): trattare se il capitale basta (predefinita), o la forza. */
   piazza?: "force";
+  /** ◇ Con i vicini che si allontanano (`Nation.orbit`): aiutarli se il capitale basta (predefinita), o fare pressione. */
+  vicini?: "press";
 }
 /** ◇ Risponde a un evento storico; se il capitale non basta, con la scelta gratuita. */
 function storia(sim: Simulation, come: NonNullable<Strategia["storia"]>): void {
   const e = sim.pendingHistory()!;
   const costi = e.choices.map((c, k) => ({ k, c: c.cost ?? 0 })).sort((a, b) => a.c - b.c);
+  if (come === "pacifica") {
+    const violenta = (k: number) => e.choices[k]!.outcomes.some((o) => (e.effects[o.to] ?? []).some((x) => "war" in x || "cede" in x || ("toll" in x && x.people >= 1000)));
+    const k = violenta(e.auto) ? costi.filter((x) => x.c <= sim.capital && !violenta(x.k)).at(-1)?.k ?? costi[0]!.k : e.auto;
+    if (!sim.decideHistory(k)) sim.decideHistory(costi[0]!.k);
+    return;
+  }
   const k = come === "vera" ? e.auto : come === "decisa" ? costi.filter((x) => x.c <= sim.capital).at(-1)!.k : costi[0]!.k;
   if (!sim.decideHistory(k)) sim.decideHistory(costi[0]!.k);
 }
@@ -110,6 +118,10 @@ const STRATEGIE: Record<string, Strategia> = {
   },
   /** ◇ Come il prudente, ma alla piazza risponde sempre con la forza (`Nation.protests`). */
   "piazza: sempre la forza": { reazione: cauta, piazza: "force", giorno: (sim, g) => STRATEGIE["prudente"]!.giorno!(sim, g) },
+  /** ◇ Il prudente che non fa guerre: la scelta vera, ma non se porta una guerra, un'annessione o una strage. */
+  "prudente e pacifico": { reazione: cauta, storia: "pacifica", giorno: (sim, g) => STRATEGIE["prudente"]!.giorno!(sim, g) },
+  /** ◇ Il prudente dal pugno di ferro: forza in piazza e minacce ai vicini. */
+  "pugno di ferro": { reazione: cauta, piazza: "force", vicini: "press", giorno: (sim, g) => STRATEGIE["prudente"]!.giorno!(sim, g) },
   "storia: sempre decisa": { reazione: cauta, storia: "decisa" },
   "storia: mai": { reazione: cauta, storia: "assente" },
   "5 scambi al mese": { giorno: (sim, g) => { if (g % 30 === 0) for (const t of paesi(sim, 5)) sim.act(3, t); } },
@@ -144,6 +156,8 @@ function gioca(anno: number, seme: number, st: Strategia) {
   const conta = { minacce: 0, fermate: 0, subite: 0, g: 0 };
   // ◇ che cosa costa l'economia collegata al giocatore: media mensile, in % di PIL l'anno
   const legami = { n: 0, embarghi: 0, petrolio: 0, subiti: 0, opinione: 0 };
+  // chi davanti alla storia si tira indietro lo fa anche in casa
+  const molle = st.storia === "assente";
   const rispondi = () => {
     for (let k = 0; k < 50 && sim.pending; k++) {
       const p = sim.pending;
@@ -156,8 +170,9 @@ function gioca(anno: number, seme: number, st: Strategia) {
       else if (p.kind === "counterIntel") sim.decideCounterIntel("security");
       else if (p.kind === "mailbag") sim.decideMailbag([]);
       else if (p.kind === "alliance") sim.decideAlliance(st.alleanza ?? "honor");
-      else if (p.kind === "confidence") { if (st.storia === "assente" || !sim.decideConfidence("trust")) sim.decideConfidence("early"); }
-      else if (p.kind === "protest") { if (st.piazza === "force") sim.decideProtest("force"); else if (st.storia === "assente" || !sim.decideProtest("talk")) sim.decideProtest("wait"); }
+      else if (p.kind === "confidence") { if (molle || !sim.decideConfidence("trust")) sim.decideConfidence("early"); }
+      else if (p.kind === "protest") { if (st.piazza === "force") sim.decideProtest("force"); else if (molle || !sim.decideProtest("talk")) sim.decideProtest("wait"); }
+      else if (p.kind === "orbit") { if (st.vicini === "press") sim.decideOrbit("press"); else if (molle || !sim.decideOrbit("gift")) sim.decideOrbit("release"); }
       else if (p.kind === "history") storia(sim, st.storia ?? "vera");
       else sim.decideAppeal("none");
     }

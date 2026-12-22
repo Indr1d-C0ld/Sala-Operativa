@@ -81,8 +81,10 @@ export function controlla(x: unknown): SavedGame {
     setup.paese = paese;
   }
   if (n["nation"] !== undefined && typeof n["nation"] !== "string") throw new Error("paese");
-  for (const k of ["voteAnchor", "earlyVote", "lastConfidence", "lastProtest", "lastRivalOffer"]) if (n[k] !== undefined && n[k] !== null && !intero(n[k], 0, 200_000)) throw new Error("voto");
+  for (const k of ["voteAnchor", "earlyVote", "lastConfidence", "lastProtest", "lastRivalOffer", "lastOrbit"]) if (n[k] !== undefined && n[k] !== null && !intero(n[k], 0, 200_000)) throw new Error("voto");
   if (n["rivalStage"] !== undefined && !intero(n["rivalStage"], 0, 2)) throw new Error("avversario");
+  const andati = n["orbitGone"];
+  if (andati !== undefined && !(Array.isArray(andati) && andati.length < 50 && andati.every((c) => typeof c === "string"))) throw new Error("vicini");
   return { version: x["version"], setup, ...(typeof scenario === "string" ? { scenario } : {}), snapshot: n as unknown as SavedGame["snapshot"] };
 }
 

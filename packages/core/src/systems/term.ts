@@ -57,6 +57,10 @@ export interface Nation {
    * chiedono meno di fermare le aggressioni altrui, e le guerre degli altri portano meno gloria.
    */
   burden?: number;
+  /** Quanta della popolarità di una vittoria tocca a chi ha cominciato la guerra da invasore, 0–1 (senza, 1). */
+  glory?: number;
+  /** Che cosa pensano di noi gli altri per fatti di prima della partita, secondo l'anno di partenza (compresi gli estremi). */
+  grudges?: { from: number; to?: number; opinions: Record<string, number> }[];
   /**
    * Il governo deve avere la fiducia del parlamento: sotto `below` punti di popolarità ogni mese c'è
    * la probabilità `chance` di una crisi. Si supera con `cost` di capitale politico, o si vota dopo
@@ -92,6 +96,22 @@ export interface Nation {
   rival?: {
     code: string; allies: string[]; fear: number; steps: [number, number]; ease: number;
     weights: [number, number]; chance: number; pause: number;
+    /** Punti di fiducia persi finché stiamo invadendo un paese; e finché dura non allenta. */
+    war?: number;
+  };
+  /**
+   * I vicini che una volta stavano con noi. Ognuno sente il richiamo dell'Occidente (`pulls`, in punti
+   * di fiducia): la sua fiducia è l'opinione che ha di noi meno quel richiamo, e meno `war` se stiamo
+   * invadendo qualcuno. Ogni mese, con probabilità `chance`, il meno fiducioso sotto `below` chiede di
+   * andare per la sua strada e il governo risponde (`ORBIT_CHOICES`); poi `pause` giorni senza altri.
+   * `gift`: gas e crediti a buon prezzo. `release`: se ne va in buoni rapporti. `press`: minacce e
+   * rubinetti chiusi, che riescono `hold` volte su 100, lasciano rancore e allarmano gli altri.
+   */
+  orbit?: {
+    pulls: Record<string, number>; below: number; war: number; chance: number; pause: number;
+    gift: { cost: number; debt: number; opinion: number };
+    release: { popularity: number; ler: number; opinion: number; west: number };
+    press: { hold: number; popularity: [number, number]; ler: number; opinion: number; others: number; west: number };
   };
 }
 

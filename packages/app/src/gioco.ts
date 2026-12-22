@@ -4,7 +4,7 @@
  * finestra di scelta quando la simulazione la chiede e la schermata di fine a partita finita.
  */
 import {
-  ALLIANCE_CHOICES, APPEAL_CHOICES, CONFIDENCE_CHOICES, PROTEST_CHOICES, COUNTER_INTEL_CHOICES, REACTIONS, Simulation, initialBudget, linkWorld, reactionOdds, significant, tileOwners, worldFromPack,
+  ALLIANCE_CHOICES, APPEAL_CHOICES, CONFIDENCE_CHOICES, PROTEST_CHOICES, ORBIT_CHOICES, COUNTER_INTEL_CHOICES, REACTIONS, Simulation, initialBudget, linkWorld, reactionOdds, significant, tileOwners, worldFromPack,
   type Report, type ScenarioPack,
 } from "@melchior/core";
 import { classicRules, generationRules, sceneggiature } from "@melchior/data";
@@ -530,6 +530,7 @@ function dialogoScelta(): Schermata {
       : p.kind === "alliance" ? (p.coalition ? S.testi.titoloCoalizione : S.testi.titoloAlleanza)
       : p.kind === "confidence" ? S.testi.titoloFiducia
       : p.kind === "protest" ? S.testi.titoloProtesta
+      : p.kind === "orbit" ? S.testi.titoloVicino
       : fill(S.testi.titoloProposta, { ...np("attore", p.actor) })),
     righe: () => {
       const t = S.testi;
@@ -602,6 +603,15 @@ function dialogoScelta(): Schermata {
           ...(manca ? [{ t: fill(t.storiaPoco, { c: num(c.talk.cost) }), colore: RAMP.red + 13 }] : []),
         ];
       }
+      if (p.kind === "orbit") {
+        const o = sim.card.orbit!;
+        const manca = d.scelta === 0 && o.gift.cost > sim.capital;
+        return [
+          { t: fill(t.testoVicino, np("attore", p.actor)), evidenza: true },
+          { t: fill(t.spiegaVicino[d.scelta] ?? "", { c: num(o.gift.cost), n: num(Math.floor(sim.capital)), v: num(o.release.popularity), ler: num(100 * o.release.ler), p: num(o.press.hold) }), tenue: true },
+          ...(manca ? [{ t: fill(t.storiaPoco, { c: num(o.gift.cost) }), colore: RAMP.red + 13 }] : []),
+        ];
+      }
       return [
         { t: fill(t.testoProposta, { ...np("attore", p.actor), azione: aiActionName(p.code) }), evidenza: true },
         { t: fill(t.seAccetti, { effetto: effettoProposta(p.code) }) },
@@ -612,7 +622,8 @@ function dialogoScelta(): Schermata {
       : p.kind === "appeal" ? S.testi.scelteAppello
       : p.kind === "alliance" ? (p.coalition ? S.testi.scelteCoalizione : S.testi.scelteAlleanza)
       : p.kind === "confidence" ? S.testi.scelteFiducia
-      : p.kind === "protest" ? S.testi.scelteProtesta : S.testi.scelteProposta),
+      : p.kind === "protest" ? S.testi.scelteProtesta
+      : p.kind === "orbit" ? S.testi.scelteVicino : S.testi.scelteProposta),
     aiuto: () => S.testi.aiutoScelta,
     // seguire un alleato in guerra non è mai la voce già scelta
     ...(p.kind === "alliance" && p.coalition ? { scelta: 2 } : {}),
@@ -640,6 +651,12 @@ function dialogoScelta(): Schermata {
       else if (p.kind === "protest") {
         if (!sim.decideProtest(PROTEST_CHOICES[k] ?? "wait")) {
           S.notice = fill(S.testi.storiaPoco, { c: num(sim.card.protests?.talk.cost ?? 0) });
+          ui("rifiuto");
+        }
+      }
+      else if (p.kind === "orbit") {
+        if (!sim.decideOrbit(ORBIT_CHOICES[k] ?? "release")) {
+          S.notice = fill(S.testi.storiaPoco, { c: num(sim.card.orbit?.gift.cost ?? 0) });
           ui("rifiuto");
         }
       }

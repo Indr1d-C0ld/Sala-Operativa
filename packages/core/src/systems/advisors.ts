@@ -47,6 +47,8 @@ export interface AdvisorContext {
   expects?: number;
   /** ◇ L'avversario (`Nation.rival`): quanto stringe, 0–2, e quanto si fida di noi. */
   rival?: { country: number; stage: number; trust: number };
+  /** ◇ I vicini (`Nation.orbit`): il meno fiducioso, e quanti se ne sono già andati. */
+  orbit?: { weakest: number; trust: number; gone: number };
   /** Ultime notizie (come Report: key, country, actor, action). */
   news: { key: string; day: number; country?: number; actor?: number; action?: number; stage?: number; value?: number }[];
   /** Azioni IA in coda (la CIA le intercetta). */
@@ -106,6 +108,8 @@ export function advisorReport(ctx: AdvisorContext, who: AdvisorId, t: number): A
       for (const d of top(deeds, (d) => Math.abs(d.delta) - 0.03 * ((ctx.day ?? 0) - d.day), 2)) {
         lines.push({ key: `stateDeed_${d.cause}`, country: t, day: d.day, ...(d.code !== undefined ? { value: d.code } : {}) });
       }
+      if (ctx.orbit) lines.push({ key: "stateOrbit", country: ctx.orbit.weakest, value: ctx.orbit.trust });
+      if (ctx.orbit?.gone) lines.push({ key: "stateOrbitGone", value: ctx.orbit.gone });
       for (const a of alliancesOf(w, t)) lines.push({ key: a.hub ? "stateTreaty" : "stateAlliance", country: t, other: a.leader, value: a.members.length, alliance: a.id });
       const anx = Object.entries(T.anxiety).sort((a, b) => b[1] - a[1]);
       lines.push({ key: `stateAnxiety_${anx[0]![0]}`, country: t, value: anx[0]![1] });

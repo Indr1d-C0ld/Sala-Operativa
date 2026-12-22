@@ -53,6 +53,8 @@ export type Effect =
   | { army: string; factor: number }
   | { reinforce: string; theater: string; share: number }  // manda una quota dell'esercito con chi attacca, se la guerra c'è
   | { calm: string }                                      // rinuncia agli attacchi già in programma
+  | { truce: [string, string] }                           // la guerra del primo contro il secondo si ferma: chi attacca tiene quel che ha
+  | { withdraw: [string, string] }                        // chi attacca si ritira: la guerra finisce senza nuovi confini
   | { schedule: string; days: number };
 
 export interface HistoryOutcome { to: string; weight: number; if?: Cond[] }
@@ -74,6 +76,8 @@ export interface HistoryEvent {
    * di un altro paese invece avviene solo se lo si guida.
    */
   decides?: string;
+  /** Chi guida questo paese ha un evento suo al posto di questo. */
+  except?: string;
   /** Paese di cui parla l'evento, per la notizia e la carta. */
   country?: string;
   effects: Record<string, Effect[]>;
@@ -101,7 +105,7 @@ export const reservedTo = (e: HistoryEvent): string | null => (e.decides && e.de
 export function planHistory(events: HistoryEvent[], rng: Rng, today: number, nation = ""): Record<string, HistoryState> {
   const plan: Record<string, HistoryState> = {};
   for (const e of events) {
-    if (!e.date || (reservedTo(e) ?? nation) !== nation) continue;
+    if (!e.date || (reservedTo(e) ?? nation) !== nation || (e.except && e.except === nation)) continue;
     const day = Math.floor(Date.parse(`${e.date}T00:00:00Z`) / DAY_MS) + (e.jitter ? rng.int(0, e.jitter) : 0);
     if (day >= today) plan[e.id] = { day };
   }
@@ -205,6 +209,7 @@ export interface HistoryHost {
   war(attacker: number, target: number, aim: WarAim, spending?: [number, number], allies?: number[], front?: number): void;
   regime(country: number): void;
   calm(country: number): void;
+  truce(attacker: number, target: number, keep: boolean): void;
   reinforce(country: number, theater: number, share: number): void;
   schedule(id: string, days: number): void;
 }
@@ -332,5 +337,7 @@ export function applyEffect(w: WorldState, rules: Rules, e: Effect, day: number,
     if (c) { c.troops *= e.factor; c.milSpend *= e.factor; }
   } else if ("calm" in e) {
     if (at(e.calm) >= 0) host.calm(at(e.calm));
-  } else host.schedule(e.schedule, e.days);
+  } else if ("truce" in e) host.truce(at(e.truce[0]), at(e.truce[1]), true);
+  else if ("withdraw" in e) host.truce(at(e.withdraw[0]), at(e.withdraw[1]), false);
+  else host.schedule(e.schedule, e.days);
 }
