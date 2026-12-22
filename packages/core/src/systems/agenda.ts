@@ -167,11 +167,12 @@ export function evaluate(a: AgendaState, x: AgendaContext): ObjectiveResult[] {
 
 /**
  * Chiude il mandato: obiettivi raggiunti × punti, più la popolarità; poi gli obiettivi del
- * mandato nuovo. Restituisce il risultato del mandato chiuso.
+ * mandato nuovo. `share`: ◇ la parte di mandato davvero svolta, se si è votato prima (altrimenti
+ * votare spesso farebbe punti). Restituisce il risultato del mandato chiuso.
  */
-export function closeTerm(a: AgendaState, x: AgendaContext, rng: Rng): TermResult {
+export function closeTerm(a: AgendaState, x: AgendaContext, rng: Rng, share = 1): TermResult {
   const results = evaluate(a, x);
-  const points = results.filter((r) => r.achieved).length * x.rules.agenda.points + Math.round(x.popularity);
+  const points = Math.round((results.filter((r) => r.achieved).length * x.rules.agenda.points + Math.round(x.popularity)) * share);
   const out: TermResult = { term: a.term, day: x.day, results, points };
   a.history.push(out);
   a.score += points;

@@ -44,8 +44,11 @@ export interface Nation {
   /** Obiettivi possibili dell'agenda (senza, tutti) e crescita annua chiesta (senza, `rules.agenda.growth`). */
   objectives?: ObjectiveId[];
   growthGoal?: number;
-  /** Crescita a cui gli elettori sono abituati: sotto, la popolarità cala (senza, `rules.budget.expectedGrowth`). */
-  expects?: number;
+  /**
+   * Crescita a cui gli elettori sono abituati: sotto, la popolarità cala (senza, `rules.budget.expectedGrowth`).
+   * Un elenco [anno da cui vale, crescita] segue i tempi: dopo il 2008 ci si contenta di meno.
+   */
+  expects?: number | [number, number][];
   /**
    * Quanto pesano sul governo le crisi del mondo, 0–1 (senza, 1): a una media potenza gli elettori
    * chiedono meno di fermare le aggressioni altrui, e le guerre degli altri portano meno gloria.
@@ -57,6 +60,12 @@ export interface Nation {
    * `days` giorni; passata la crisi non se ne apre un'altra per `pause` giorni.
    */
   confidence?: { below: number; chance: number; cost: number; days: number; pause: number };
+  /**
+   * Il capo del governo può indire le elezioni quando vuole, da `after` giorni dopo l'ultimo voto fino
+   * a `days` × 3 giorni dal prossimo: costa `cost` di capitale politico, si vota dopo `days` giorni e
+   * la campagna sposta la popolarità di un numero a caso fra −`swing` e +`swing` / 2.
+   */
+  snap?: { after: number; cost: number; days: number; swing: number };
 }
 
 /** ◇ La scheda di un paese; quelli che non ne hanno una votano come gli Stati Uniti. */
@@ -70,6 +79,13 @@ export function voteAnchor(v: VoteCalendar, start: number): number | null {
   if (v === "november") return null;
   const days = v.dates.map((d) => Date.parse(`${d}T00:00:00Z`) / DAY_MS);
   return days.filter((d) => d < start).at(-1) ?? days[0]!;
+}
+
+/** ◇ Il giorno dell'ultimo voto prima di `day`, contando la cadenza dall'ultimo voto vero. */
+export function lastVote(v: VoteCalendar, anchor: number, day: number): number {
+  let d = anchor;
+  for (let n = nextVote(v, anchor, d + 1); n < day; n = nextVote(v, anchor, d + 1)) d = n;
+  return d;
 }
 
 /** ◇ Prossimo voto a partire da `day` compreso, contando la cadenza dall'ultimo voto vero. */

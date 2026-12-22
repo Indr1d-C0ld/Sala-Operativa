@@ -392,6 +392,11 @@
       "nome": "Italia",
       "sigla": "ITA",
       "spiega": "Una media potenza nella NATO: pesi poco da sola, scegli se seguire gli alleati e devi tenerti la fiducia del Parlamento."
+    },
+    "UK": {
+      "nome": "Regno Unito",
+      "sigla": "GBR",
+      "spiega": "Una potenza nucleare all'ombra di Washington: indici tu le elezioni, ma se sei debole il tuo partito cerca un altro capo."
     }
   },
   "voceSeme": "Seme del mondo",
@@ -634,6 +639,10 @@
     "partite": [
       "S",
       "Partite salvate: conserva, esporta, importa"
+    ],
+    "elezioni": [
+      "P",
+      "Indire le elezioni, dove il governo può farlo"
     ]
   },
   "spiegaLer": "LER: la presa di un governo sul paese (se scende: disordini, golpe). Popolarità: consenso degli elettori; sotto il 50% il voto è a rischio.",
@@ -931,6 +940,30 @@
   ],
   "fiduciaOttenuta": "Il governo ottiene la fiducia e resta in carica",
   "votoAnticipato": "Il governo cade: elezioni anticipate fra {n} giorni",
+  "titoloVoto": "Elezioni anticipate",
+  "testoVoto": "Possiamo sciogliere il Parlamento e votare fra {n} giorni. Adesso la popolarità è al {v}%.",
+  "scelteVoto": [
+    "Indire le elezioni",
+    "Non ancora"
+  ],
+  "spiegaVoto": [
+    "Costa {c} punti di capitale politico: ne abbiamo {n}. La campagna può togliere fino a {giu} punti di popolarità, o darne fino a {su}. Chi vince ricomincia da capo la legislatura.",
+    "Il voto resta alla sua data, fra {n} giorni."
+  ],
+  "bottoneVoto": "Indire le elezioni",
+  "rifiutiVoto": {
+    "never": "Qui la data del voto non la decide il governo.",
+    "called": "Le elezioni sono già state indette.",
+    "tooSoon": "Troppo presto: servono due anni dall'ultimo voto.",
+    "tooLate": "Troppo tardi: il voto è ormai vicino.",
+    "noCapital": "Per indire le elezioni servono {c} punti di capitale politico."
+  },
+  "votoIndetto": "Il governo indice le elezioni: si vota fra {n} giorni",
+  "campagnaVoto": [
+    "Campagna elettorale fiacca: popolarità {v}",
+    "Campagna elettorale riuscita: popolarità {v}",
+    "Campagna elettorale alla pari: i sondaggi non si muovono"
+  ],
   "confermaEmbargo": "Danno stimato all'anno: {v} del PIL {paese_di}, {noi} del nostro. Dura finché non lo togliamo.",
   "storia": {
     "yemen": {
@@ -1441,6 +1474,181 @@
         "armi": "L'Italia manda armi all'Ucraina e cerca altro gas.",
         "sanzioni": "L'Italia approva le sanzioni a Mosca, senza mandare armi.",
         "gas": "L'Italia non rompe con Mosca: gli alleati protestano."
+      }
+    },
+    "uk_polltax": {
+      "titolo": "La tassa per testa",
+      "testo": "Da domani ogni adulto paga la stessa imposta locale, ricco o povero. A Trafalgar Square marciano in duecentomila, e molti dicono che non pagheranno.",
+      "scelte": {
+        "mantieni": "Tenere la tassa",
+        "sconti": "Sconti pagati dallo Stato",
+        "ritira": "Ritirarla"
+      },
+      "esiti": {
+        "rivolta": "Scontri a Londra per la tassa per testa: milioni di persone non pagano.",
+        "placata": "Le proteste per la tassa per testa si spengono, e i conti migliorano.",
+        "sconti": "Gli sconti calmano la protesta contro la tassa per testa. Paga lo Stato.",
+        "ritirata": "Il governo ritira la tassa per testa: una vittoria per la piazza."
+      }
+    },
+    "uk_golfo": {
+      "titolo": "Una divisione per il Golfo",
+      "testo": "La coalizione attacca per liberare il Kuwait, e Washington conta su di noi più che su ogni altro. L'armata del Reno può partire.",
+      "scelte": {
+        "divisione": "Mandare una divisione corazzata",
+        "aerei": "Solo aerei e navi",
+        "fuori": "Restarne fuori"
+      },
+      "esiti": {
+        "divisione": "Una divisione corazzata britannica combatte nel Golfo.",
+        "aerei": "Il Regno Unito manda nel Golfo aerei e navi, ma non l'esercito.",
+        "fuori": "Il Regno Unito resta fuori dalla guerra del Golfo: gelo con Washington."
+      }
+    },
+    "uk_sterlina": {
+      "titolo": "La sterlina sotto attacco",
+      "testo": "Gli speculatori vendono sterline a miliardi. La Banca d'Inghilterra compra, ma le riserve non bastano per arrivare a sera.",
+      "scelte": {
+        "difendi": "Difendere il cambio a ogni costo",
+        "tassi": "Alzare i tassi al 15%",
+        "esci": "Uscire subito dallo SME"
+      },
+      "esiti": {
+        "crollo": "Mercoledì nero: riserve bruciate, e la sterlina esce lo stesso dallo SME.",
+        "tenuta": "La sterlina regge: gli speculatori si ritirano.",
+        "tassi": "Tassi al 15%: la sterlina è salva, chi ha un mutuo no.",
+        "uscita": "La sterlina lascia lo SME: figuraccia in Europa, sollievo per l'export."
+      }
+    },
+    "uk_ulster": {
+      "titolo": "La pace in Irlanda del Nord",
+      "testo": "Dopo trent'anni e più di tremila morti, a Belfast si tratta anche di notte. Manca poco, ma nessuno si fida di nessuno.",
+      "scelte": {
+        "accordo": "Restare al tavolo fino alla firma",
+        "sicurezza": "Prima le armi, poi i colloqui",
+        "rinvia": "Rinviare la trattativa"
+      },
+      "esiti": {
+        "pace": "Accordo del Venerdì santo: in Irlanda del Nord tacciono le armi.",
+        "stallo": "A Belfast la trattativa si arena, e la tregua resta fragile.",
+        "guerriglia": "In Irlanda del Nord tornano le bombe: la tregua è finita."
+      }
+    },
+    "uk_sierra": {
+      "titolo": "I parà a Freetown",
+      "testo": "In Sierra Leone i ribelli hanno preso in ostaggio cinquecento caschi blu e marciano sulla capitale. I nostri parà sono all'aeroporto.",
+      "scelte": {
+        "para": "Fermare i ribelli",
+        "onu": "Aiutare i caschi blu",
+        "evacua": "Evacuare i britannici e partire"
+      },
+      "esiti": {
+        "salva": "I soldati britannici fermano i ribelli: la Sierra Leone è salva.",
+        "pantano": "La missione in Sierra Leone si allunga, e i ribelli non cedono.",
+        "onu": "Mezzi e consiglieri britannici aiutano i caschi blu in Sierra Leone.",
+        "evacuata": "I britannici lasciano Freetown, e i ribelli entrano in città."
+      }
+    },
+    "uk_iraq": {
+      "titolo": "Al fianco di Washington in Iraq",
+      "testo": "Gli Stati Uniti hanno invaso l'Iraq e ci vogliono con loro. A Londra ha sfilato un milione di persone, e nel governo c'è chi si dimette.",
+      "scelte": {
+        "truppe": "Mandare truppe a Bassora",
+        "basi": "Solo le basi",
+        "contrari": "Dirsi contrari"
+      },
+      "esiti": {
+        "bassora": "I soldati britannici prendono Bassora.",
+        "dossier": "Bassora è presa, ma le armi proibite non si trovano: il governo è sotto accusa.",
+        "basi": "Il Regno Unito presta le basi per l'Iraq, ma non i soldati.",
+        "contrari": "Londra dice no alla guerra in Iraq: a Washington non se l'aspettavano."
+      }
+    },
+    "uk_banche": {
+      "titolo": "Le banche a un passo dal crollo",
+      "testo": "Due delle nostre maggiori banche possono chiudere gli sportelli entro sera. La City aspetta una parola dal governo.",
+      "scelte": {
+        "nazionalizza": "Comprarle con soldi pubblici",
+        "garanzie": "Garantire i depositi",
+        "lascia": "Lasciarle fallire"
+      },
+      "esiti": {
+        "salvate": "Lo Stato compra le grandi banche: gli sportelli restano aperti.",
+        "tamponate": "La garanzia pubblica basta: i risparmiatori si calmano.",
+        "corsa": "La garanzia non basta: code agli sportelli, e lo Stato paga il doppio.",
+        "fallite": "Falliscono due grandi banche britanniche: panico nella City."
+      }
+    },
+    "uk_scozia": {
+      "titolo": "La Scozia al voto",
+      "testo": "Oggi gli scozzesi decidono se lasciare il Regno Unito dopo tre secoli. L'ultimo sondaggio dà gli indipendentisti in testa.",
+      "scelte": {
+        "promessa": "Promettere più poteri a Edimburgo",
+        "rischi": "Insistere sui rischi",
+        "vieta": "Non riconoscere il voto"
+      },
+      "esiti": {
+        "resta": "La Scozia resta nel Regno Unito.",
+        "addio": "La Scozia vota per andarsene: comincia un lungo negoziato.",
+        "negata": "Londra non riconosce il voto scozzese: proteste a Edimburgo e Glasgow."
+      }
+    },
+    "uk_brexit": {
+      "titolo": "Dentro o fuori dall'Europa",
+      "testo": "Il referendum sull'Unione Europea è alle porte. Il paese è spaccato a metà, e il nostro partito anche.",
+      "scelte": {
+        "campagna": "Fare campagna per restare",
+        "neutrale": "Restare neutrali",
+        "rinvia": "Rinviare il referendum"
+      },
+      "esiti": {
+        "resta": "Gli elettori scelgono di restare nell'Unione Europea.",
+        "esce": "Gli elettori scelgono di lasciare l'Unione Europea: la sterlina crolla.",
+        "rinviato": "Referendum rinviato: metà del paese si sente tradita."
+      }
+    },
+    "uk_pandemia": {
+      "titolo": "L'epidemia arriva a Londra",
+      "testo": "I contagi raddoppiano ogni tre giorni. Gli scienziati temono centinaia di migliaia di morti, se non si chiude.",
+      "scelte": {
+        "chiudi": "Chiudere tutto subito",
+        "consiglia": "Raccomandare prudenza",
+        "immunita": "Puntare all'immunità di gregge"
+      },
+      "esiti": {
+        "chiuso": "Il Regno Unito chiude: strade vuote, e gli ospedali reggono a fatica.",
+        "vaccino": "Chiusura e vaccini in tempi record: il paese riapre fra i primi.",
+        "ondata": "I consigli non bastano: il governo chiude tardi, a ospedali pieni.",
+        "travolti": "L'immunità non arriva: gli ospedali sono travolti, i morti moltissimi."
+      }
+    },
+    "uk_ucraina": {
+      "titolo": "L'Ucraina invasa",
+      "testo": "I carri armati russi puntano su Kiev. A Londra ci sono armi pronte a partire, e anche i patrimoni di molti oligarchi.",
+      "scelte": {
+        "armi": "Armi a Kiev e sanzioni",
+        "sanzioni": "Solo sanzioni",
+        "city": "Proteggere gli affari della City"
+      },
+      "esiti": {
+        "armi": "Il Regno Unito arma l'Ucraina e congela i beni degli oligarchi.",
+        "sanzioni": "Londra approva le sanzioni a Mosca, senza mandare armi.",
+        "city": "Londra non tocca i capitali russi: gli alleati protestano."
+      }
+    },
+    "uk_bilancio": {
+      "titolo": "Il bilancio che spaventa i mercati",
+      "testo": "L'economia è ferma. Il Cancelliere propone il più grande taglio di tasse in cinquant'anni, tutto a debito.",
+      "scelte": {
+        "tagli": "Tagliare le tasse a debito",
+        "coperto": "Un taglio piccolo e coperto",
+        "rinuncia": "Rinunciare"
+      },
+      "esiti": {
+        "tempesta": "I mercati bocciano il bilancio: crolla la sterlina, e i mutui volano.",
+        "spinta": "Il taglio delle tasse funziona: l'economia riparte.",
+        "coperto": "Taglio delle tasse piccolo e coperto: i mercati approvano.",
+        "rinuncia": "Niente taglio delle tasse: l'economia resta ferma, i conti pure."
       }
     }
   },

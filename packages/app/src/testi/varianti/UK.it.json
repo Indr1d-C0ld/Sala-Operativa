@@ -1,0 +1,137 @@
+{
+  "presidenteUcciso": "Il primo ministro è stato assassinato. Fine della partita.",
+  "presidenteDestituito": "Il partito ha scelto un altro capo. Fine della partita.",
+  "avvisoCia": "MI6: attacco in preparazione da parte {attore_di} contro {paese_il}",
+  "avvisoCiaOperazione": "MI5: complotto {attore_di} contro {paese_il} ({azione})",
+  "scandaloCoperta": "Scandalo: i giornali svelano un'operazione segreta britannica contro {paese_il}",
+  "bilancio": "Bilancio dello Stato: proposta per il prossimo anno",
+  "rielezione": "Rieletti! Inizia la legislatura n. {n}",
+  "mandatiCompleti": "Venticinque legislature: la storia è nostra",
+  "fineTitolo": "Fine del governo",
+  "fineMotivo": {
+    "electionLost": "Gli elettori hanno scelto un altro governo.",
+    "playerOusted": "Il partito ha scelto un altro capo.",
+    "playerKilled": "Il primo ministro è stato assassinato.",
+    "termsCompleted": "Venticinque legislature: un governo leggendario.",
+    "agendaComplete": "Programma compiuto: il governo entra nei libri di storia."
+  },
+  "consiglieri": {
+    "chief": {
+      "nome": "Beatrice Hargreave",
+      "ruolo": "Capo di gabinetto di Downing Street"
+    },
+    "security": {
+      "nome": "Edmund Adeyemi"
+    },
+    "state": {
+      "nome": "Eleanor Whitcombe",
+      "ruolo": "Ministra degli Esteri",
+      "breve": "Esteri"
+    },
+    "defense": {
+      "nome": "Alistair Crowe",
+      "ruolo": "Ministro della Difesa"
+    },
+    "press": {
+      "nome": "Rohan Mehta",
+      "ruolo": "Portavoce di Downing Street"
+    },
+    "intelligence": {
+      "nome": "Harriet Locke",
+      "ruolo": "Direttrice dell'MI6",
+      "breve": "MI6"
+    },
+    "economy": {
+      "nome": "Desmond Baptiste",
+      "ruolo": "Cancelliere dello Scacchiere"
+    }
+  },
+  "inizia": "Inizia il governo",
+  "paeseConquistato": "Il Regno Unito è stato conquistato. Fine della partita.",
+  "resaRifiutata": "Richiesta di resa del Regno Unito: rifiuto {attore_di}",
+  "titoloControspionaggio": "MI5: complotto contro il governo",
+  "giorniControspionaggio": "Giorni all'operazione, secondo l'MI5: {n}",
+  "operazioneSventata": "MI5: sventato il complotto {attore_di} contro il Regno Unito ({azione})",
+  "crisiPresidente": "Crisi a Downing Street: {azione} {attore_di}, popolarità -{v}",
+  "colpevole": " (l'MI5 accusa {colpevole_il})",
+  "comandi": {
+    "bilancio": {
+      "1": "Bilancio dello Stato: tasse e spese"
+    },
+    "agenda": {
+      "1": "Programma di governo: obiettivi e punteggio"
+    }
+  },
+  "guida": {
+    "0": {
+      "testo": "È il 1° gennaio {anno}. Sei il primo ministro del Regno Unito. Il tuo compito è restare a Downing Street: tenere alta la popolarità e il paese al sicuro, con il peso di una potenza nucleare e un alleato più grande di te."
+    },
+    "3": {
+      "testo": "I tasti da 1 a 7 chiamano ministri e consiglieri, ognuno con un rapporto sul paese scelto. Nel menu delle azioni, G riunisce il gabinetto sull'azione evidenziata. B apre il bilancio dello Stato: tasse e spese decidono crescita e popolarità."
+    },
+    "4": {
+      "testo": "LER (leadership) misura quanto un governo tiene in pugno il suo paese: se scende arrivano disordini e golpe. La popolarità è il consenso degli elettori: sotto il 40% le elezioni sono perse, sopra il 50% vinte. Si vota al più ogni cinque anni, ma dopo due puoi indire tu le elezioni (P), quando i sondaggi sono buoni. Sotto il 35% il tuo partito può sfidarti."
+    },
+    "5": {
+      "testo": "Ogni azione consuma capitale politico, che cresce ogni mese con popolarità e LER. Ripetere la stessa mossa costa di più e rende meno. Abbiamo testate nucleari e nessuno ci invade, ma una minaccia vale quanto è credibile. Se attaccano un amico gli elettori guardano il risultato, non le parole."
+    },
+    "6": {
+      "testo": "Ogni paese ricorda quello che gli fai: fiducia e rancore spostano i rapporti e sfumano solo con gli anni. Se un alleato è invaso, o se Washington va in guerra, scegli tu se mandare truppe, dare solo un appoggio o restare fuori. Da noi Washington si aspetta più che dagli altri. La ministra degli Esteri (3) dice che cosa ricordano."
+    },
+    "8": {
+      "testo": "Invio si ferma al primo giorno di crisi. Le notizie minori restano nell'archivio (N, poi F per filtrarle). W apre la sala della guerra: truppe, forza e perdite di ogni guerra, e il comando per avanzare fino alla prossima svolta. Con il programma di governo, O mostra gli obiettivi della legislatura. A ogni capodanno arriva il rapporto sull'anno chiuso."
+    }
+  },
+  "barraAria": {
+    "bilancio": "Bilancio dello Stato",
+    "agenda": "Programma di governo"
+  },
+  "voceAgenda": "Programma di governo",
+  "spiegaVoci": {
+    "elezioni": "Si vota al più ogni cinque anni, o quando lo decidi tu (P): sotto il 40% di popolarità si perde.",
+    "agenda": "Tre obiettivi per legislatura, giudicati al voto, con un punteggio: finito il programma, la partita è vinta (O lo mostra)."
+  },
+  "testoAppello": "Appello {paese_di} al Regno Unito: minaccia d'invasione da parte {attore_di}.",
+  "annali": {
+    "mandati": "Legislature",
+    "agenda": "Programma",
+    "agendaMandato": "legislatura {n}: {k}/{m} obiettivi, {p} punti"
+  },
+  "agendaCompiuta": "Programma di governo compiuto: punteggio {v}",
+  "agendaTitolo": "Programma di governo · legislatura {n}",
+  "agendaNonAttiva": "Nessun programma di governo in questa partita.",
+  "agendaObiettivi": "Obiettivi della legislatura",
+  "agendaNessunMandato": "Nessuna legislatura ancora chiusa.",
+  "pericoloPopolarita": "Popolarità al {v}%: il partito cerca già un altro capo. Primo esame a fine mese.",
+  "alleanzaRisposta": {
+    "0": "{alleanza}: patto onorato, {n} soldati britannici per la difesa {paese_di}",
+    "1": "{alleanza}: solo un embargo britannico per la difesa {paese_di}",
+    "2": "{alleanza}: patto tradito, nessun aiuto britannico per la difesa {paese_di}"
+  },
+  "titoloFiducia": "Il partito vuole un altro capo",
+  "testoFiducia": "Con la popolarità al {v}% i deputati della maggioranza temono per il loro seggio, e raccolgono le firme per sfidarti.",
+  "scelteFiducia": {
+    "0": "Affrontare il voto del partito",
+    "1": "Portare tutti alle elezioni"
+  },
+  "spiegaFiducia": {
+    "0": "Costa {c} punti di capitale politico: ne abbiamo {n}. Il partito resta con te."
+  },
+  "fiduciaOttenuta": "Il primo ministro vince il voto del partito e resta in carica",
+  "votoAnticipato": "Rivolta nel partito: elezioni anticipate fra {n} giorni",
+  "storia": {
+    "mutui": {
+      "esiti": {
+        "regole": "Washington dà nuove regole alle banche: meno crescita, meno rischi."
+      }
+    },
+    "pandemia": {
+      "esiti": {
+        "chiuso": "Pandemia: chiudono anche gli Stati Uniti, l'economia mondiale si ferma.",
+        "aperto": "Pandemia: gli Stati Uniti restano aperti, i morti sono moltissimi."
+      }
+    }
+  },
+  "fineDati": "LER {ler}   Popolarità {pop}   Legislature {n}",
+  "agendaStorico": "Legislature chiuse"
+}

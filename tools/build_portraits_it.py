@@ -17,7 +17,6 @@ sys.argv = sys.argv[:1]
 import build_portraits as b  # noqa: E402
 
 PAL = b.palette()
-FUORI = b.ROOT / "data/sources/consiglieri/IT"
 GRIGIO, VERDE, AMBRA, ROSSO, BLU, CIANO, MARRONE, OLIVA, VIOLA = range(16, 160, 16)
 FONDO = BLU + 4
 
@@ -238,11 +237,12 @@ def economy():
     return i
 
 
-def main():
-    FUORI.mkdir(parents=True, exist_ok=True)
-    for f in (chief, security, state, defense, press, intelligence, economy):
-        Image.fromarray(PAL[f()].astype(np.uint8)).save(FUORI / f"{f.__name__}.png")
+def scrivi(paese, ritratti):
+    fuori = b.ROOT / "data/sources/consiglieri" / paese
+    fuori.mkdir(parents=True, exist_ok=True)
+    for f in ritratti:
+        Image.fromarray(PAL[f()].astype(np.uint8)).save(fuori / f"{f.__name__}.png")
 
 
 if __name__ == "__main__":
-    main()
+    scrivi("IT", (chief, security, state, defense, press, intelligence, economy))

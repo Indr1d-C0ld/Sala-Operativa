@@ -392,6 +392,11 @@
       "nome": "Italy",
       "sigla": "ITA",
       "spiega": "A middle power in NATO: you weigh little alone, you choose whether to follow your allies, and you must keep Parliament's confidence."
+    },
+    "UK": {
+      "nome": "United Kingdom",
+      "sigla": "GBR",
+      "spiega": "A nuclear power in Washington's shadow: you choose when to call elections, but if you look weak your own party seeks another leader."
     }
   },
   "voceSeme": "World seed",
@@ -634,6 +639,10 @@
     "partite": [
       "S",
       "Saved games: keep, export, import"
+    ],
+    "elezioni": [
+      "P",
+      "Call an election, where the government can"
     ]
   },
   "spiegaLer": "LER: a government's grip on its country (if it falls: unrest, coups). Approval: the voters' support; below 50% the election is at risk.",
@@ -931,6 +940,30 @@
   ],
   "fiduciaOttenuta": "The government wins the confidence vote and stays in office",
   "votoAnticipato": "The government falls: early election in {n} days",
+  "titoloVoto": "Early election",
+  "testoVoto": "We can dissolve Parliament and vote in {n} days. Approval now stands at {v}%.",
+  "scelteVoto": [
+    "Call the election",
+    "Not yet"
+  ],
+  "spiegaVoto": [
+    "It costs {c} points of political capital: we have {n}. The campaign may take away up to {giu} points of approval, or add up to {su}. Whoever wins starts a full new term.",
+    "The vote stays on its date, in {n} days."
+  ],
+  "bottoneVoto": "Call an election",
+  "rifiutiVoto": {
+    "never": "Here the government does not choose the election date.",
+    "called": "The election has already been called.",
+    "tooSoon": "Too soon: two years must pass since the last vote.",
+    "tooLate": "Too late: the vote is already close.",
+    "noCapital": "Calling an election takes {c} points of political capital."
+  },
+  "votoIndetto": "The government calls an election: the vote is in {n} days",
+  "campagnaVoto": [
+    "A weak election campaign: approval {v}",
+    "A strong election campaign: approval {v}",
+    "An even election campaign: the polls do not move"
+  ],
   "confermaEmbargo": "Estimated yearly damage: {v} of the GDP {paese_di}, {noi} of ours. It lasts until we lift it.",
   "storia": {
     "yemen": {
@@ -1441,6 +1474,181 @@
         "armi": "Italy sends arms to Ukraine and looks for other gas.",
         "sanzioni": "Italy approves the sanctions on Moscow, without sending arms.",
         "gas": "Italy does not break with Moscow: the allies protest."
+      }
+    },
+    "uk_polltax": {
+      "titolo": "The poll tax",
+      "testo": "From tomorrow every adult pays the same local tax, rich or poor. Two hundred thousand people march on Trafalgar Square, and many say they will not pay.",
+      "scelte": {
+        "mantieni": "Keep the tax",
+        "sconti": "Rebates paid by the state",
+        "ritira": "Withdraw it"
+      },
+      "esiti": {
+        "rivolta": "Riots in London over the poll tax: millions of people refuse to pay.",
+        "placata": "The poll tax protests die down, and the accounts improve.",
+        "sconti": "Rebates calm the poll tax protest. The state foots the bill.",
+        "ritirata": "The government withdraws the poll tax: a victory for the streets."
+      }
+    },
+    "uk_golfo": {
+      "titolo": "A division for the Gulf",
+      "testo": "The coalition attacks to free Kuwait, and Washington counts on us more than on anyone. The Army of the Rhine is ready to go.",
+      "scelte": {
+        "divisione": "Send an armored division",
+        "aerei": "Only aircraft and ships",
+        "fuori": "Stay out"
+      },
+      "esiti": {
+        "divisione": "A British armored division fights in the Gulf.",
+        "aerei": "The UK sends aircraft and ships to the Gulf, but not the army.",
+        "fuori": "The UK stays out of the Gulf War: a chill with Washington."
+      }
+    },
+    "uk_sterlina": {
+      "titolo": "Sterling under attack",
+      "testo": "Speculators are selling pounds by the billion. The Bank of England is buying, but the reserves will not last until evening.",
+      "scelte": {
+        "difendi": "Defend the rate at any cost",
+        "tassi": "Raise interest rates to 15%",
+        "esci": "Leave the ERM at once"
+      },
+      "esiti": {
+        "crollo": "Black Wednesday: reserves burnt, and sterling leaves the ERM anyway.",
+        "tenuta": "Sterling holds: the speculators retreat.",
+        "tassi": "Rates at 15%: sterling is saved, homeowners are not.",
+        "uscita": "Sterling leaves the ERM: red faces in Europe, relief for exporters."
+      }
+    },
+    "uk_ulster": {
+      "titolo": "Peace in Northern Ireland",
+      "testo": "After thirty years and more than three thousand dead, talks in Belfast go on through the night. We are close, but nobody trusts anybody.",
+      "scelte": {
+        "accordo": "Stay at the table until it is signed",
+        "sicurezza": "Weapons first, talks later",
+        "rinvia": "Postpone the talks"
+      },
+      "esiti": {
+        "pace": "Good Friday Agreement: the guns fall silent in Northern Ireland.",
+        "stallo": "The Belfast talks stall, and the truce stays fragile.",
+        "guerriglia": "The bombs are back in Northern Ireland: the truce is over."
+      }
+    },
+    "uk_sierra": {
+      "titolo": "Paratroopers in Freetown",
+      "testo": "In Sierra Leone the rebels hold five hundred UN peacekeepers hostage and are marching on the capital. Our paratroopers are at the airport.",
+      "scelte": {
+        "para": "Stop the rebels",
+        "onu": "Help the peacekeepers",
+        "evacua": "Evacuate Britons and leave"
+      },
+      "esiti": {
+        "salva": "British soldiers stop the rebels: Sierra Leone is saved.",
+        "pantano": "The Sierra Leone mission drags on, and the rebels do not yield.",
+        "onu": "British equipment and advisors help the peacekeepers in Sierra Leone.",
+        "evacuata": "The British leave Freetown, and the rebels enter the city."
+      }
+    },
+    "uk_iraq": {
+      "titolo": "Beside Washington in Iraq",
+      "testo": "The United States has invaded Iraq and wants us alongside. A million people marched in London, and ministers are resigning.",
+      "scelte": {
+        "truppe": "Send troops to Basra",
+        "basi": "Only the bases",
+        "contrari": "Oppose the war"
+      },
+      "esiti": {
+        "bassora": "British soldiers take Basra.",
+        "dossier": "Basra is taken, but no banned weapons are found: the government is accused.",
+        "basi": "The UK lends its bases for Iraq, but not its soldiers.",
+        "contrari": "London says no to the war in Iraq: Washington did not expect it."
+      }
+    },
+    "uk_banche": {
+      "titolo": "Banks on the brink",
+      "testo": "Two of our largest banks may close their doors by tonight. The City is waiting for a word from the government.",
+      "scelte": {
+        "nazionalizza": "Buy them with public money",
+        "garanzie": "Guarantee deposits",
+        "lascia": "Let them fail"
+      },
+      "esiti": {
+        "salvate": "The state buys the big banks: the doors stay open.",
+        "tamponate": "The public guarantee is enough: savers calm down.",
+        "corsa": "The guarantee is not enough: queues at the banks, and a double bill.",
+        "fallite": "Two big British banks fail: panic in the City."
+      }
+    },
+    "uk_scozia": {
+      "titolo": "Scotland votes",
+      "testo": "Today the Scots decide whether to leave the United Kingdom after three centuries. The latest poll puts independence ahead.",
+      "scelte": {
+        "promessa": "Promise Edinburgh more powers",
+        "rischi": "Stress the risks",
+        "vieta": "Refuse to recognize the vote"
+      },
+      "esiti": {
+        "resta": "Scotland stays in the United Kingdom.",
+        "addio": "Scotland votes to leave: a long negotiation begins.",
+        "negata": "London does not recognize the Scottish vote: Edinburgh and Glasgow protest."
+      }
+    },
+    "uk_brexit": {
+      "titolo": "In or out of Europe",
+      "testo": "The referendum on the European Union is upon us. The country is split down the middle, and so is our party.",
+      "scelte": {
+        "campagna": "Campaign to remain",
+        "neutrale": "Stay neutral",
+        "rinvia": "Postpone the referendum"
+      },
+      "esiti": {
+        "resta": "Voters choose to remain in the European Union.",
+        "esce": "Voters choose to leave the European Union: sterling plunges.",
+        "rinviato": "Referendum postponed: half the country feels betrayed."
+      }
+    },
+    "uk_pandemia": {
+      "titolo": "The epidemic reaches London",
+      "testo": "Infections double every three days. Scientists fear hundreds of thousands of deaths unless we lock down.",
+      "scelte": {
+        "chiudi": "Lock down at once",
+        "consiglia": "Advise caution",
+        "immunita": "Aim for herd immunity"
+      },
+      "esiti": {
+        "chiuso": "The UK locks down: empty streets, and hospitals barely cope.",
+        "vaccino": "Lockdown and record-time vaccines: the country is among the first to reopen.",
+        "ondata": "Advice is not enough: the lockdown comes late, with hospitals full.",
+        "travolti": "Immunity never comes: hospitals are overwhelmed, the dead are very many."
+      }
+    },
+    "uk_ucraina": {
+      "titolo": "Ukraine invaded",
+      "testo": "Russian tanks are heading for Kyiv. In London there are weapons ready to ship, and the fortunes of many oligarchs too.",
+      "scelte": {
+        "armi": "Weapons for Kyiv and sanctions",
+        "sanzioni": "Sanctions only",
+        "city": "Protect the City's business"
+      },
+      "esiti": {
+        "armi": "The UK arms Ukraine and freezes the oligarchs' assets.",
+        "sanzioni": "London approves sanctions on Moscow, without sending weapons.",
+        "city": "London leaves Russian money alone: the allies protest."
+      }
+    },
+    "uk_bilancio": {
+      "titolo": "A budget that scares the markets",
+      "testo": "The economy is stuck. The Chancellor proposes the biggest tax cut in fifty years, all of it borrowed.",
+      "scelte": {
+        "tagli": "Cut taxes with borrowed money",
+        "coperto": "A small, funded cut",
+        "rinuncia": "Drop the idea"
+      },
+      "esiti": {
+        "tempesta": "The markets reject the budget: sterling falls, mortgages soar.",
+        "spinta": "The tax cut works: the economy picks up.",
+        "coperto": "A small, funded tax cut: the markets approve.",
+        "rinuncia": "No tax cut: the economy stays flat, and so do the accounts."
       }
     }
   },

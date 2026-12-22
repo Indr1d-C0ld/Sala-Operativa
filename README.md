@@ -4,9 +4,9 @@
 
 [![Controlli](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml/badge.svg)](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml)
 
-> **In English.** *Sala Operativa* ("the situation room") is a pixel-art geopolitical simulation set between 1990 and 2026. You lead the United States or Italy in a world of more than two hundred countries built from the real CIA World Factbook: diplomacy, covert operations, wars, the federal budget, elections and nuclear crises, on a 640×480 screen in the style of 1990s SVGA games. It runs in the browser, in English or Italian: [play online](https://timrouter.dns.army/sala-operativa/?lang=en) (press **L** on the start screen to switch language) or read the full [English README](README.en.md).
+> **In English.** *Sala Operativa* ("the situation room") is a pixel-art geopolitical simulation set between 1990 and 2026. You lead the United States, the United Kingdom or Italy in a world of more than two hundred countries built from the real CIA World Factbook: diplomacy, covert operations, wars, the federal budget, elections and nuclear crises, on a 640×480 screen in the style of 1990s SVGA games. It runs in the browser, in English or Italian: [play online](https://timrouter.dns.army/sala-operativa/?lang=en) (press **L** on the start screen to switch language) or read the full [English README](README.en.md).
 
-**Una simulazione geopolitica in pixel-art, dal 1990 al 2026.** Guidi gli Stati Uniti o l'Italia in un mondo di oltre duecento paesi costruito sui dati reali del CIA World Factbook, fra diplomazia, operazioni coperte, guerre, bilancio, elezioni e crisi nucleari. Ogni partita parte dall'anno che scegli e può restare fedele alla storia o deviare verso un mondo alternativo.
+**Una simulazione geopolitica in pixel-art, dal 1990 al 2026.** Guidi gli Stati Uniti, il Regno Unito o l'Italia in un mondo di oltre duecento paesi costruito sui dati reali del CIA World Factbook, fra diplomazia, operazioni coperte, guerre, bilancio, elezioni e crisi nucleari. Ogni partita parte dall'anno che scegli e può restare fedele alla storia o deviare verso un mondo alternativo.
 
 Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.C. True, 1993). Di quel gioco riprende il modello di simulazione, ricostruito con il reverse engineering per studio. Nome, grafica, suoni e testi sono originali, e del gioco originale non viene distribuito nulla.
 
@@ -42,13 +42,15 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | **Vista fisica**: il rilievo pixel-art sotto i confini | **Il mondo del 1990**: Unione Sovietica, Jugoslavia, le due Germanie |
 | ![Partite salvate](docs/immagini/partite.png) | ![L'Italia e la guerra del Golfo](docs/immagini/italia.png) |
 | **Partite salvate**: la partita in corso e otto posti, da caricare, portare su un file o riprendere da un file | **La storia vista da Roma**: la coalizione attacca in Kuwait e chiede un contributo all'Italia |
-| ![Il gabinetto italiano](docs/immagini/gabinetto-italia.png) | |
-| **Il gabinetto italiano**: ministri e consiglieri di Palazzo Chigi, con i loro ritratti | |
+| ![Il gabinetto italiano](docs/immagini/gabinetto-italia.png) | ![Indire le elezioni nel Regno Unito](docs/immagini/elezioni-anticipate.png) |
+| **Il gabinetto italiano**: ministri e consiglieri di Palazzo Chigi, con i loro ritratti | **Votare quando conviene**: a Londra la data delle elezioni la sceglie il governo, e la campagna può andare male |
+| ![Il partito sfida il primo ministro](docs/immagini/sfida-partito.png) | ![Il capo di gabinetto di Downing Street](docs/immagini/capo-gabinetto-regno-unito.png) |
+| **Il partito vuole un altro capo**: con la popolarità a picco la sfida arriva dai tuoi | **Il rapporto del capo di gabinetto** di Downing Street, con il bottone per indire le elezioni |
 
 ## Che cosa c'è nel gioco
 
 - **Il mondo vero, anno per anno.** Tutte le 37 edizioni del CIA World Factbook, dal 1990 all'edizione finale del 2026: economia, popolazione, forze armate, governi, religioni, confini. Gli stati scomparsi (URSS, Jugoslavia, Cecoslovacchia, le due Germanie, i due Yemen) compaiono negli anni giusti.
-- **Due paesi da guidare.** Gli **Stati Uniti**, che guidano le alleanze, o l'**Italia**, media potenza nella NATO. L'Italia vota ogni cinque anni, ma sotto il 38% di popolarità il Parlamento può aprire una crisi di governo: si chiede la fiducia, spendendo capitale politico, o si va al voto anticipato. Quando Washington va in guerra si sceglie se mandare truppe, dare solo le basi o restarne fuori. Dieci eventi storici hanno scelte italiane, dal Golfo del 1990 alla lira, allo spread e all'Ucraina. Cariche, consiglieri, guida e bilancio parlano la lingua del paese scelto.
+- **Tre paesi da guidare.** Gli **Stati Uniti**, che guidano le alleanze; il **Regno Unito**, potenza nucleare all'ombra di Washington; l'**Italia**, media potenza nella NATO. L'Italia vota ogni cinque anni, ma sotto il 38% di popolarità il Parlamento può aprire una crisi di governo: si chiede la fiducia, spendendo capitale politico, o si va al voto anticipato. Quando Washington va in guerra si sceglie se mandare truppe, dare solo le basi o restarne fuori. Dieci eventi storici hanno scelte italiane, dal Golfo del 1990 alla lira, allo spread e all'Ucraina. Il Regno Unito può indire le elezioni quando gli conviene (tasto P), spendendo capitale politico e rischiando una campagna sbagliata; sotto il 35% è il partito a sfidare il suo capo. I suoi eventi sono dodici, dalla tassa per testa alla sterlina, dall'Irlanda del Nord alla Scozia e alla Brexit. Cariche, consiglieri, guida e bilancio parlano la lingua del paese scelto.
 - **Generazione all'avvio.** Quello che il Factbook non dice si genera con regole e seme: ideologia, etica e ambizione dei governi, livello di pace, arsenali nucleari, regioni, alleanze, contingenti all'estero.
 - **Deriva della storia.** Da "storica" ad "alternativa": regimi che cambiano, economie ed eserciti rimescolati, nuove potenze nucleari. Lo stesso seme ricrea lo stesso mondo.
 - **26 azioni** con le probabilità di successo del modello originale: dagli inviati di pace agli aiuti d'emergenza, dall'embargo al colpo di stato, dallo schieramento di truppe all'attacco nucleare.
@@ -61,14 +63,14 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 - **Un mondo che agisce da solo.** Ogni settimana i paesi IA scelgono bersagli e azioni; prima di un'aggressione il tempo si ferma e puoi reagire con proteste, sanzioni ONU (con il veto), tagli commerciali o minacce.
 - **Scelte leggibili.** Ogni reazione mostra la probabilità di fermare l'aggressore, il veto, il costo e il rischio atomico; ogni proposta il suo effetto; le proposte minori arrivano insieme nella posta diplomatica di fine mese. Le notizie si dividono in crisi, mondo e rumore, e il mese si ferma alla prima crisi.
 - **Rapporto di fine anno e consuntivo**: popolarità e le sue cause, PIL, pace mondiale, guerre, regimi caduti, amici e nemici, con ▲▼. Sulla carta, icone per guerre, truppe al confine e avvisi CIA, e la spia della pace mondiale.
-- **La storia, con le tue scelte.** 34 eventi per tutti (più 10 per chi guida l'Italia) dal 1990 al 2023, dalla fine dell'URSS all'11 settembre, dalla crisi del 2008 alle primavere arabe e all'Ucraina. Avvengono solo se il mondo è quello giusto, e quando toccano a te puoi cambiarne l'esito.
+- **La storia, con le tue scelte.** 34 eventi per tutti (più 12 per chi guida il Regno Unito e 10 per l'Italia) dal 1990 al 2023, dalla fine dell'URSS all'11 settembre, dalla crisi del 2008 alle primavere arabe e all'Ucraina. Avvengono solo se il mondo è quello giusto, e quando toccano a te puoi cambiarne l'esito.
 - **Paesi che nascono, cadono e rinascono.** 27 stati nuovi cambiano la carta. Un paese conquistato resta occupato: la resistenza logora chi lo tiene, e può liberarlo.
 - **Guerre con un fronte** che avanza e arretra, un obiettivo (territorio, cambio di regime, conquista, liberazione), linee di rifornimento, rinforzi e tregue; perdite, civili e danni economici; alleati che difendono i paesi in cui hanno truppe; escalation nucleare di chi perde.
 - **Armi nucleari** con ricaduta regionale, crollo mondiale e **deterrenza vera**: chi è colpito e ha ancora un arsenale risponde con l'atomica.
 - **Disordini sociali** in dieci stadi, dalle riunioni di protesta alla guerra civile, con cambi di regime.
 - **Disastri**: carestie, terremoti, alluvioni, incidenti; quelli provocati dall'uomo hanno un colpevole, che la CIA scopre.
 - **Elettori dalla memoria corta**: una guerra vinta o un grande evento spostano la popolarità, ma in un anno o due l'effetto svanisce; al voto contano economia, diplomazia e amici difesi. Quando un amico è attaccato conta il risultato: una protesta a vuoto costa quanto il silenzio.
-- **Il presidente**: bilancio federale con quattro imposte e quattro spese che seguono il PIL, debito con interessi, una difesa che se smantellata allontana gli alleati, popolarità, elezioni ogni quattro anni (cinque in Italia), rischio di destituzione sotto il 15% (con un mese di preavviso), vittoria dopo venticinque mandati o, con l'agenda, alle seconde elezioni. Golpe e attentati stranieri contro il presidente aprono una crisi invece di chiudere la partita, e la CIA permette di sventarli.
+- **Il presidente**: bilancio federale con quattro imposte e quattro spese che seguono il PIL, debito con interessi, una difesa che se smantellata allontana gli alleati, popolarità, elezioni ogni quattro anni (cinque in Italia e nel Regno Unito), rischio di destituzione sotto il 15% (con un mese di preavviso), vittoria dopo venticinque mandati o, con l'agenda, alle seconde elezioni. Golpe e attentati stranieri contro il presidente aprono una crisi invece di chiudere la partita, e la CIA permette di sventarli.
 - **Sette consiglieri** per ogni paese, con ritratti pixel-art e rapporti propri; la riunione di gabinetto prima di ogni decisione.
 - **Partite salvate**: quella in corso si salva da sola ogni mese; altre otto si conservano nel browser, e ciascuna si può esportare in un file, come copia o per continuare su un altro dispositivo.
 - **Installabile e senza rete**: dal menu del browser il gioco si installa come un'app, su computer e telefono. Alla prima visita scarica i suoi file (circa 30 MB, 5 compressi) e da lì funziona anche senza connessione.
@@ -86,6 +88,7 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | **N** | archivio delle notizie (**F**: solo le importanti o tutte) |
 | **W** | sala della guerra: lati, truppe, forza, caduti; Invio avanza fino alla svolta |
 | **O** | agenda presidenziale (se attiva) |
+| **P** | indire le elezioni, dove il governo può farlo (Regno Unito) |
 | **H** o **?** | tutti i comandi (si toccano per eseguirli) e la guida della prima partita |
 | **Tab** | mappa o elenco dei paesi |
 | **C** / **V** | colori della mappa (ideologia, squadre, regioni, rapporti con noi) / vista politica o fisica |
@@ -142,8 +145,8 @@ A ogni push su `main` e a ogni pull request, GitHub rigenera gli scenari ed eseg
 
 | percorso | contenuto |
 |---|---|
-| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 264 test (325 in tutto) |
-| `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo, sceneggiature (1990, 2008, 2026), eventi storici, stati che nascono e schede dei paesi giocabili (oggi si guidano Stati Uniti e Italia; gli altri sono in lavorazione: `docs/PIANO-PAESI.md`) |
+| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 274 test (348 in tutto) |
+| `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo, sceneggiature (1990, 2008, 2026), eventi storici, stati che nascono e schede dei paesi giocabili (oggi si guidano Stati Uniti, Regno Unito e Italia; gli altri sono in lavorazione: `docs/PIANO-PAESI.md`) |
 | `packages/ui` | lo schermo 640×480 a palette: framebuffer, dithering, font bitmap, finestre, carta |
 | `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`, frasi diverse per paese guidato in `varianti/`), audio, mappa, ritratti, scenari, partite salvate e il service worker per giocare senza rete |
 | `data/` | `worldbook.sqlite`: il CIA World Factbook 1990–2026 normalizzato ([data/README.md](data/README.md)) |
@@ -155,7 +158,7 @@ A ogni push su `main` e a ogni pull request, GitHub rigenera gli scenari ed eseg
 
 - **CIA World Factbook** 1990–2026 (pubblico dominio, opera del governo USA), tramite l'archivio [MilkMp/CIA-World-Factbooks-Archive-1990-2025](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025) e [factbook/factbook.json](https://github.com/factbook/factbook.json).
 - **Natural Earth** 1:50m, confini degli stati e raster "Natural Earth I" con rilievo ombreggiato (pubblico dominio), per la carta politica e per il rilievo della vista ingrandita.
-- **Grafica pixel-art**: rilievo della carta e ritratti dei consiglieri generati con [PixelLab](https://www.pixellab.ai/) e ridotti alla palette del gioco; i consiglieri italiani sono ricavati da altri candidati della stessa serie, ridisegnati in parte (`tools/build_portraits_it.py`).
+- **Grafica pixel-art**: rilievo della carta e ritratti dei consiglieri generati con [PixelLab](https://www.pixellab.ai/) e ridotti alla palette del gioco; i consiglieri italiani e britannici sono ricavati da altri candidati della stessa serie, ridisegnati in parte (`tools/build_portraits_it.py`, `tools/build_portraits_uk.py`).
 - **Suoni e musiche**: composti e sintetizzati per il progetto (`tools/build_audio.py`).
 - **Contingenti militari e arsenali nucleari** di partenza: stime pubbliche arrotondate, nelle regole di generazione.
 
@@ -165,7 +168,7 @@ Il modello di simulazione è stato ricostruito studiando l'eseguibile di *Shadow
 
 ## Stato
 
-Il gioco è un **prototipo giocabile** completo nei sistemi principali. Fra i passi possibili: altri paesi giocabili oltre a Stati Uniti e Italia, un'app Android. Le scelte di modello ancora provvisorie sono segnate con ◇ in [MODELLO.md](docs/MODELLO.md); il diario completo è in [STATO.md](docs/STATO.md).
+Il gioco è un **prototipo giocabile** completo nei sistemi principali. Fra i passi possibili: altri paesi giocabili (Cina e Russia sono i prossimi), un'app Android. Le scelte di modello ancora provvisorie sono segnate con ◇ in [MODELLO.md](docs/MODELLO.md); il diario completo è in [STATO.md](docs/STATO.md).
 
 ## Licenza
 

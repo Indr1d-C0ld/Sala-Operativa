@@ -16,7 +16,7 @@ export type Cmd =
   | "su" | "giu" | "sinistra" | "destra" | "pagSu" | "pagGiu"
   | "ok" | "indietro" | "giorno" | "mese"
   | "azioni" | "bilancio" | "consiglieri" | "gabinetto" | "aiuto" | "notizie"
-  | "guerre" | "agenda" | "filtro" | "tregua"
+  | "guerre" | "agenda" | "filtro" | "tregua" | "elezioni"
   | "vista" | "colori" | "rilievo" | "zoom" | "salva" | "carica" | "partite" | "esporta" | "importa" | "elimina" | "musica" | "suoni" | "lingua" | "seme"
   | "consigliere1" | "consigliere2" | "consigliere3" | "consigliere4" | "consigliere5" | "consigliere6" | "consigliere7";
 
@@ -24,7 +24,7 @@ const PER_TASTO: Record<string, Cmd> = {
   ArrowUp: "su", ArrowDown: "giu", ArrowLeft: "sinistra", ArrowRight: "destra", PageUp: "pagSu", PageDown: "pagGiu",
   Enter: "ok", Escape: "indietro", Backspace: "indietro", " ": "giorno",
   a: "azioni", b: "bilancio", g: "gabinetto", h: "aiuto", "?": "aiuto", F1: "aiuto", n: "notizie",
-  w: "guerre", o: "agenda", f: "filtro", t: "tregua",
+  w: "guerre", o: "agenda", f: "filtro", t: "tregua", p: "elezioni",
   Tab: "vista", c: "colori", v: "rilievo", z: "zoom", F5: "salva", F9: "carica", s: "partite", e: "esporta", i: "importa", Delete: "elimina", m: "musica", u: "suoni", l: "lingua", r: "seme",
   "1": "consigliere1", "2": "consigliere2", "3": "consigliere3", "4": "consigliere4", "5": "consigliere5", "6": "consigliere6", "7": "consigliere7",
 };

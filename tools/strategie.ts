@@ -98,6 +98,14 @@ const STRATEGIE: Record<string, Strategia> = {
       }
     },
   },
+  /** ◇ Come il prudente, ma indice le elezioni appena può e i sondaggi sono buoni (`Nation.snap`). */
+  "voto al momento buono": {
+    reazione: cauta,
+    giorno: (sim, g) => {
+      STRATEGIE["prudente"]!.giorno!(sim, g);
+      if (g % 30 === 0 && sim.budget!.popularity >= 58 && !sim.snapRefusal()) sim.callSnap();
+    },
+  },
   "storia: sempre decisa": { reazione: cauta, storia: "decisa" },
   "storia: mai": { reazione: cauta, storia: "assente" },
   "5 scambi al mese": { giorno: (sim, g) => { if (g % 30 === 0) for (const t of paesi(sim, 5)) sim.act(3, t); } },

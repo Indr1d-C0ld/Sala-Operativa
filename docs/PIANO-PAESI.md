@@ -1,6 +1,6 @@
 # Piano: altri paesi giocabili
 
-22 dicembre 2026. È l'ultimo punto della fase 4 di [REVISIONE-2026-12-22.md](REVISIONE-2026-12-22.md). Piano approvato; le tappe 1 e 2 sono fatte.
+22 dicembre 2026. È l'ultimo punto della fase 4 di [REVISIONE-2026-12-22.md](REVISIONE-2026-12-22.md). Piano approvato; le tappe 1, 2 e 3 sono fatte.
 
 ## In breve
 
@@ -84,6 +84,10 @@ Fatta il 22 dicembre 2026, con dieci eventi invece di sei e in più la crisi di 
 ### Tappa 3: Regno Unito
 
 Verifica che la seconda scheda costi molto meno della prima. Se non è così, si corregge la struttura prima di andare avanti.
+
+Fatta il 22 dicembre 2026. Regole e misure in [MODELLO.md](MODELLO.md) 3.24. **La verifica:** il codice del gioco (`core` e `app`, senza testi ed eventi) è cresciuto di 167 righe, contro le 335 dell'Italia: la metà. E quasi tutte servono a regole nuove che altri paesi possono riusare con una riga della scheda: elezioni anticipate, attese che cambiano negli anni, nessuna guerra senza il consenso di chi gioca. Non sono calati invece testi ed eventi: circa 200 righe per lingua, più la variante delle cariche. È il lavoro che ogni paese chiederà. La struttura regge, non serve cambiarla prima della tappa 4.
+
+I sette ritratti vengono ancora dai candidati PixelLab mai usati (`tools/build_portraits_uk.py`, che riusa le funzioni di quello italiano): nessun credito speso, 91 candidati rimasti. Molti però sono pose simili fra loro, quindi per Cina e Russia, che vogliono volti diversi, probabilmente serviranno crediti.
 
 ### Tappa 4: Cina e Russia
 

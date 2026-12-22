@@ -482,6 +482,30 @@ Prima della taratura il prudente ne finiva 0 su 20 nel 2008 e 4 nel 2026. Il 200
 
 **Controllo.** 96 partite americane, le stesse della 3.22, sono identiche.
 
+### 3.24 ◇ Il Regno Unito giocabile (22 dicembre 2026)
+
+Terza tappa di [PIANO-PAESI.md](PIANO-PAESI.md). Il Regno Unito usa le regole dell'Italia (membro della NATO, crisi di governo, elettori propri) con altri numeri, e ne ha due nuove. Le partite americane restano identiche.
+
+- **Elezioni quando conviene** (`snap`). Il governo può indire il voto da due anni dopo l'ultimo e fino a quattro mesi prima della scadenza. Costa 20 di capitale politico e si vota dopo 40 giorni. La campagna sposta la popolarità a caso fra -8 e +4 punti: un vantaggio piccolo non basta. Chi vince comincia una legislatura intera. Il programma di governo di una legislatura accorciata vale in proporzione ai giorni fatti, così votare spesso non fa punti.
+- **Il partito sfida il suo capo** (`confidence`). A fine mese, sotto il 35% di popolarità, c'è il 25% di probabilità. Affrontare il voto del partito costa 30 di capitale politico; altrimenti si va alle urne dopo 40 giorni. Dopo una sfida non ce n'è un'altra per un anno.
+- **In guerra solo per scelta.** Il copione storico e gli eventi americani portano il Regno Unito in guerra nel Golfo, in Afghanistan e in Iraq. Se a guidarlo è il giocatore, decide lui: con un evento suo quando c'è (Golfo, Iraq), altrimenti con la domanda della coalizione. Se il giocatore guida un altro paese non cambia nulla.
+- **Gli elettori.** L'attesa di crescita ora può cambiare negli anni (`expects` come elenco): 2,65% dal 1990, 1,3% dal 2010. Le crisi degli altri pesano il 90%. Il programma di governo chiede una crescita del 2%.
+- **L'atomica c'è**, con le testate vere: la minaccia nucleare è fra le reazioni.
+- **Dodici eventi** (`storia-regno-unito.ts`): tassa per testa 1990, Golfo 1990, sterlina 1992, Irlanda del Nord 1998, Sierra Leone 2000, Iraq 2003, banche 2008, Scozia 2014, Brexit 2016, pandemia 2020, Ucraina 2022, bilancio del 2022. Effetti e pesi degli esiti sono nostri.
+
+**Misure**, 9 anni, 20 partite per caso. Partite finite in carica:
+
+| strategia | 1990 | 1999 | 2008 | 2026 |
+|---|---|---|---|---|
+| fermo | 1 | 6 | 0 | 0 |
+| prudente | 18 | 19 | 16 | 17 |
+| prudente, e vota al momento buono | 17 | 19 | 18 | 17 |
+| minaccia atomica sempre | 0 | 0 | 0 | 0 |
+
+Indire il voto quando la popolarità è alta non rende più del buon governo: è una scelta, non una scorciatoia. Con un'attesa sola per tutti gli anni (1,8%) chi stava fermo arrivava in fondo 20 volte su 20 nel 1999, e il prudente solo 7 su 20 nel 2026.
+
+**Corretto anche per l'Italia.** Se a fine mese arrivava la posta diplomatica, la crisi di governo non veniva nemmeno valutata. Ora si valuta prima, e la posta aspetta il mese dopo. Succedeva in non più di un mese su sei; le misure della 3.23, rifatte, sono uguali.
+
 ## 4. Difetti e stranezze dell'originale
 
 Da correggere, o da tenere solo come scelta voluta:

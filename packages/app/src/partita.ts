@@ -5,7 +5,7 @@
 import { ADVISORS, DIFFICULTIES, alliancesOf, newsLevel, occupationOf, opinion, teamLeader, warOf, type Simulation } from "@melchior/core";
 import { classicRules, sceneggiature } from "@melchior/data";
 import { CELL_H, CELL_W, HEIGHT, RAMP, WIDTH, drawGauge, drawList, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
-import { avanzaGiorno, avanzaMese, chiediRicarica, comando, lasciandoLaPartita, loadSaved, newGame, riprendi, salva, savedGameDay, tornaAlTitolo } from "./gioco.js";
+import { avanzaGiorno, avanzaMese, chiediElezioni, chiediRicarica, comando, lasciandoLaPartita, loadSaved, newGame, riprendi, salva, savedGameDay, tornaAlTitolo } from "./gioco.js";
 import type { Cmd } from "./input.js";
 import { COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_VALORE_TITOLO, F, MAP_Y } from "./layout.js";
 import { M, MAP_STYLE, centerOn, disegnaCarta, disegnaTensioni, paeseSotto, rapporto, setZoom, trascina } from "./mappa.js";
@@ -118,6 +118,8 @@ export class Partita implements Schermata {
         S.notice = S.testi.agendaNonAttiva;
         ui("rifiuto");
       }
+    } else if (c === "elezioni") {
+      if (sim.card.snap) chiediElezioni();
     } else if (c === "vista") S.view = S.view === "mappa" ? "elenco" : "mappa";
     else if (c === "colori") {
       S.colorMode = (S.colorMode + 1) % S.testi.modiColore.length;
@@ -484,7 +486,7 @@ export class Titolo implements Schermata {
       tick: [t.voceTick, t.livelliTick[s.classicWarTick ? 1 : 0] ?? ""],
     };
     const xr = area.x + area.w - 16;          // bordo destro dei valori
-    const vw = CELL_W * (COLONNE_VALORE_TITOLO + 2);   // colonna dei valori: ◄ valore ►
+    const vw = CELL_W * (COLONNE_VALORE_TITOLO + 4);   // colonna dei valori: ◄ valore ►
     VOCI_TITOLO.forEach((voce, k) => {
       const [label, value] = valori[voce];
       const sel = this.row === k;

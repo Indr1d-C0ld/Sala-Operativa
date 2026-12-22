@@ -66,11 +66,11 @@ describe("◇ le varianti dei paesi giocabili", () => {
     }
   });
 
-  it("nei testi dell'Italia non resta nulla della Casa Bianca", () => {
+  it.each(Object.keys(VARIANTI))("nei testi di un altro paese non resta nulla della Casa Bianca (%s)", (paese) => {
     const americano = /Casa Bianca|White House|\bCIA\b|Congresso|Congress\b|Segretari[oa] (di Stato|alla)|Secretary of|federale|Federal budget|[Pp]residenzial|[Pp]residential|presidenza\b|presidency/;
-    const { it: a, en: b } = CATALOGHI.find(([p]) => p === "IT")![1];
+    const { it: a, en: b } = CATALOGHI.find(([p]) => p === paese)![1];
     for (const c of [a, b]) {
-      // gli eventi americani hanno i loro testi: chi guida l'Italia ne legge solo gli esiti
+      // gli eventi americani hanno i loro testi: chi guida un altro paese ne legge solo gli esiti
       const { storia, ...resto } = c;
       const esiti = Object.fromEntries(Object.entries(storia).map(([k, x]) => [k, x.esiti]));
       const residui = [...stringhe({ ...resto, esiti })].filter(([k, x]) => americano.test(x) && k !== "esiti.allarme2001.nulla" && !k.includes("jugoslavia"));
@@ -171,6 +171,7 @@ describe.each(CATALOGHI)("i testi stanno nelle finestre (%s)", (_paese, cat) => 
       const c = cat[l];
       expect(con(c.menuAzioni, l).length, c.menuAzioni).toBeLessThanOrEqual(colonneTitolo(F.menu));
       for (const who of Object.values(c.consiglieri)) {
+        for (const w of who.nome.split(" ")) expect(w.length, w).toBeLessThanOrEqual(10);   // sotto il ritratto, senza toccare il testo
         expect(con(c.rapportoTitolo, l, { ruolo: who.ruolo }).length, who.ruolo).toBeLessThanOrEqual(colonneTitolo(F.consiglieri));
         expect(who.breve.length, who.breve).toBeLessThanOrEqual(9);
       }
@@ -195,7 +196,7 @@ describe.each(CATALOGHI)("i testi delle proposte di profondità stanno nelle fin
 
   it("schermata iniziale: voci, valori fra ◄ e ► e spiegazioni su tre righe", () => {
     const colsSpiega = colonne(F.titolo, 16);
-    const colsVoce = Math.floor((interno(F.titolo).w - 32 - CELL_W * (COLONNE_VALORE_TITOLO + 2)) / CELL_W);
+    const colsVoce = Math.floor((interno(F.titolo).w - 32 - CELL_W * (COLONNE_VALORE_TITOLO + 4)) / CELL_W);
     for (const l of ["it", "en"] as const) {
       const c = cat[l];
       for (const v of [c.vocePaese, c.voceAnno, c.voceSeme, c.voceDifficolta, c.voceStoria, c.voceDeriva, c.voceElezioni, c.voceDisastri, c.voceAgenda, c.voceTick]) {
@@ -258,6 +259,11 @@ describe.each(CATALOGHI)("i testi delle proposte di profondità stanno nelle fin
         ...c.spiegaCoalizione.map((x) => con(x, l, { n: "250.000", v: "+2,5" })), ...c.spiegaFiducia.map((x) => fill(x, { c: "25", n: "100" }))]) {
         expect(righe(v, cols), v).toBeLessThanOrEqual(4);
       }
+      // ◇ indire le elezioni
+      expect(c.titoloVoto.length).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
+      for (const s of c.scelteVoto) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
+      for (const v of [c.testoVoto, ...c.spiegaVoto]) expect(righe(fill(v, { n: "1.826", v: "100", c: "20", giu: "8", su: "4" }), cols), v).toBeLessThanOrEqual(4);
+      for (const s of Object.values(c.rifiutiVoto)) expect(fill(s, { c: "20" }).length, s).toBeLessThanOrEqual(COLONNE_BARRA);
       expect(righe(con(c.confermaEmbargo, l, { v: "10,0%", noi: "0,1%" }), cols)).toBeLessThanOrEqual(3);
       for (const v of [c.alleanza, c.rapportiConNoi]) expect(v.length, v).toBeLessThanOrEqual(COLONNE_ETICHETTA_ELENCO - 1);
       for (const v of Object.values(c.alleanze)) expect(v.length + 3, v).toBeLessThanOrEqual(COLONNE_VALORE_ELENCO);

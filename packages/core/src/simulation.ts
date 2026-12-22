@@ -5,14 +5,14 @@ import { ACTIONS, actionRefusal, performAction, type ActionOutcome, type ActionR
 import { planAiTurn } from "./systems/ai.js";
 import { joinAttack, cede, cededShare, chooseAim, endWar, mobilize, peaceThreshold, reinforce, sampleFront, spareTroops, startWar, warOf, warTick } from "./systems/war.js";
 import { addTruce, armResistance, liberate, monthlyOccupations, occupationOf } from "./systems/occupation.js";
-import { applyEffect, holds, indexOf, pickOutcome, planHistory, type Effect, type HistoryEvent, type HistoryHost, type HistoryState } from "./systems/history.js";
+import { applyEffect, holds, indexOf, pickOutcome, planHistory, type Effect, reservedTo, type HistoryEvent, type HistoryHost, type HistoryState } from "./systems/history.js";
 import { homeTroops, defaultContingent, deployTroops, growDeployments, hasForwardTroops } from "./systems/troops.js";
 import { allied, relationLevel } from "./systems/relation.js";
 import { DISASTER_TYPES, strikeDisaster } from "./systems/disasters.js";
 import { deterrent, donorReactions, globalEffects, hasNukes, nuclearStrike, regionalFallout, warEscalation } from "./systems/nuclear.js";
 import { actionPopularity, applyBudget, evaluateBudget, indexProposal, initialBudget, monthlyBudget, type BudgetProjection, type PlayerBudget, type Rates, type Spending } from "./systems/budget.js";
 import { affinity } from "./systems/actions.js";
-import { holdElection, MAX_TERMS, nationOf, nextVote, unpopularityCheck, voteAnchor, type Nation } from "./systems/term.js";
+import { holdElection, lastVote, MAX_TERMS, nationOf, nextVote, unpopularityCheck, voteAnchor, type Nation } from "./systems/term.js";
 import { ignoredCost, DECISION_CODES, REACTION_CODES, REACTIONS, reactionOdds, resolveReaction, stakeOf, threatRisk, type Reaction, type ReactionOdds, type ReactionOutcome, type ThreatContext } from "./systems/reaction.js";
 import { capitalCost, defenseRatio, monthlyCapital, repeatChance, repeatPopularity, type RecentAction } from "./systems/capital.js";
 import { addAid, distributeAid } from "./systems/aid.js";
@@ -83,7 +83,7 @@ export interface Report {
     | "electionWon" | "electionLost" | "termsCompleted"
     | "troopsApproaching" | "troopsDeployed" | "troopsIncreased" | "deployRefused" | "warJoined" | "troopsSurrendered"
     | "mobilization" | "surrenderDemandRefused" | "disaster" | "agendaComplete" | "popularityDanger" | "alliesLeft"
-    | "coalitionAnswer" | "confidenceWon" | "earlyVote"
+    | "coalitionAnswer" | "confidenceWon" | "earlyVote" | "snapVote" | "campaign"
     | "allianceInvoked" | "allianceAnswer" | "allianceLeft" | "allianceEnded" | "oilShock" | "oilCalm" | "refugees"
     | "ceasefire" | "warTerritory" | "warRegime" | "liberated" | "withdrawalRefused" | "reinforcements" | "ceasefireRefused" | "history";
   /** ◇ Evento storico e suo esito (`rules.history`). */
@@ -153,6 +153,8 @@ export const ALLIANCE_CHOICES = ["honor", "support", "refuse"] as const;
 /** ◇ Risposte a una crisi di governo: chiedere la fiducia, o andare subito al voto. */
 export const CONFIDENCE_CHOICES = ["trust", "early"] as const;
 export type ConfidenceChoice = (typeof CONFIDENCE_CHOICES)[number];
+/** ◇ Perché non si possono indire le elezioni: non tocca al governo, già fissate, troppo presto, ormai vicine, poco capitale. */
+export type SnapRefusal = "never" | "called" | "tooSoon" | "tooLate" | "noCapital";
 export type AllianceChoice = (typeof ALLIANCE_CHOICES)[number];
 
 /**
@@ -284,6 +286,7 @@ export interface SimulationSnapshot {
   nation?: string;
   voteAnchor?: number | null;
   earlyVote?: number | null;
+  snapVote?: boolean;
   lastConfidence?: number | null;
 }
 
@@ -314,6 +317,8 @@ export class Simulation {
   voteAnchor: number | null;
   /** ◇ Giorno delle elezioni anticipate, se il governo è caduto in parlamento, e dell'ultima crisi. */
   earlyVote: number | null = null;
+  /** ◇ Il voto anticipato l'ha indetto il governo (`Nation.snap`). */
+  snapVote = false;
   lastConfidence: number | null = null;
   /** Giorni dall'1/1/1970 (UTC). */
   day: number;
@@ -403,8 +408,10 @@ export class Simulation {
   applyScript(script: Script): number {
     const { events, wars } = resolveScript(this.world, this.rules, script, this.day);
     for (const war of wars) this.report({ key: "warStarted", actor: war.sides[0].countries[0]!, country: war.theater });
-    this.queue.push(...events);
-    return events.length;
+    // quello che il copione farebbe fare al nostro paese lo decide il giocatore
+    const others = this.interactive ? events.filter((e) => !(e.kind === "action" && e.actor === this.player)) : events;
+    this.queue.push(...others);
+    return others.length;
   }
 
   /** ◇ La scheda del paese guidato. */
@@ -414,7 +421,9 @@ export class Simulation {
 
   /** ◇ Le regole del bilancio con la crescita che si aspettano gli elettori del nostro paese. */
   private budgetRules(): Rules["budget"] {
-    const { expects } = this.card;
+    const e = this.card.expects;
+    const year = this.date.getUTCFullYear();
+    const expects = typeof e === "object" ? (e.filter(([from]) => from <= year).at(-1) ?? e[0])?.[1] : e;
     return expects === undefined ? this.rules.budget : { ...this.rules.budget, expectedGrowth: expects };
   }
 
@@ -422,6 +431,11 @@ export class Simulation {
   nextVote(day = this.day): number {
     if (this.earlyVote !== null && day <= this.earlyVote) return this.earlyVote;
     return nextVote(this.card.vote, this.voteAnchor, day);
+  }
+
+  /** ◇ L'ultimo voto prima di oggi; null con il calendario americano. */
+  private lastVote(): number | null {
+    return this.voteAnchor === null ? null : lastVote(this.card.vote, this.voteAnchor, this.day);
   }
 
   /** ◇ Il punteggio del giorno del voto, 0–100: la popolarità, e dove la scheda lo dice anche il LER. */
@@ -476,7 +490,15 @@ export class Simulation {
     return true;
   }
 
+  /** ◇ L'evento storico che si sta svolgendo. */
+  private running: string | null = null;
+  /** ◇ Un evento scritto per il paese guidato continua quello in corso: sarà lui a chiedere che cosa fare. */
+  private ownSequel(): boolean {
+    return this.rules.history.events.some((e) => reservedTo(e) === this.nation && e.when.some((c) => "happened" in c && c.happened === this.running));
+  }
+
   private runHistory(e: HistoryEvent, k: number): void {
+    this.running = e.id;
     const branch = pickOutcome(this.world, this.history!, this.rng, e.choices[k]!);
     this.history![e.id] = { day: this.day, branch };
     const country = e.country !== undefined ? indexOf(this.world, e.country) : -1;
@@ -495,9 +517,12 @@ export class Simulation {
     war: (a, t, aim, spending, allies, front) => {
       if (this.world.countries[t]!.econPower <= 0 && !occupationOf(this.world, t)) return;
       const war = this.openWar(a, t, aim);
-      for (const i of allies ?? []) joinAttack(this.world, war, i, 0.25);
+      // ◇ al nostro paese nessuno fa scegliere la guerra: lo chiede un evento suo, o chi guida l'alleanza
+      const ask = this.interactive && a !== this.player && (allies ?? []).includes(this.player);
+      for (const i of allies ?? []) if (!ask || i !== this.player) joinAttack(this.world, war, i, 0.25);
       if (front !== undefined && war.front !== undefined) war.front = front;
       spending?.forEach((f, k) => { war.sides[k as 0 | 1].spending *= f; });
+      if (ask && !this.ownSequel()) this.callCoalition(a, t);
     },
     regime: (country) => {
       this.report({ key: "regimeChange", country });
@@ -553,9 +578,9 @@ export class Simulation {
    * ◇ Chiude un mandato dell'agenda (il giorno delle elezioni) e, se l'agenda è finita, la
    * partita: vinta.
    */
-  private agendaTerm(): void {
+  private agendaTerm(served = 1): void {
     if (!this.agenda || !this.budget) return;
-    closeTerm(this.agenda, this.agendaContext(), this.rng);
+    closeTerm(this.agenda, this.agendaContext(), this.rng, served);
   }
 
   private agendaDone(): void {
@@ -599,14 +624,19 @@ export class Simulation {
   /** Giorno di elezioni: rielezione o fine della partita. */
   private electionCheck(): void {
     if (!this.elections || !this.budget || this.nextVote() !== this.day) return;
-    const score = this.judgement;
+    let served = 1;
     // ◇ dopo un voto anticipato la legislatura ricomincia da qui
     if (this.earlyVote === this.day) {
+      if (this.snapVote) this.campaign();
+      const due = nextVote(this.card.vote, this.voteAnchor, this.day);
+      const from = Math.max(this.lastVote() ?? this.day, this.agenda?.baseline.day ?? 0);
+      served = Math.min(1, (this.day - from) / Math.max(1, due - from));
       this.voteAnchor = this.day;
       this.earlyVote = null;
     }
+    const score = this.judgement;
     // ◇ il giorno delle elezioni chiude il mandato dell'agenda, comunque vadano
-    this.agendaTerm();
+    this.agendaTerm(served);
     if (!holdElection(this.rng, score)) {
       this.report({ key: "electionLost", country: this.player, stage: Math.round(score) });
       this.gameOver = "electionLost";
@@ -622,6 +652,36 @@ export class Simulation {
       this.report({ key: "agendaComplete", country: this.player, value: this.agenda.score });
       this.gameOver = "agendaComplete";
     }
+  }
+
+  /** ◇ Perché adesso non si possono indire le elezioni (`Nation.snap`), o null se si può. */
+  snapRefusal(): SnapRefusal | null {
+    const c = this.card.snap;
+    if (!c || !this.interactive || !this.elections || !this.budget || this.gameOver) return "never";
+    if (this.earlyVote !== null) return "called";
+    if (this.day - (this.lastVote() ?? 0) < c.after) return "tooSoon";
+    if (this.nextVote() - this.day <= c.days * 3) return "tooLate";
+    return this.rules.capital.enabled && c.cost > this.capital ? "noCapital" : null;
+  }
+
+  /** ◇ Il governo indice le elezioni; false se non può. */
+  callSnap(): boolean {
+    const c = this.card.snap;
+    if (!c || this.pending || this.snapRefusal()) return false;
+    if (this.rules.capital.enabled) this.capital -= c.cost;
+    this.earlyVote = this.day + c.days;
+    this.snapVote = true;
+    this.report({ key: "snapVote", country: this.player, value: c.days });
+    return true;
+  }
+
+  /** ◇ La campagna di un voto indetto dal governo: quasi sempre si perde qualcosa, a volte si guadagna. */
+  private campaign(): void {
+    const s = this.card.snap?.swing ?? 0;
+    const delta = this.rng.int(-s, Math.floor(s / 2));
+    this.snapVote = false;
+    this.popularity(delta, "crises", true);
+    this.report({ key: "campaign", country: this.player, value: delta });
   }
 
   /** Proiezione del bilancio proposto (o di quello indicato), per la schermata del bilancio. */
@@ -1903,11 +1963,13 @@ export class Simulation {
       this.capital = Math.min(this.rules.capital.max, this.capital + this.capitalIncome);
     }
     this.report({ key: "endOfMonth" });
+    // ◇ prima la crisi di governo: la posta diplomatica, se c'è, aspetta la fine del mese dopo
+    this.confidenceCheck();
+    if (this.pending?.kind === "confidence") return;
     // ◇ la posta diplomatica del mese: le proposte di paesi che esistono ancora
     const mail = this.mail.filter((m) => this.world.countries[m.actor]!.econPower > 0);
     this.mail = [];
     if (mail.length && !this.gameOver) this.pending ??= { kind: "mailbag", items: mail };
-    this.confidenceCheck();
   }
 
   /** Fine anno: i passi del ciclo annuale nell'ordine dell'originale. */
@@ -1961,7 +2023,7 @@ export class Simulation {
       annals: this.annals, yearOpen: this.yearOpen, tally: this.tally, agenda: this.agenda,
       warTickDays: this.warTickDays, warsLost: this.warsLost,
       capital: this.capital, recent: this.recent, threats: this.threats, strikes: this.strikes, history: this.history, rally: this.rally,
-      nation: this.nation, voteAnchor: this.voteAnchor, earlyVote: this.earlyVote, lastConfidence: this.lastConfidence,
+      nation: this.nation, voteAnchor: this.voteAnchor, earlyVote: this.earlyVote, snapVote: this.snapVote, lastConfidence: this.lastConfidence,
     });
   }
 
@@ -1993,6 +2055,7 @@ export class Simulation {
     if (s.nation !== undefined) sim.nation = s.nation;
     if (s.voteAnchor !== undefined) sim.voteAnchor = s.voteAnchor;
     sim.earlyVote = s.earlyVote ?? null;
+    sim.snapVote = s.snapVote ?? false;
     sim.lastConfidence = s.lastConfidence ?? null;
     sim.pending = clone(s.pending ?? null);
     sim.budget = clone(s.budget ?? null);

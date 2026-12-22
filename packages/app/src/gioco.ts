@@ -750,6 +750,41 @@ export function dopoIlTocco(): void {
   R.ridisegna();
 }
 
+/** ◇ Indire le elezioni (`Simulation.callSnap`): se si può, si conferma; altrimenti si dice perché no. */
+export function chiediElezioni(): void {
+  const sim = S.sim;
+  const c = sim?.card.snap;
+  if (!sim || !c) return;
+  const no = sim.snapRefusal();
+  if (no) {
+    S.notice = fill(S.testi.rifiutiVoto[no], { c: num(c.cost) });
+    ui("rifiuto");
+    return;
+  }
+  ui("apri");
+  const d: Dialogo = new Dialogo({
+    titolo: () => S.testi.titoloVoto,
+    righe: () => [
+      { t: fill(S.testi.testoVoto, { n: num(c.days), v: num(sim.budget?.popularity ?? 0) }), evidenza: true },
+      {
+        t: fill(S.testi.spiegaVoto[d.scelta] ?? "", {
+          c: num(c.cost), n: num(d.scelta ? sim.daysToElection ?? 0 : Math.floor(sim.capital)), giu: num(c.swing), su: num(Math.floor(c.swing / 2)),
+        }), tenue: true,
+      },
+    ],
+    scelte: () => S.testi.scelteVoto,
+    aiuto: () => S.testi.aiutoScelta,
+    scelta: 1,
+    conferma: (k) => {
+      if (k !== 0) return ui("chiudi");
+      sim.callSnap();
+      ui("ordine");
+    },
+    annulla: () => ui("chiudi"),
+  });
+  apri(d);
+}
+
 /** Ricarica la partita salvata, dopo una conferma se ce n'è una in corso. */
 export function chiediRicarica(): void {
   const day = savedGameDay();

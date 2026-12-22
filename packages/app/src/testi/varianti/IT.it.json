@@ -26,7 +26,8 @@
     },
     "state": {
       "nome": "Giulio Santacroce",
-      "ruolo": "Ministro degli Esteri"
+      "ruolo": "Ministro degli Esteri",
+      "breve": "Esteri"
     },
     "defense": {
       "nome": "Elena Brusadin",

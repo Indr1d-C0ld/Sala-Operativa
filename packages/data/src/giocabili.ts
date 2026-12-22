@@ -28,9 +28,16 @@ export const giocabili: Record<string, Nation> = {
     },
   },
 
-  // elezioni generali
+  /*
+   * Regno Unito: potenza nucleare con un seggio permanente al Consiglio di sicurezza. Elezioni
+   * generali ogni cinque anni al più, ma le può indire il governo quando gli conviene; sotto il 35%
+   * è il suo stesso partito a cercare un altro capo (Thatcher 1990, Johnson 2022).
+   */
   UK: {
-    code: "UK", ready: false, government: "elections",
+    code: "UK", ready: true, government: "elections",
+    objectives: ["growth", "popularity", "peace", "debt", "rival"], growthGoal: 0.02, expects: [[1990, 0.0265], [2010, 0.013]], burden: 0.9,
+    confidence: { below: 35, chance: 0.25, cost: 30, days: 40, pause: 365 },
+    snap: { after: 730, cost: 20, days: 40, swing: 8 },
     vote: {
       dates: [
         "1987-06-11", "1992-04-09", "1997-05-01", "2001-06-07", "2005-05-05", "2010-05-06", "2015-05-07", "2017-06-08",

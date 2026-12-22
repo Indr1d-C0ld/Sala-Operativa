@@ -6,10 +6,15 @@
  */
 import varItEn from "./testi/varianti/IT.en.json";
 import varItIt from "./testi/varianti/IT.it.json";
+import varUkEn from "./testi/varianti/UK.en.json";
+import varUkIt from "./testi/varianti/UK.it.json";
 import { CATALOGHI, type Lingua, type Testi } from "./i18n.js";
 
 export interface Variante { [chiave: string]: string | Variante }
-export const VARIANTI: Record<string, Record<Lingua, Variante>> = { IT: { it: varItIt, en: varItEn } };
+export const VARIANTI: Record<string, Record<Lingua, Variante>> = {
+  IT: { it: varItIt, en: varItEn },
+  UK: { it: varUkIt, en: varUkEn },
+};
 
 /** Copia di `base` con le frasi di `v` al posto delle sue. */
 export function unisci<T>(base: T, v: Variante): T {

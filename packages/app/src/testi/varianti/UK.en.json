@@ -1,0 +1,137 @@
+{
+  "presidenteUcciso": "The Prime Minister has been assassinated. Game over.",
+  "presidenteDestituito": "The party has chosen another leader. Game over.",
+  "avvisoCia": "MI6: {attore_il} is preparing an attack on {paese_il}",
+  "avvisoCiaOperazione": "MI5: {attore_il} is plotting against {paese_il} ({azione})",
+  "scandaloCoperta": "Scandal: the press uncovers a secret British operation against {paese_il}",
+  "bilancio": "The Budget: proposal for next year",
+  "rielezione": "Re-elected! Term no. {n} begins",
+  "mandatiCompleti": "Twenty-five terms: history is ours",
+  "fineTitolo": "End of the government",
+  "fineMotivo": {
+    "electionLost": "The voters chose another government.",
+    "playerOusted": "The party has chosen another leader.",
+    "playerKilled": "The Prime Minister has been assassinated.",
+    "termsCompleted": "Twenty-five terms: a legendary government.",
+    "agendaComplete": "Program complete: the government goes into the history books."
+  },
+  "consiglieri": {
+    "chief": {
+      "nome": "Beatrice Hargreave",
+      "ruolo": "Downing Street Chief of Staff"
+    },
+    "security": {
+      "nome": "Edmund Adeyemi"
+    },
+    "state": {
+      "nome": "Eleanor Whitcombe",
+      "ruolo": "Foreign Secretary",
+      "breve": "Foreign"
+    },
+    "defense": {
+      "nome": "Alistair Crowe",
+      "ruolo": "Defence Secretary"
+    },
+    "press": {
+      "nome": "Rohan Mehta",
+      "ruolo": "Downing Street Press Secretary"
+    },
+    "intelligence": {
+      "nome": "Harriet Locke",
+      "ruolo": "Chief of MI6",
+      "breve": "MI6"
+    },
+    "economy": {
+      "nome": "Desmond Baptiste",
+      "ruolo": "Chancellor of the Exchequer"
+    }
+  },
+  "inizia": "Form the government",
+  "paeseConquistato": "The United Kingdom has been conquered. Game over.",
+  "resaRifiutata": "{attore_il} rejects the United Kingdom's demand for surrender",
+  "titoloControspionaggio": "MI5: plot against the government",
+  "giorniControspionaggio": "Days to the operation, according to MI5: {n}",
+  "operazioneSventata": "MI5: {azione} plot by {attore_il} against the United Kingdom foiled",
+  "crisiPresidente": "Crisis in Downing Street: {azione} by {attore_il}, approval -{v}",
+  "colpevole": " (MI5 blames {colpevole_il})",
+  "comandi": {
+    "bilancio": {
+      "1": "The Budget: taxes and spending"
+    },
+    "agenda": {
+      "1": "Government program: goals and score"
+    }
+  },
+  "guida": {
+    "0": {
+      "testo": "It is January 1, {anno}. You are the Prime Minister of the United Kingdom. Your task is to stay in Downing Street: keep your approval high and the country safe, with the weight of a nuclear power and an ally bigger than you."
+    },
+    "3": {
+      "testo": "Keys 1 to 7 call your ministers and advisors, each with a report on the selected country. In the actions menu, G convenes the cabinet on the highlighted action. B opens the Budget: taxes and spending drive growth and approval."
+    },
+    "4": {
+      "testo": "LER (leadership) measures how firmly a government holds its country: when it falls, unrest and coups follow. Approval is the support of the voters: below 40% elections are lost, above 50% they are won. The vote comes at least every five years, but after two you can call it yourself (P), when the polls look good. Below 35% your own party may challenge you."
+    },
+    "5": {
+      "testo": "Every action spends political capital, which grows monthly with approval and LER. Repeating the same move costs more and yields less. We have nuclear warheads and nobody invades us, but a threat is worth as much as it is credible. When a friend is attacked, voters look at the outcome, not the words."
+    },
+    "6": {
+      "testo": "Every country remembers what you do to it: trust and grudges shift relations and fade only over the years. If an ally is invaded, or Washington goes to war, you choose whether to send troops, give only support or stay out. Washington expects more from us than from others. The Foreign Secretary (3) says what they remember."
+    },
+    "8": {
+      "testo": "Enter stops on the first day of a crisis. Minor news stays in the archive (N, then F to filter it). W opens the war room: troops, strength and losses of every war, and the command to advance to the next turning point. With the government program, O shows the goals of the term. Every New Year brings the report on the year just closed."
+    }
+  },
+  "barraAria": {
+    "bilancio": "Budget",
+    "agenda": "Government program"
+  },
+  "voceAgenda": "Government program",
+  "spiegaVoci": {
+    "elezioni": "A vote at least every five years, or whenever you call it (P): below 40% approval you lose.",
+    "agenda": "Three goals per term, judged at the election, with a score: finish the program and you win (O shows it)."
+  },
+  "testoAppello": "Appeal {paese_da} to the United Kingdom: invasion threat {attore_da}.",
+  "annali": {
+    "mandati": "Terms",
+    "agenda": "Program",
+    "agendaMandato": "term {n}: {k}/{m} goals, {p} points"
+  },
+  "agendaCompiuta": "Government program complete: score {v}",
+  "agendaTitolo": "Government program · term {n}",
+  "agendaNonAttiva": "No government program in this game.",
+  "agendaObiettivi": "Goals for this term",
+  "agendaNessunMandato": "No term completed yet.",
+  "pericoloPopolarita": "Approval at {v}%: the party is already looking for another leader. First review at month's end.",
+  "alleanzaRisposta": {
+    "0": "{alleanza}: pact honored, {n} British soldiers for the defense {paese_di}",
+    "1": "{alleanza}: only a British embargo for the defense {paese_di}",
+    "2": "{alleanza}: pact betrayed, no British help for the defense {paese_di}"
+  },
+  "titoloFiducia": "The party wants another leader",
+  "testoFiducia": "With approval at {v}% the majority's MPs fear for their seats, and are collecting signatures to challenge you.",
+  "scelteFiducia": {
+    "0": "Face the party's vote",
+    "1": "Take everyone to the polls"
+  },
+  "spiegaFiducia": {
+    "0": "It costs {c} points of political capital: we have {n}. The party stays with you."
+  },
+  "fiduciaOttenuta": "The Prime Minister wins the party vote and stays in office",
+  "votoAnticipato": "Party revolt: early election in {n} days",
+  "storia": {
+    "mutui": {
+      "esiti": {
+        "regole": "Washington gives banks new rules: less growth, less risk."
+      }
+    },
+    "pandemia": {
+      "esiti": {
+        "chiuso": "Pandemic: the United States closes too, the world economy stops.",
+        "aperto": "Pandemic: the United States stays open, the dead are very many."
+      }
+    }
+  },
+  "fineDati": "LER {ler}   Approval {pop}   Terms {n}",
+  "agendaStorico": "Terms completed"
+}

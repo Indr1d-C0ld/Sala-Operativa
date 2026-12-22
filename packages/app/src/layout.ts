@@ -49,7 +49,7 @@ export const F = {
 /** Colonne per le etichette dei rapporti annuali (rapporto di fine anno e consuntivo). */
 export const COLONNE_ETICHETTA_ANNALI = 16;
 /** Colonne per il valore di una voce della schermata iniziale (fra ◄ e ►). */
-export const COLONNE_VALORE_TITOLO = 13;
+export const COLONNE_VALORE_TITOLO = 14;
 
 /** Colonne della scheda sotto la carta; nella scheda dell'elenco, etichette (con uno spazio) e valori. */
 export const COLONNE_SCHEDA = colonne(F.schedaMappa);

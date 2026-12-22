@@ -97,6 +97,21 @@ describe.skipIf(![1990, 2008].every((a) => existsSync(file(a))))("guidare l'Ital
       expect(apre(20, "US")).toBeUndefined();
     });
 
+    it("la posta diplomatica non copre la crisi: aspetta la fine del mese dopo", () => {
+      for (let k = 0; k < 60; k++) {
+        const { sim } = partita();
+        for (let j = 0; j < k; j++) sim.rng.next();
+        const lettera = { actor: 0, code: 1, day: sim.day };
+        sim.mail = [lettera];
+        sim.budget!.popularity = 20;
+        sim.endOfMonth();
+        if (sim.pending?.kind !== "confidence") { expect(sim.pending).toEqual({ kind: "mailbag", items: [lettera] }); continue; }
+        expect(sim.mail).toEqual([lettera]);
+        return;
+      }
+      expect.unreachable("nessuna crisi in 60 prove");
+    });
+
     it("la fiducia costa capitale politico, e senza non si ottiene", () => {
       const { sim } = crisi();
       sim.capital = 10;

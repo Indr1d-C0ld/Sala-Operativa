@@ -4,7 +4,7 @@
 
 [![Checks](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml/badge.svg)](https://github.com/Indr1d-C0ld/Sala-Operativa/actions/workflows/controlli.yml)
 
-**A pixel-art geopolitical simulation, from 1990 to 2026.** You lead the United States or Italy in a world of more than two hundred countries built on real data from the CIA World Factbook: diplomacy, covert operations, wars, the budget, elections and nuclear crises. Each game starts from the year you choose and can stay true to history or drift toward an alternate world.
+**A pixel-art geopolitical simulation, from 1990 to 2026.** You lead the United States, the United Kingdom or Italy in a world of more than two hundred countries built on real data from the CIA World Factbook: diplomacy, covert operations, wars, the budget, elections and nuclear crises. Each game starts from the year you choose and can stay true to history or drift toward an alternate world.
 
 The game is in **English and Italian** and is inspired by *Shadow President* (D.C. True, 1993), whose simulation model was reconstructed through reverse engineering for study purposes. The name, graphics, sounds and texts are original, and nothing from the original game is distributed.
 
@@ -30,8 +30,10 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | **History asks for a choice**: September 1990, Kuwait is occupied; coalition, sanctions or a fait accompli | **A world that changes shape**: in 1993 the USSR and Yugoslavia are gone; the padlock marks an occupied country |
 | ![Saved games](docs/immagini/en/partite.png) | ![Italy and the Gulf War](docs/immagini/en/italia.png) |
 | **Saved games**: the current game and eight slots, to load, export to a file or import from one | **History as seen from Rome**: the coalition attacks in Kuwait and asks Italy to contribute |
-| ![The Italian cabinet](docs/immagini/en/gabinetto-italia.png) | |
-| **The Italian cabinet**: the ministers and advisors of Palazzo Chigi, with their portraits | |
+| ![The Italian cabinet](docs/immagini/en/gabinetto-italia.png) | ![Calling an election in the United Kingdom](docs/immagini/en/elezioni-anticipate.png) |
+| **The Italian cabinet**: the ministers and advisors of Palazzo Chigi, with their portraits | **Vote when it suits you**: in London the government picks the election date, and the campaign may go wrong |
+| ![The party challenges the Prime Minister](docs/immagini/en/sfida-partito.png) | ![The Downing Street Chief of Staff](docs/immagini/en/capo-gabinetto-regno-unito.png) |
+| **The party wants another leader**: when approval collapses, the challenge comes from your own side | **The Chief of Staff's report** in Downing Street, with the button to call an election |
 
 ![A diplomatic proposal](docs/immagini/en/proposta.png)
 
@@ -40,7 +42,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 ## What's in the game
 
 - **The real world, year by year**: all 37 editions of the CIA World Factbook, 1990–2026, including the states that disappeared (USSR, Yugoslavia, Czechoslovakia, the two Germanys, the two Yemens).
-- **Two countries to lead**: the **United States**, which leads the alliances, or **Italy**, a middle power in NATO. Italy votes every five years, but below 38% approval Parliament can open a government crisis: ask for a confidence vote, spending political capital, or call an early election. When Washington goes to war you choose whether to send troops, lend only the bases or stay out. Ten historical events have Italian choices, from the Gulf in 1990 to the lira, the bond spread and Ukraine. Offices, advisors, guide and budget follow the country you pick.
+- **Three countries to lead**: the **United States**, which leads the alliances; the **United Kingdom**, a nuclear power in Washington's shadow; and **Italy**, a middle power in NATO. Italy votes every five years, but below 38% approval Parliament can open a government crisis: ask for a confidence vote, spending political capital, or call an early election. When Washington goes to war you choose whether to send troops, lend only the bases or stay out. Ten historical events have Italian choices, from the Gulf in 1990 to the lira, the bond spread and Ukraine. The United Kingdom can call an election when it suits the government (P key), spending political capital and risking a bad campaign; below 35% the party challenges its own leader. It has twelve events of its own, from the poll tax to sterling, Northern Ireland, Scotland and Brexit. Offices, advisors, guide and budget follow the country you pick.
 - **Generated at start-up**: what the Factbook does not say (ideology, ethics and ambition of governments, peace levels, nuclear arsenals, alliances, troops abroad) comes from rules and a seed; a "drift" setting moves history from faithful to alternate.
 - **26 actions** with the success odds of the original model, from peace envoys to coups, embargoes, troop deployments and nuclear strikes.
 - **Scripted history and crises**: start in 1990 and the Gulf crisis arrives on its original dates, while Somalia and Ethiopia are already at war; 2008 has Georgia, and in 2026 the war between Russia and Ukraine is under way. When the world stays quiet for too long, a hostile pair of countries slides into a crisis: condemnations, a CIA warning, troops at the border, perhaps an invasion. The threatened country may ask you for help.
@@ -54,10 +56,10 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 - **Alliances with collective defense**, year by year: NATO, the Warsaw Pact, the CSTO, the Pacific treaties, China and North Korea. Whoever invades a member faces the others too; when it is our turn, betraying the pact costs approval and allies.
 - **A connected economy**: embargoes and sanctions weigh on their targets and a little on those who impose them, wars among producers push oil prices up, and crises drive refugees into neighboring countries.
 - **A world that acts on its own**: every week AI countries pick targets and actions, answer what is done to them, and prepare covert operations the CIA may warn you about. Before an aggression time stops and you choose how to react.
-- **History, with your choices**: 34 events for everyone (plus 10 for Italy) from 1990 to 2023, from the end of the USSR to 9/11, the 2008 crisis, the Arab Spring and Ukraine. They happen only if the world is in the right state, and when they reach you, you can change the outcome.
+- **History, with your choices**: 34 events for everyone (plus 12 for the United Kingdom and 10 for Italy) from 1990 to 2023, from the end of the USSR to 9/11, the 2008 crisis, the Arab Spring and Ukraine. They happen only if the world is in the right state, and when they reach you, you can change the outcome.
 - **Countries that are born, fall and rise again**: 27 new states redraw the map. A conquered country stays occupied: its resistance wears the occupier down and may set it free.
 - **Wars with a front line** that moves both ways, an aim (territory, regime change, conquest, liberation), supply lines, reinforcements and truces.
-- **Nuclear weapons, unrest and disasters**, the federal budget (spending tracks GDP, debt bears interest, a gutted defense drives allies away), approval, elections every four years (five in Italy), seven advisors and the cabinet meeting. Below 15% approval you risk removal, with a month's warning; foreign coups and assassination attempts against the president open a crisis instead of ending the game, and the CIA lets you foil them.
+- **Nuclear weapons, unrest and disasters**, the federal budget (spending tracks GDP, debt bears interest, a gutted defense drives allies away), approval, elections every four years (five in Italy and the United Kingdom), seven advisors and the cabinet meeting. Below 15% approval you risk removal, with a month's warning; foreign coups and assassination attempts against the president open a crisis instead of ending the game, and the CIA lets you foil them.
 - **Saved games**: the current one saves itself every month; eight more can be kept in the browser, and each can be exported to a file, as a copy or to carry on with another device.
 - **Installable and playable offline**: install it as an app from the browser menu, on a computer or a phone. On the first visit it downloads its files (about 30 MB, 5 compressed) and from then on it works without a connection.
 
@@ -73,6 +75,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | **N** | news archive (**F**: important only or all) |
 | **W** | war room: sides, troops, strength, casualties; Enter advances to the next turning point |
 | **O** | presidential agenda (when enabled) |
+| **P** | call an election, where the government can (United Kingdom) |
 | **H** or **?** | every command (tap one to run it) and the first-game guide |
 | **Tab** | map or country list |
 | **C** / **V** | map colors (ideology, teams, regions, ties with us) / political or physical view |
@@ -113,13 +116,13 @@ The game opens at http://localhost:5173. `npm run scenari` builds the starting p
 
 ## Documentation
 
-The project is developed in Italian: code comments and documents ([the simulation model](docs/MODELLO.md), [engine and architecture](docs/MOTORE.md), [work log](docs/STATO.md), [reverse-engineering notes](re/FORMATS.md)) are in Italian. The game texts live in `packages/app/src/testi/` (`it.json`, `en.json`, plus the country names). You can lead the United States or Italy; the United Kingdom, China and Russia are in the works ([plan, in Italian](docs/PIANO-PAESI.md)).
+The project is developed in Italian: code comments and documents ([the simulation model](docs/MODELLO.md), [engine and architecture](docs/MOTORE.md), [work log](docs/STATO.md), [reverse-engineering notes](re/FORMATS.md)) are in Italian. The game texts live in `packages/app/src/testi/` (`it.json`, `en.json`, plus the country names). You can lead the United States, the United Kingdom or Italy; China and Russia are in the works ([plan, in Italian](docs/PIANO-PAESI.md)).
 
 ## Data and credits
 
 - **CIA World Factbook** 1990–2026 (public domain, a work of the US government), via [MilkMp/CIA-World-Factbooks-Archive-1990-2025](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025) and [factbook/factbook.json](https://github.com/factbook/factbook.json).
 - **Natural Earth** 1:50m country borders and the "Natural Earth I" shaded-relief raster (public domain).
-- **Pixel art**: map relief and advisor portraits generated with [PixelLab](https://www.pixellab.ai/) and reduced to the game palette; the Italian advisors come from other candidates of the same series, partly redrawn (`tools/build_portraits_it.py`).
+- **Pixel art**: map relief and advisor portraits generated with [PixelLab](https://www.pixellab.ai/) and reduced to the game palette; the Italian and British advisors come from other candidates of the same series, partly redrawn (`tools/build_portraits_it.py`, `tools/build_portraits_uk.py`).
 - **Sounds and music**: composed and synthesized for the project.
 
 ## Reverse engineering and rights

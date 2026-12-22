@@ -198,8 +198,8 @@ function aggiornaBarra(): void {
   // il bottone dell'agenda c'è solo nelle partite con l'agenda presidenziale
   const agenda = bottoni.get("agenda");
   if (agenda) agenda.hidden = !S.sim?.agenda;
-  if (linguaBarra === S.lingua) return;
-  linguaBarra = S.lingua;
+  if (linguaBarra === `${S.paese}.${S.lingua}`) return;
+  linguaBarra = `${S.paese}.${S.lingua}`;
   const t = S.testi;
   for (const [c, btn] of bottoni) {
     const etichetta = (t.barra as Record<string, string>)[c] ?? c;

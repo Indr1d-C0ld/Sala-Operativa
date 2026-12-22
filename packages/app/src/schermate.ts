@@ -9,7 +9,7 @@ import {
 import { classicRules } from "@melchior/data";
 import { CELL_H, CELL_W, HEIGHT, RAMP, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
 import { disegnaAnnali } from "./finestre.js";
-import { comando, tornaAlTitolo } from "./gioco.js";
+import { chiediElezioni, comando, tornaAlTitolo } from "./gioco.js";
 import type { Cmd } from "./input.js";
 import { F } from "./layout.js";
 import { advisorText, dataNotizia, notizieVere, reportText } from "./notizie.js";
@@ -436,6 +436,7 @@ export class Consiglieri implements Schermata {
     const v = this.v;
     const n = c.startsWith("consigliere") ? Number(c.slice(-1)) : 0;
     if (n >= 1 && n <= 7) this.mostra(ADVISORS[n - 1]!);
+    else if (c === "elezioni" && S.sim?.card.snap) chiediElezioni();
     else if (c === "indietro" || c === "ok" || c === "gabinetto" || c === "consiglieri") chiudi(this);
     else if (v.kind === "report" && (c === "destra" || c === "sinistra")) {
       const k = ADVISORS.indexOf(v.who) + (c === "destra" ? 1 : -1);
@@ -464,10 +465,12 @@ export class Consiglieri implements Schermata {
       const tx = area.x + PORTRAIT + 32;
       const tw = area.x + area.w - 6 - tx;
       for (const l of advisorReport(ctx, v.who, v.target)) {
-        const room = Math.floor((yb - 4 - y) / CELL_H);
+        const room = Math.floor((yb - (v.who === "chief" && sim.card.snap ? CELL_H + 18 : 4) - y) / CELL_H);
         if (room <= 0) break;
         y += drawText(fb, font, { x: tx, y, w: tw }, advisorText(l, ctx.news as Report[]), theme.text, { maxLines: room }) * CELL_H + 3;
       }
+      // ◇ dove il governo sceglie la data del voto, il capo di gabinetto offre di indirlo
+      if (v.who === "chief" && sim.card.snap) bottoniADestra(aree, area.x + area.w - 4, yb - CELL_H - 14, [[t.bottoneVoto, () => comando("elezioni")]]);
       // linguette dei sette consiglieri
       const tabW = Math.floor((area.w - 4) / ADVISORS.length);
       ADVISORS.forEach((who, k) => {
@@ -508,9 +511,9 @@ export class Consiglieri implements Schermata {
 // ---------------------------------------------------------------------------------------------
 // Aiuto: tutti i comandi; ogni riga si tocca per eseguirla
 // ---------------------------------------------------------------------------------------------
-const RIGHE_AIUTO: (Cmd | "scorri" | "guida")[] = [
+const RIGHE_AIUTO: (Cmd | "scorri")[] = [
   "giorno", "mese", "scorri", "azioni", "bilancio", "consiglieri", "notizie", "guerre", "agenda", "vista", "colori", "rilievo", "zoom",
-  "salva", "carica", "partite", "musica", "suoni", "lingua", "guida", "indietro",
+  "elezioni", "salva", "carica", "partite", "musica", "suoni", "lingua", "indietro",
 ];
 
 export class Aiuto implements Schermata {
@@ -538,6 +541,7 @@ export class Aiuto implements Schermata {
     let y = area.y + 2;
     const kw = CELL_W * 13;
     for (const c of RIGHE_AIUTO) {
+      if (c === "elezioni" && !S.sim?.card.snap) continue;
       const [tasto = "", descr = c] = (t.comandi as Record<string, string[]>)[c] ?? [];
       drawText(fb, font, { x: area.x + 6, y, w: kw - CELL_W }, tasto, theme.textHighlight, { mode: "ellipsis" });
       drawText(fb, font, { x: area.x + 6 + kw, y, w: area.w - 12 - kw }, descr, theme.text, { mode: "ellipsis" });
@@ -546,7 +550,8 @@ export class Aiuto implements Schermata {
     }
     y += 2;
     drawText(fb, font, { x: area.x + 6, y, w: area.w - 12, h: area.y + area.h - y - CELL_H - 10 }, t.spiegaLer, theme.textDim);
-    bottoniADestra(aree, area.x + area.w - 4, area.y + area.h - CELL_H - 8, [[t.bottoni.chiudi, () => chiudi(this)]]);
+    bottoniADestra(aree, area.x + area.w - 4, area.y + area.h - CELL_H - 8,
+      [[t.comandi.guida[1]!, () => this.esegui("guida")], [t.bottoni.chiudi, () => chiudi(this)]]);
   }
 }
 
