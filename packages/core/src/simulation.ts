@@ -12,7 +12,7 @@ import { DISASTER_TYPES, strikeDisaster } from "./systems/disasters.js";
 import { deterrent, donorReactions, globalEffects, hasNukes, nuclearStrike, regionalFallout, warEscalation } from "./systems/nuclear.js";
 import { actionPopularity, applyBudget, evaluateBudget, indexProposal, initialBudget, monthlyBudget, type BudgetProjection, type PlayerBudget, type Rates, type Spending } from "./systems/budget.js";
 import { affinity } from "./systems/actions.js";
-import { holdElection, MAX_TERMS, nextElection, unpopularityCheck } from "./systems/term.js";
+import { holdElection, MAX_TERMS, nationOf, nextVote, unpopularityCheck, voteAnchor, type Nation } from "./systems/term.js";
 import { ignoredCost, DECISION_CODES, REACTION_CODES, REACTIONS, reactionOdds, resolveReaction, stakeOf, threatRisk, type Reaction, type ReactionOdds, type ReactionOutcome, type ThreatContext } from "./systems/reaction.js";
 import { capitalCost, defenseRatio, monthlyCapital, repeatChance, repeatPopularity, type RecentAction } from "./systems/capital.js";
 import { addAid, distributeAid } from "./systems/aid.js";
@@ -274,6 +274,9 @@ export interface SimulationSnapshot {
   threats?: Threat[];
   strikes?: Strike[];
   history?: Record<string, HistoryState> | null;
+  /** Il paese guidato e l'ultimo voto vero prima della partita. */
+  nation?: string;
+  voteAnchor?: number | null;
 }
 
 /** ◇ Una minaccia del giocatore, e un attacco nucleare che lo riguarda, con il giorno. */
@@ -294,6 +297,13 @@ export class Simulation {
   /** ◇ Punti di popolarità ancora dovuti a guerre ed eventi storici (rules.rally). */
   rally = { wars: 0, crises: 0 };
   readonly player: number;
+  /**
+   * ◇ Codice del paese guidato (`rules.nations`), "" senza giocatore. Resta quello dell'inizio anche
+   * se il paese cambia nome, e decide calendario del voto, giudizio ed eventi storici.
+   */
+  nation: string;
+  /** ◇ L'ultimo voto vero prima dell'inizio, da cui si conta la cadenza (null: calendario americano). */
+  voteAnchor: number | null;
   /** Giorni dall'1/1/1970 (UTC). */
   day: number;
   queue: GameEvent[] = [];
@@ -351,6 +361,8 @@ export class Simulation {
     this.player = o.player;
     this.interactive = (o.interactive ?? false) && o.player >= 0;
     this.day = Math.floor(o.start.getTime() / DAY_MS);
+    this.nation = o.player >= 0 ? o.world.countries[o.player]!.key : "";
+    this.voteAnchor = voteAnchor(this.card.vote, this.day);
     if (o.player >= 0) this.budget = o.budget ?? initialBudget(o.world.countries[o.player]!);
     if (this.budget && this.rules.budget.stable && this.budget.index === undefined) indexProposal(this.budget, o.world.countries[o.player]!.gdpGrowth);
     this.capital = this.rules.capital.start;
@@ -384,6 +396,28 @@ export class Simulation {
     return events.length;
   }
 
+  /** ◇ La scheda del paese guidato. */
+  get card(): Nation {
+    return nationOf(this.rules.nations, this.nation);
+  }
+
+  /** ◇ Prossimo voto (o congresso) del nostro paese, a partire da `day` compreso. */
+  nextVote(day = this.day): number {
+    return nextVote(this.card.vote, this.voteAnchor, day);
+  }
+
+  /** ◇ Il punteggio del giorno del voto, 0–100: la popolarità, e dove la scheda lo dice anche il LER. */
+  get judgement(): number {
+    const pop = this.budget?.popularity ?? 0;
+    const j = this.card.judge;
+    return j ? j.popularity * pop + j.ler * 100 * this.world.countries[this.player]!.ler : pop;
+  }
+
+  /** ◇ L'evento storico riguarda il paese guidato: sceglie lui, e ne prende onori e conti. */
+  private concerns(e: HistoryEvent): boolean {
+    return (e.decides ?? "US") === this.nation;
+  }
+
   /** ◇ Mette in programma gli eventi storici da oggi in poi (anche in una partita già cominciata). */
   startHistory(): void {
     if (this.rules.history.enabled) this.history = planHistory(this.rules.history.events, this.rng, this.day);
@@ -403,7 +437,7 @@ export class Simulation {
       if (!s || s.branch !== undefined || s.day > this.day) continue;
       if (this.day > s.day + (e.window ?? 120)) { delete this.history[e.id]; continue; }
       if (!e.when.every((c) => holds(this.world, this.history!, c))) continue;
-      const mine = this.interactive && e.choices.length > 1 && this.world.countries[this.player]!.key === "US";
+      const mine = this.interactive && e.choices.length > 1 && this.concerns(e);
       if (mine) { this.pending = { kind: "history", event: e.id }; return; }
       this.runHistory(e, e.auto);
       if (this.pending || this.gameOver) return;
@@ -429,7 +463,11 @@ export class Simulation {
     this.history![e.id] = { day: this.day, branch };
     const country = e.country !== undefined ? indexOf(this.world, e.country) : -1;
     this.report({ key: "history", event: e.id, branch, ...(country >= 0 ? { country } : {}) });
-    for (const x of e.effects[branch] ?? []) applyEffect(this.world, this.rules, x as Effect, this.day, this.historyHost);
+    const ours = this.concerns(e);
+    for (const x of e.effects[branch] ?? []) {
+      if (!ours && ("popularity" in x || "capital" in x || "debt" in x)) continue;
+      applyEffect(this.world, this.rules, x as Effect, this.day, this.historyHost);
+    }
   }
 
   private historyHost: HistoryHost = {
@@ -469,6 +507,7 @@ export class Simulation {
     return {
       world: this.world, rules: this.rules, player: this.player, day: this.day,
       popularity: this.budget?.popularity ?? 0, debt: this.budget?.debt ?? 0, warsLost: this.warsLost,
+      nation: this.card, nextVote: (day) => this.nextVote(day),
     };
   }
 
@@ -519,7 +558,7 @@ export class Simulation {
 
   /** Giorni alle prossime elezioni, o null se disattivate. */
   get daysToElection(): number | null {
-    return this.elections ? nextElection(this.day) - this.day : null;
+    return this.elections ? this.nextVote() - this.day : null;
   }
 
   /** Un disastro, con la probabilità giornaliera delle regole; i disastri vecchi di 60 giorni si scordano. */
@@ -537,12 +576,12 @@ export class Simulation {
 
   /** Giorno di elezioni: rielezione o fine della partita. */
   private electionCheck(): void {
-    if (!this.elections || !this.budget || nextElection(this.day) !== this.day) return;
-    const pop = this.budget.popularity;
+    if (!this.elections || !this.budget || this.nextVote() !== this.day) return;
+    const score = this.judgement;
     // ◇ il giorno delle elezioni chiude il mandato dell'agenda, comunque vadano
     this.agendaTerm();
-    if (!holdElection(this.rng, pop)) {
-      this.report({ key: "electionLost", country: this.player, stage: Math.round(pop) });
+    if (!holdElection(this.rng, score)) {
+      this.report({ key: "electionLost", country: this.player, stage: Math.round(score) });
       this.gameOver = "electionLost";
       return;
     }
@@ -1811,6 +1850,7 @@ export class Simulation {
       annals: this.annals, yearOpen: this.yearOpen, tally: this.tally, agenda: this.agenda,
       warTickDays: this.warTickDays, warsLost: this.warsLost,
       capital: this.capital, recent: this.recent, threats: this.threats, strikes: this.strikes, history: this.history, rally: this.rally,
+      nation: this.nation, voteAnchor: this.voteAnchor,
     });
   }
 
@@ -1838,6 +1878,9 @@ export class Simulation {
     const sim = new Simulation({
       world: Simulation.migrate(clone(s.world)), rules, seed: 0, start: new Date(s.day * DAY_MS), player: s.player, interactive: s.interactive ?? false,
     });
+    // le partite di prima delle schede sono tutte americane: vale il paese del giocatore
+    if (s.nation !== undefined) sim.nation = s.nation;
+    if (s.voteAnchor !== undefined) sim.voteAnchor = s.voteAnchor;
     sim.pending = clone(s.pending ?? null);
     sim.budget = clone(s.budget ?? null);
     sim.elections = s.elections ?? sim.elections;

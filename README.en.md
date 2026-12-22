@@ -110,7 +110,7 @@ The game opens at http://localhost:5173. `npm run scenari` builds the starting p
 
 ## Documentation
 
-The project is developed in Italian: code comments and documents ([the simulation model](docs/MODELLO.md), [engine and architecture](docs/MOTORE.md), [work log](docs/STATO.md), [reverse-engineering notes](re/FORMATS.md)) are in Italian. The game texts live in `packages/app/src/testi/` (`it.json`, `en.json`, plus the country names).
+The project is developed in Italian: code comments and documents ([the simulation model](docs/MODELLO.md), [engine and architecture](docs/MOTORE.md), [work log](docs/STATO.md), [reverse-engineering notes](re/FORMATS.md)) are in Italian. The game texts live in `packages/app/src/testi/` (`it.json`, `en.json`, plus the country names). You currently lead the United States; Italy, the United Kingdom, China and Russia are in the works ([plan, in Italian](docs/PIANO-PAESI.md)).
 
 ## Data and credits
 

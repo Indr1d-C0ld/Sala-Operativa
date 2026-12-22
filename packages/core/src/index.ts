@@ -29,7 +29,7 @@ export { warOf, warsOf, canInvade, invasionTroops, startWar, warTick, endWar, an
 export { nuclearStrike, warEscalation, hasNukes, deterrent, regionalFallout, globalEffects, donorReactions, type StrikeOutcome, type Consequence } from "./systems/nuclear.js";
 export { initialBudget, evaluateBudget, applyBudget, monthlyBudget, debtInterest, indexProposal, actionPopularity, type PlayerBudget, type BudgetProjection, type Rates, type Spending } from "./systems/budget.js";
 export { capitalCost, monthlyCapital, repeatChance, repeatPopularity, defenseRatio, type RecentAction } from "./systems/capital.js";
-export { electionDay, nextElection, holdElection, unpopularityCheck, MAX_TERMS } from "./systems/term.js";
+export { electionDay, nextElection, holdElection, unpopularityCheck, MAX_TERMS, nationOf, voteAnchor, nextVote, type Nation, type VoteCalendar } from "./systems/term.js";
 export { ADVISORS, advisorReport, cabinetBriefing, type AdvisorId, type AdvisorLine, type AdvisorContext, type Opinion } from "./systems/advisors.js";
 export { applyDrift, driftSeed, type DriftOptions } from "./systems/drift.js";
 export { homeTroops, deploymentsIn, deployTroops, defaultContingent, hostChance, growDeployments, hasForwardTroops, releaseDeployments, type DeployOutcome } from "./systems/troops.js";

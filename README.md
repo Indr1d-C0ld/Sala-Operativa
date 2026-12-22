@@ -139,8 +139,8 @@ A ogni push su `main` e a ogni pull request, GitHub rigenera gli scenari ed eseg
 
 | percorso | contenuto |
 |---|---|
-| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 247 test (292 in tutto) |
-| `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo, sceneggiature (1990, 2008, 2026), eventi storici e stati che nascono |
+| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, occupazioni, eventi storici, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 255 test (300 in tutto) |
+| `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo, sceneggiature (1990, 2008, 2026), eventi storici, stati che nascono e schede dei paesi giocabili (oggi si guidano gli Stati Uniti; gli altri sono in lavorazione: `docs/PIANO-PAESI.md`) |
 | `packages/ui` | lo schermo 640×480 a palette: framebuffer, dithering, font bitmap, finestre, carta |
 | `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`), audio, mappa, ritratti, scenari, partite salvate e il service worker per giocare senza rete |
 | `data/` | `worldbook.sqlite`: il CIA World Factbook 1990–2026 normalizzato ([data/README.md](data/README.md)) |

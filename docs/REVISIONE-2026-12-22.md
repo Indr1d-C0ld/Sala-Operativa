@@ -75,7 +75,7 @@ La base tecnica è solida: una partita salvata e ripresa dà lo stesso risultato
 - Più partite salvate, con esportazione e importazione su file.
 - Gioco installabile e giocabile senza rete.
 - CI su GitHub con test, tipi e build.
-- Più avanti, altri paesi giocabili: serve prima il bilancio della fase 1.
+- Più avanti, altri paesi giocabili: serve prima il bilancio della fase 1. Piano: [PIANO-PAESI.md](PIANO-PAESI.md).
 
 *Fatta il 22 dicembre 2026, salvo gli altri paesi giocabili: vedi [MOTORE.md](MOTORE.md), "Partite salvate, gioco senza rete e controlli".*
 

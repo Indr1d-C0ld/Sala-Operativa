@@ -45,6 +45,10 @@ describe.skipIf(!existsSync(file))("partite su file", () => {
       rovina((y) => { y.setup.year = "../../altro"; }),
       rovina((y) => { y.setup.year = 1812; }),
       rovina((y) => { y.setup.drift = 9; }),
+      rovina((y) => { y.setup.paese = "XX"; }),
+      rovina((y) => { y.setup.paese = "toString"; }),
+      rovina((y) => { y.snapshot.nation = 7; }),
+      rovina((y) => { y.snapshot.voteAnchor = "ieri"; }),
       rovina((y) => { y.snapshot.player = 9999; }),
       rovina((y) => { y.snapshot.day = 1e15; }),
       rovina((y) => { y.snapshot.world.countries = []; }),
@@ -58,5 +62,7 @@ describe.skipIf(!existsSync(file))("partite su file", () => {
     const { g } = nuova();
     const y = controlla({ version: 1, setup: { year: 1990, seed: 1, drift: 0, elections: true, altro: "x", difficulty: "impossibile" }, snapshot: g.snapshot });
     expect(y.setup).toEqual({ year: 1990, seed: 1, drift: 0, elections: true });
+    // il paese guidato, se c'è, si tiene
+    expect(controlla({ version: 2, setup: { year: 1990, seed: 1, drift: 0, elections: true, paese: "IT" }, snapshot: g.snapshot }).setup.paese).toBe("IT");
   });
 });

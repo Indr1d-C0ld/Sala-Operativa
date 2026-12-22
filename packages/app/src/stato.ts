@@ -26,6 +26,8 @@ export interface Setup {
   agenda?: boolean;
   /** ◇ Tick di guerra settimanale, come nell'originale. */
   classicWarTick?: boolean;
+  /** ◇ Paese guidato (codice del Factbook, `rules.nations`); predefinito: gli Stati Uniti. */
+  paese?: string;
 }
 export const DRIFT_LEVELS = [0, 0.15, 0.35, 0.6, 1];
 export const randomSeed = (): number => Math.floor(Math.random() * 1_000_000);
@@ -35,7 +37,7 @@ export function completaSetup(s: Setup): Required<Setup> {
   const difficulty = s.difficulty ?? "historical";
   return {
     ...s, disasters: s.disasters ?? true, difficulty, storia: s.storia ?? classicRules.difficulty[difficulty].script,
-    agenda: s.agenda ?? false, classicWarTick: s.classicWarTick ?? false,
+    agenda: s.agenda ?? false, classicWarTick: s.classicWarTick ?? false, paese: s.paese ?? "US",
   };
 }
 

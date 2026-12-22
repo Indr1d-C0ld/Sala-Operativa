@@ -194,8 +194,8 @@ export async function newGame(setup: Setup): Promise<void> {
   R.ridisegna();
   try {
     const pack = await preparePack(s0.year);
-    const world = worldFromPack(pack, classicRules, generationRules, s0.seed, { drift: DRIFT_LEVELS[s0.drift] ?? 0, protect: ["US"] });
-    const player = world.countries.findIndex((c) => c.key === "US");
+    const world = worldFromPack(pack, classicRules, generationRules, s0.seed, { drift: DRIFT_LEVELS[s0.drift] ?? 0, protect: [s0.paese] });
+    const player = world.countries.findIndex((c) => c.key === s0.paese);
     const ind = pack.countries[player]?.indicators ?? {};
     const budget = player >= 0 ? initialBudget(world.countries[player]!, ind["budget_revenues_usd"]?.value, ind["budget_expenditures_usd"]?.value) : undefined;
     S.pack = pack;

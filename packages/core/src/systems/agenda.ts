@@ -2,7 +2,7 @@ import type { Rng } from "../rng.js";
 import type { Rules } from "../rules.js";
 import type { WorldState } from "../types.js";
 import { relationLevel } from "./relation.js";
-import { nextElection } from "./term.js";
+import { nextElection, type Nation } from "./term.js";
 
 /**
  * ◇ Agenda presidenziale (audit di dicembre 2026, sezione 7.8), modalità facoltativa: per ogni
@@ -69,14 +69,17 @@ export interface AgendaContext {
   debt: number;
   /** Guerre perse dal giocatore dall'inizio della partita. */
   warsLost: number;
+  /** ◇ La scheda del paese e il suo prossimo voto; senza, valgono quelli degli Stati Uniti. */
+  nation?: Nation;
+  nextVote?: (day: number) => number;
 }
 
 const DAY_MS = 86_400_000;
 
-/** Giorno della fine dell'agenda per una partita che comincia il giorno `start`. */
-export function agendaEnd(rules: Rules, start: number): number {
-  const first = nextElection(start + 1);
-  const second = nextElection(first + 1);
+/** Giorno della fine dell'agenda per una partita che comincia il giorno `start`; `vote`: il voto successivo, dal calendario del paese. */
+export function agendaEnd(rules: Rules, start: number, vote: (day: number) => number = nextElection): number {
+  const first = vote(start + 1);
+  const second = vote(first + 1);
   const cap = Date.UTC(rules.agenda.endYear + 1, 0, 1) / DAY_MS;
   let end = rules.agenda.terms <= 1 ? first : second;
   if (cap < end) end = cap - start >= rules.agenda.minYears * 365 ? cap : first;
@@ -116,15 +119,15 @@ function baseline(x: AgendaContext): AgendaBaseline {
 }
 
 /** Sceglie gli obiettivi di un mandato (senza ripetere, a caso). */
-function choose(rules: Rules, rng: Rng): ObjectiveId[] {
-  const pool = [...OBJECTIVES];
+function choose(rules: Rules, rng: Rng, nation?: Nation): ObjectiveId[] {
+  const pool = [...(nation?.objectives ?? OBJECTIVES)];
   const out: ObjectiveId[] = [];
   while (out.length < Math.min(rules.agenda.perTerm, pool.length)) out.push(pool.splice(rng.int(0, pool.length - 1), 1)[0]!);
   return out;
 }
 
 export function startAgenda(x: AgendaContext, rng: Rng): AgendaState {
-  return { term: 1, objectives: choose(x.rules, rng), baseline: baseline(x), end: agendaEnd(x.rules, x.day), score: 0, history: [] };
+  return { term: 1, objectives: choose(x.rules, rng, x.nation), baseline: baseline(x), end: agendaEnd(x.rules, x.day, x.nextVote), score: 0, history: [] };
 }
 
 /** Come stanno andando gli obiettivi del mandato in corso. */
@@ -172,7 +175,7 @@ export function closeTerm(a: AgendaState, x: AgendaContext, rng: Rng): TermResul
   a.history.push(out);
   a.score += points;
   a.term += 1;
-  a.objectives = choose(x.rules, rng);
+  a.objectives = choose(x.rules, rng, x.nation);
   a.baseline = baseline(x);
   return out;
 }

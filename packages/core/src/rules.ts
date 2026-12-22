@@ -1,4 +1,5 @@
 import type { HistoryEvent, Newborn } from "./systems/history.js";
+import type { Nation } from "./systems/term.js";
 
 /**
  * Regole e tabelle della simulazione. Il nucleo non contiene costanti di gioco "speciali":
@@ -192,6 +193,9 @@ export interface Rules {
     /** Popolarità mensile che costa al giocatore un'occupazione contestata. */
     popularity: number;
   };
+
+  /** ◇ Paesi giocabili (systems/term.ts, `Nation`), per codice del Factbook. */
+  nations: Record<string, Nation>;
 
   /** ◇ Storia con condizioni (systems/history.ts): eventi e stati che possono nascere. */
   history: { enabled: boolean; events: HistoryEvent[]; newborns: Newborn[] };

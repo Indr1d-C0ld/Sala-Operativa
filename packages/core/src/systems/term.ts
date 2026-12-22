@@ -1,4 +1,5 @@
 import type { Rng } from "../rng.js";
+import type { ObjectiveId } from "./agenda.js";
 
 /**
  * Mandato del presidente: elezioni ogni quattro anni e destituzione per impopolarità (ciclo
@@ -20,6 +21,54 @@ export function nextElection(day: number): number {
   year += (4 - (year % 4)) % 4;
   if (electionDay(year) < day) year += 4;
   return electionDay(year);
+}
+
+/**
+ * ◇ Quando si vota, o si riunisce il congresso, in un paese giocabile: "november" è il calendario
+ * americano; altrimenti le date vere e, da ognuna in poi, ogni quanti anni ([anno da cui vale, anni]).
+ */
+export type VoteCalendar = "november" | { dates: string[]; years: [number, number][] };
+
+/** ◇ La scheda di un paese giocabile (`rules.nations`). */
+export interface Nation {
+  /** Codice del Factbook. */
+  code: string;
+  /** Il gioco la offre; altrimenti serve solo alle misure. */
+  ready: boolean;
+  /** Primo anno di partenza possibile. */
+  from?: number;
+  government: "elections" | "congress";
+  vote: VoteCalendar;
+  /** Pesi del giudizio finale su popolarità e LER (0–100); senza, conta solo la popolarità. */
+  judge?: { popularity: number; ler: number };
+  /** Obiettivi possibili dell'agenda; senza, tutti. */
+  objectives?: ObjectiveId[];
+}
+
+/** ◇ La scheda di un paese; quelli che non ne hanno una votano come gli Stati Uniti. */
+export const nationOf = (nations: Record<string, Nation>, code: string): Nation =>
+  nations[code] ?? { code, ready: false, government: "elections", vote: "november" };
+
+const DAY_MS = 86_400_000;
+
+/** ◇ L'ultimo voto vero prima di una partita che comincia il giorno `start`; null con il calendario americano. */
+export function voteAnchor(v: VoteCalendar, start: number): number | null {
+  if (v === "november") return null;
+  const days = v.dates.map((d) => Date.parse(`${d}T00:00:00Z`) / DAY_MS);
+  return days.filter((d) => d < start).at(-1) ?? days[0]!;
+}
+
+/** ◇ Prossimo voto a partire da `day` compreso, contando la cadenza dall'ultimo voto vero. */
+export function nextVote(v: VoteCalendar, anchor: number | null, day: number): number {
+  if (v === "november" || anchor === null) return nextElection(day);
+  let d = anchor;
+  while (d < day) {
+    const t = new Date(d * DAY_MS);
+    const year = t.getUTCFullYear();
+    const step = v.years.filter(([from]) => from <= year).at(-1)?.[1] ?? 4;
+    d = Date.UTC(year + step, t.getUTCMonth(), t.getUTCDate()) / DAY_MS;
+  }
+  return d;
 }
 
 /**

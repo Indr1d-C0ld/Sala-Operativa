@@ -1,3 +1,4 @@
+import { giocabili } from "./giocabili.js";
 import { storia } from "./storia.js";
 import { nascite } from "./nascite.js";
 import type { Rules } from "@melchior/core";
@@ -114,6 +115,7 @@ export const classicRules: Rules = {
     enabled: true, start: 25, growth: 2, ideology: 1.5, war: 2, suppress: 3.5, garrison: 8, fade: 1.5, fadeYears: 6, losses: 0.004,
     outcry: 6, ler: 0.004, liberateAt: 55, liberateChance: 0.12, arms: 12, recover: 0.8, popularity: 0.4,
   },
+  nations: giocabili,
   history: { enabled: true, events: storia, newborns: nascite },
   // ◇ regole nostre per il presidente (audit del dicembre 2026): vedi Rules.player
   player: {

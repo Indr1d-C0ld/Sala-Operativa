@@ -6,6 +6,7 @@
  * il giocatore sa che cosa è successo.
  */
 import { DIFFICULTIES, Simulation, type Difficulty, type Rules, type ScenarioPack } from "@melchior/core";
+import { classicRules } from "@melchior/data";
 import type { Setup } from "./stato.js";
 
 const SAVE_KEY = "melchior-partita";
@@ -73,6 +74,14 @@ export function controlla(x: unknown): SavedGame {
   const setup: Setup = { year: s["year"], seed: s["seed"], drift: s["drift"], elections: s["elections"] !== false };
   for (const k of ["disasters", "storia", "agenda", "classicWarTick"] as const) if (typeof s[k] === "boolean") setup[k] = s[k];
   if (DIFFICULTIES.includes(s["difficulty"] as Difficulty)) setup.difficulty = s["difficulty"] as Difficulty;
+  // le partite di prima dei paesi giocabili non lo dicono: sono americane
+  const paese = s["paese"];
+  if (paese !== undefined) {
+    if (typeof paese !== "string" || !Object.hasOwn(classicRules.nations, paese)) throw new Error("paese");
+    setup.paese = paese;
+  }
+  if (n["nation"] !== undefined && typeof n["nation"] !== "string") throw new Error("paese");
+  if (n["voteAnchor"] !== undefined && n["voteAnchor"] !== null && !intero(n["voteAnchor"], 0, 200_000)) throw new Error("voto");
   return { version: x["version"], setup, ...(typeof scenario === "string" ? { scenario } : {}), snapshot: n as unknown as SavedGame["snapshot"] };
 }
 

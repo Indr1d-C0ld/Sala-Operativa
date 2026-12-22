@@ -436,6 +436,29 @@ Nel 2026 minacciare sempre con l'esercito riconfermava 19 volte su 20, ma non er
 
 Limiti: nel 2026 una reazione fissa riconferma ancora più della metà delle volte, ma con circa 20 punti di popolarità in meno del prudente, quindi al voto decide il dado. Partendo dal 2008 viene rieletto quasi solo chi governa con cura.
 
+### 3.22 ◇ Schede dei paesi giocabili (22 dicembre 2026)
+
+Prima tappa di [PIANO-PAESI.md](PIANO-PAESI.md): il motore smette di dare per scontato che si guidino gli Stati Uniti. Il gioco offre ancora solo quelli.
+
+- **La scheda** (`rules.nations`, dati in `packages/data/src/giocabili.ts`): anni disponibili, elezioni o congresso, calendario, pesi del giudizio, obiettivi possibili dell'agenda. Ci sono Stati Uniti, Italia, Regno Unito, Cina e Russia; solo la prima è `ready`. Un paese senza scheda vota come gli Stati Uniti.
+- **Il calendario.** Si parte dall'ultimo voto vero prima dell'inizio e si conta la cadenza: 5 anni per Italia, Regno Unito e Cina; per la Russia 5 dal 1991, 4 dal 1996, 6 dal 2012. Gli Stati Uniti tengono il martedì di novembre degli anni multipli di 4.
+- **Il giudizio.** Le soglie restano 40 e 50. Il punteggio è la popolarità, o una media pesata con il LER: metà e metà per la Cina, 70 e 30 per la Russia. Sono pesi provvisori, da tarare nella tappa 4.
+- **Gli eventi storici** hanno un paese che decide (`decides`, senza: gli Stati Uniti). Popolarità, capitale politico e debito degli esiti vanno solo a lui; guerre, embarghi, opinioni ed economia restano per tutti.
+- **I salvataggi** ricordano il paese e l'ultimo voto vero. Quelli di prima valgono come americani.
+
+**Controllo.** 96 partite americane (6 anni di partenza, 16 semi, 6 anni l'una) sono identiche a prima della modifica; sei sono rimaste nei test (`impronta.test.ts`). Se una regola cambia di proposito, quei valori si aggiornano.
+
+**Misure di partenza**, 9 anni, 20 partite per caso, con i calendari veri. Partite finite in carica, "fermo" → "prudente":
+
+| paese | 1990 (Russia 1992) | 2008 | 2026 |
+|---|---|---|---|
+| Italia | 0 → 15 | 0 → 0 | 0 → 4 |
+| Regno Unito | 12 → 19 | 0 → 11 | 0 → 3 |
+| Cina | 19 → 20 | 12 → 13 | 20 → 18 |
+| Russia | 0 → 6 | 20 → 20 | 18 → 20 |
+
+L'equilibrio è quindi ancora da fare: Italia troppo dura nel 2008, Cina e Russia quasi sempre al sicuro anche senza fare nulla.
+
 ## 4. Difetti e stranezze dell'originale
 
 Da correggere, o da tenere solo come scelta voluta:

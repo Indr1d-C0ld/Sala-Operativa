@@ -67,6 +67,11 @@ export interface HistoryEvent {
   /** Una sola scelta: l'evento avviene senza chiedere nulla. */
   choices: HistoryChoice[];
   auto: number;
+  /**
+   * Il paese giocabile che sceglie, e a cui vanno popolarità, capitale politico e debito degli esiti.
+   * Senza, gli Stati Uniti. Per chi guida un altro paese l'evento segue la scelta storica.
+   */
+  decides?: string;
   /** Paese di cui parla l'evento, per la notizia e la carta. */
   country?: string;
   effects: Record<string, Effect[]>;

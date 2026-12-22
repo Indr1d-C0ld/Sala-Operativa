@@ -7,6 +7,7 @@
  * Uso (servono gli scenari: npm run scenari):
  *   npm run strategie
  *   STRATEGIE='{"anni":[1990],"semi":8,"durata":9,"solo":["passivo","prudente"]}' npm run strategie
+ *   STRATEGIE='{"paese":"IT","anni":[2026],"solo":["fermo","prudente"]}' npm run strategie
  *   STRATEGIE='{"regole":{"capital":{"enabled":false}}}' npm run strategie
  */
 import { readFileSync } from "node:fs";
@@ -15,7 +16,7 @@ import { it } from "vitest";
 import { classicRules, generationRules, sceneggiature } from "@melchior/data";
 import { embargoLoss, oilLoss, opinion, initialBudget, Simulation, worldFromPack, type Reaction, type Rates, type Rules, type ScenarioPack, type Spending } from "@melchior/core";
 
-const opz = { anni: [1990, 2008, 2026], durata: 9, semi: 4, solo: [] as string[], regole: {} as unknown, ...JSON.parse(process.env.STRATEGIE ?? "{}") };
+const opz = { anni: [1990, 2008, 2026], durata: 9, semi: 4, solo: [] as string[], regole: {} as unknown, paese: "US", ...JSON.parse(process.env.STRATEGIE ?? "{}") };
 
 function fondi<T>(base: T, extra: unknown): T {
   if (extra === null || typeof extra !== "object" || Array.isArray(extra)) return (extra ?? base) as T;
@@ -118,8 +119,8 @@ const packs = new Map<number, string>();
 function gioca(anno: number, seme: number, st: Strategia) {
   if (!packs.has(anno)) packs.set(anno, readFileSync(resolve(import.meta.dirname, `../packages/app/public/scenarios/${anno}.json`), "utf8"));
   const pack = JSON.parse(packs.get(anno)!) as ScenarioPack;
-  const world = worldFromPack(pack, rules, generationRules, seme, { drift: 0, protect: ["US"] });
-  const player = world.countries.findIndex((c) => c.key === "US");
+  const world = worldFromPack(pack, rules, generationRules, seme, { drift: 0, protect: [opz.paese] });
+  const player = world.countries.findIndex((c) => c.key === opz.paese);
   const ind = pack.countries[player]!.indicators ?? {};
   const sim = new Simulation({
     world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true, counterIntel: true, mailbag: true, appeals: true, alliances: true, history: true,
