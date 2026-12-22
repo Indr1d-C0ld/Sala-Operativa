@@ -54,7 +54,7 @@ export const S = {
   order: [] as number[],
   selected: 0,
   view: "mappa" as "elenco" | "mappa",
-  colorMode: 0,                    // 0 ideologia, 1 squadre, 2 regioni
+  colorMode: 0,                    // 0 ideologia, 1 squadre, 2 regioni, 3 rapporti con noi
   hovered: -1,
   setup: completaSetup({ year: 1990, seed: randomSeed(), drift: 0, elections: true }) as Setup,
   /** Avviso nella barra in basso, fino al prossimo comando. */

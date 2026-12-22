@@ -255,6 +255,64 @@ Misura del 22 dicembre 2026 (`npm run strategie`), 9 anni, 6 partite per caso, p
 
 Il presidente prudente del banco sceglie i ritocchi migliori al bilancio con un calcolo che un giocatore non fa a mano: è un limite alto, non la partita tipica. Il resto del mondo non cambia in modo sensibile (`npm run taratura`, 4 partite di 8 anni con e senza le regole: guerre l'anno 0,94 contro 1,06 nel 1990 e 1,25 contro 1,38 nel 2026, nessuna atomica fra paesi IA).
 
+### 3.18 ◇ Un mondo che ricorda (fase 2 della revisione, 22 dicembre 2026)
+
+Nell'originale i rapporti dipendono solo da ideologia, squadra e influenza: quello che un paese ha fatto a un altro si perde subito. Tre gruppi di regole, ciascuno disattivabile (`rules.memory`, `rules.alliances`, `rules.links` in `packages/data/src/classic.ts`). Senza questi dati nel mondo l'effetto è nullo, quindi gli scenari originali danno gli stessi risultati.
+
+**Memoria diplomatica** (`systems/memory.ts`). Ogni paese ha un'opinione di ogni altro, da −100 (rancore) a 100 (fiducia).
+- Ogni azione la sposta, con valori diversi se riesce o fallisce: scambio culturale riuscito +4, embargo −15, golpe scoperto −35, invasione −80, atomica −100. Gli alleati del bersaglio ne sentono un quarto.
+- Contano anche le scelte del giocatore: aggressione fermata +25, minaccia −15, amico aggredito e ignorato −15, patto onorato +40, patto tradito −45 (−20 per gli altri alleati).
+- Ogni mese la fiducia si moltiplica per 0,98 e il rancore per 0,985: si dimezzano in circa tre e quattro anni. Con un cambio di regime resta il 30%.
+- Ogni 18 punti spostano di un livello la relazione (1–7), fino a 3 livelli; fra le due opinioni pesa di più la peggiore (65%). L'IA usa la relazione per scegliere amici e bersagli.
+
+**Alleanze con difesa collettiva** (`systems/alliances.ts`, membri in `packages/data/src/generation.ts`). Conta chi era membro al 1° gennaio dell'anno di partenza.
+
+| alleanza | guida | anni |
+|---|---|---|
+| NATO | Stati Uniti | tutti, con gli allargamenti dal 1999 al 2024 |
+| Patto di Varsavia | URSS | 1990–1991 |
+| OTSC | Russia | dal 1995 |
+| Trattati del Pacifico (Giappone, Corea del Sud, Australia, Filippine) | Stati Uniti | tutti |
+| Trattato sino-coreano | Cina | tutti |
+
+- Nei trattati del Pacifico e in quello sino-coreano l'obbligo è solo fra il garante e ciascun firmatario.
+- L'alleanza scoraggia l'aggressore già quando sceglie il bersaglio. Se l'invasione parte, chi onora il patto manda truppe, e il paese invaso non si arrende finché i rinforzi non sono arrivati tutti.
+- Il giocatore sceglie: onorare il patto (popolarità +3), solo un embargo (−2), nessun aiuto (−7, LER −10%, e ogni alleato può uscire con probabilità del 12%). Un membro esce anche quando la sua opinione della guida scende sotto −50.
+- Un'atomica contro un membro può ricevere risposta dall'arsenale della guida (70%).
+
+**Economia collegata** (`systems/links.ts`).
+- **Embarghi e sanzioni** durano nel tempo e tolgono PIL a chi li subisce, in proporzione al peso di chi li impone (tetto 8% l'anno), e in piccola parte a chi li impone (tetto 0,6%). Chi li subisce si adatta: il danno cala ogni anno fino al 40% di quello iniziale. Alcuni sono in vigore dall'inizio, per esempio contro Cuba, Iraq (1991–2003), Iran, Corea del Nord e Russia (dal 2023).
+- **Petrolio.** Ogni produttore ha una quota della produzione mondiale. Guerre ed embarghi ne tolgono una parte dal mercato e il prezzo sale, fino a tre volte. Chi importa perde PIL, chi esporta guadagna, e il mercato si adatta in qualche anno. Sopra 1,3 volte il prezzo normale è una crisi del petrolio.
+- **Rifugiati.** Guerre e disordini gravi spingono la gente nei paesi vicini, fino al 10% della popolazione; tornano quando finisce la crisi. Un paese che ne ospita almeno 50.000 può ricevere aiuti d'emergenza.
+
+I salvataggi di prima ricevono alleanze, quote di petrolio ed embarghi dell'anno in cui si trovano, e una memoria vuota.
+
+**Misure del 22 dicembre 2026.** `npm run strategie`, 9 anni, 10 partite per caso, partenze 1990 / 2008 / 2026:
+
+| strategia | in carica alla fine | popolarità |
+|---|---|---|
+| **prudente** | **10 / 9 / 9 su 10** | 57 / 61 / 61 |
+| passivo | 0 / 2 / 1 | 37 / 44 / 36 |
+| 5 scambi culturali al mese | 1 / 2 / 2 | 38 / 39 / 36 |
+| minaccia militare sempre | 3 / 1 / 7 | 39 / 40 / 39 |
+| minaccia nucleare sempre | 0 / 0 / 0 | 7 / 19 / 11 |
+| difesa a zero | 0 / 0 / 0 | 16 / 16 / 23 |
+| golpe a raffica | 1 / 1 / 2 | 34 / 35 / 38 |
+
+`npm run taratura`, 8 partite di 10 anni, con e senza le tre regole: guerre l'anno 0,89 contro 0,85 (1990), 0,81 contro 1,11 (2008), 1,19 contro 1,07 (2026); nessuna atomica. Nel 2026 una difesa collettiva scatta circa una volta ogni quattro anni.
+
+Invasione forzata di un alleato, 6 partite per caso, quante volte il paese si salva:
+
+| invasione | patto onorato | patto tradito |
+|---|---|---|
+| Russia → Polonia, 2026 | 6 | 0 |
+| Russia → Lettonia, 2008 | 5 | 2 |
+| Russia → Estonia, 2026 | 0 (cade dopo 10–23 mesi) | 0 (dopo 2–8 mesi) |
+| Corea del Nord → Corea del Sud, 2026 | 4 | 1 |
+| URSS → Germania Ovest, 1990 | 6 | 6 |
+
+Limiti: l'Estonia cade anche con il patto onorato, perché la guerra è ancora un confronto di potenze senza fronte né nuovi rinforzi (fase 3). Le quote di petrolio e l'elenco degli embarghi sono stime semplificate.
+
 ## 4. Difetti e stranezze dell'originale
 
 Da correggere, o da tenere solo come scelta voluta:

@@ -6,6 +6,8 @@ import { changeRegime } from "./social.js";
 import { hasNukes } from "./nuclear.js";
 import { canInvade, invasionTroops, peaceThreshold, warOf } from "./war.js";
 import { homeTroops } from "./troops.js";
+import { teamLeader } from "./teams.js";
+import { refugeesIn } from "./links.js";
 
 /**
  * Le 26 azioni (più lo schieramento di truppe), con le soglie di successo ricostruite dagli
@@ -166,7 +168,7 @@ export function actionRefusal(w: WorldState, rules: Rules, a: number, t: number,
   // ◇ senza soldati da portare (né confine, né contingenti vicini, né quota di proiezione) non si invade
   if (code === 21 && invasionTroops(w, rules, a, t, day) < 1) return "noTroops";
   if (code === 25 && homeTroops(w, a) < 1000) return "noTroops";
-  if (code === 26 && !w.disasters.some((d) => d.country === t && day - d.day <= 60)) return "noDisaster";
+  if (code === 26 && !w.disasters.some((d) => d.country === t && day - d.day <= 60) && refugeesIn(w, t) < 50_000) return "noDisaster";
   if (code === 17 && !warOf(w, t)) return "noConflict";
   if (code === 24 && !hasNukes(w.countries[a]!)) return "noNukes";
   return null;
@@ -281,7 +283,7 @@ export function performAction(w: WorldState, rules: Rules, rng: Rng, a: number, 
           }
         } else changeRegime(w, rules, rng, t);
         // il paese esce dalla sua squadra; se ora ha l'ideologia di chi agisce entra nella sua
-        if (T.team && w.teamLeaders[T.team - 1] !== t) {
+        if (T.team && teamLeader(w, T.team) !== t) {
           T.team = 0;
           T.outcry = 100;
         }

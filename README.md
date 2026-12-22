@@ -29,7 +29,9 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | ![Bilancio federale](docs/immagini/bilancio.png) | ![Minaccia nucleare: credibilità e costo di un bluff](docs/immagini/reazione.png) |
 | **Bilancio federale**: imposte e spese, con la proiezione di crescita, saldo e popolarità | **Minacce credibili**: quanto vale la minaccia nucleare per il Kuwait, e quanto costa se cade nel vuoto |
 | ![Rapporto della Segretaria di Stato](docs/immagini/consigliera-stato.png) | ![Rapporto del Segretario alla Difesa](docs/immagini/consigliere-difesa.png) |
-| **Consiglieri**: sette collaboratori, ciascuno con il suo rapporto sul paese selezionato | **Difesa**: arsenali, truppe all'estero e grandi potenze |
+| **Consiglieri**: sette collaboratori; la Segretaria di Stato dice che cosa ricorda di noi il paese selezionato | **Difesa**: arsenali, truppe all'estero e grandi potenze |
+| ![Un alleato è stato invaso](docs/immagini/alleato-invaso.png) | ![La carta dei rapporti con noi](docs/immagini/mappa-rapporti.png) |
+| **Difesa collettiva**: la Russia invade la Polonia e il patto NATO ci chiama; onorarlo, limitarsi a un embargo o tradirlo | **Rapporti con noi**: verde gli amici, rosso gli ostili |
 | ![Elenco dei paesi](docs/immagini/elenco.png) | ![Squadre e alleanze](docs/immagini/squadre.png) |
 | **Scheda paese**: economia, forze armate, ideologia, leadership e malcontento | **Alleanze**: la carta colorata per squadre (o per regioni) |
 | ![Vista fisica](docs/immagini/vista-fisica.png) | ![L'Unione Sovietica selezionata](docs/immagini/mappa-urss.png) |
@@ -44,6 +46,9 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 - **Storia scritta e crisi.** Partendo nel 1990 la crisi del Golfo arriva alle sue date, come nello scenario originale, mentre Somalia ed Etiopia sono già in guerra; nel 2008 c'è la Georgia, nel 2026 la guerra fra Russia e Ucraina è in corso. Quando il mondo tace troppo a lungo, una coppia di paesi ostili entra in crisi: condanne, avviso della CIA, truppe al confine, forse l'invasione. Il paese minacciato può chiederti aiuto.
 - **Tre livelli di difficoltà** (tranquillo, storico, turbolento) e, a scelta, l'**agenda presidenziale**: tre obiettivi per mandato, un punteggio storico e la vittoria alle seconde elezioni o a fine 2026.
 - **Scelte che pesano.** Ogni azione consuma **capitale politico**, che cresce ogni mese con popolarità e LER; ripetere la stessa mossa costa di più e rende meno. Le minacce valgono quanto sono credibili, un bluff si paga, e abbandonare un amico aggredito costa popolarità.
+- **Un mondo che ricorda.** Ogni paese conserva fiducia o rancore per quello che gli fai: sfumano solo con gli anni e guidano le scelte dell'IA.
+- **Alleanze con difesa collettiva**, anno per anno: NATO, Patto di Varsavia, OTSC, trattati del Pacifico, Cina e Corea del Nord. Chi invade un membro trova anche gli altri; quando tocca a noi, tradire il patto costa consenso e alleati.
+- **Economia collegata.** Embarghi e sanzioni pesano su chi li subisce e un poco su chi li impone, le guerre dei produttori fanno salire il petrolio, le crisi spingono i rifugiati nei paesi vicini.
 - **Un mondo che agisce da solo.** Ogni settimana i paesi IA scelgono bersagli e azioni; prima di un'aggressione il tempo si ferma e puoi reagire con proteste, sanzioni ONU (con il veto), tagli commerciali o minacce.
 - **Scelte leggibili.** Ogni reazione mostra la probabilità di fermare l'aggressore, il veto, il costo e il rischio atomico; ogni proposta il suo effetto; le proposte minori arrivano insieme nella posta diplomatica di fine mese. Le notizie si dividono in crisi, mondo e rumore, e il mese si ferma alla prima crisi.
 - **Rapporto di fine anno e consuntivo**: popolarità e le sue cause, PIL, pace mondiale, guerre, regimi caduti, amici e nemici, con ▲▼. Sulla carta, icone per guerre, truppe al confine e avvisi CIA, e la spia della pace mondiale.
@@ -70,7 +75,7 @@ Il gioco è **in italiano e in inglese** ed è ispirato a *Shadow President* (D.
 | **O** | agenda presidenziale (se attiva) |
 | **H** o **?** | tutti i comandi (si toccano per eseguirli) e la guida della prima partita |
 | **Tab** | mappa o elenco dei paesi |
-| **C** / **V** | colori della mappa (ideologia, squadre, regioni) / vista politica o fisica |
+| **C** / **V** | colori della mappa (ideologia, squadre, regioni, rapporti con noi) / vista politica o fisica |
 | **Z**, rotella | ingrandisci la mappa: mondo, regione, paese (trascinala per spostarti) |
 | **M** / **U** | musica / effetti sonori |
 | **F5** / **F9** | salva / ricarica la partita salvata (con conferma) |
@@ -119,7 +124,7 @@ npm run typecheck
 
 | percorso | contenuto |
 |---|---|
-| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 209 test (243 con l'interfaccia) |
+| `packages/core` | la simulazione, pura e deterministica: mondo, sistemi (economia, influenza, alleanze, azioni, IA, guerra, nucleare, disordini, disastri, bilancio, capitale politico, memoria diplomatica, difesa collettiva, embarghi, petrolio e rifugiati, mandato, consiglieri, sceneggiature, crisi, notizie, annali, agenda), salvataggi; 226 test (261 con l'interfaccia) |
 | `packages/data` | le regole: profilo "classico" ricavato dall'originale, regole di generazione del mondo e sceneggiature storiche (1990, 2008, 2026) |
 | `packages/ui` | lo schermo 640×480 a palette: framebuffer, dithering, font bitmap, finestre, carta |
 | `packages/app` | il gioco nel browser: schermate, testi italiani e inglesi (`src/testi/it.json`, `src/testi/en.json`, nomi dei paesi in `paesi.json` e `paesi.en.json`), audio, mappa, ritratti, scenari |

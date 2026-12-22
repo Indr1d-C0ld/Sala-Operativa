@@ -1,7 +1,9 @@
 import type { Rng } from "../rng.js";
 import type { Rules } from "../rules.js";
 import type { WorldState } from "../types.js";
-import { relationLevel } from "./relation.js";
+import { allied, relationLevel } from "./relation.js";
+import { allianceDeterrence } from "./alliances.js";
+import { opinion } from "./memory.js";
 
 /**
  * Turno dei paesi IA (originale: FUN_b442_0000, overlay 36, "ShadowNetwork is receiving
@@ -88,9 +90,12 @@ export function chooseTarget(w: WorldState, rng: Rng, actor: number, player: num
   }
   let pool = A.influence < 2.3 ? [...(w.neighbours[actor] ?? [])] : [];          // ◇ paesi minori: i vicini
   if (!pool.length && region >= 0) pool = w.regions[region]!.members.map((m) => m.country);
-  pool = pool.filter((i) => i !== actor && (playerTargetable || i !== player) && active(w, i))
-    .sort((a, b) => w.countries[b]!.stratValue - w.countries[a]!.stratValue);
-  return pickFirst(rng, pool, (i) => w.countries[i]!.stratValue + 10);
+  // ◇ chi ha lasciato un rancore profondo resta un bersaglio anche se è lontano; chi conta nel
+  // ricordo, nel bene o nel male, viene prima degli altri
+  if (w.memory) w.countries.forEach((_, i) => { if (opinion(w, actor, i) <= -40 && !pool.includes(i)) pool.push(i); });
+  const value = (i: number) => w.countries[i]!.stratValue + 0.3 * Math.abs(opinion(w, actor, i));
+  pool = pool.filter((i) => i !== actor && (playerTargetable || i !== player) && active(w, i)).sort((a, b) => value(b) - value(a));
+  return pickFirst(rng, pool, (i) => value(i) + 10);
 }
 
 /** Riga di BIGTABLE che `actor` sceglie contro `target`, o undefined se nessuna (b442:1aae–1cdc). */
@@ -156,6 +161,7 @@ export function adjustAction(w: WorldState, actor: number, target: number, code:
 
 /** ◇ L'IA non attacca né invade gli amici (relazione ≥ 5) e le democrazie non si combattono. */
 export function restrained(w: WorldState, rules: Rules, actor: number, target: number): boolean {
+  if (allied(w, actor, target)) return true;
   const dem = rules.ai.democraticPeace;
   if (dem.includes(w.countries[actor]!.ideology) && dem.includes(w.countries[target]!.ideology)) return true;
   return rules.ai.friendlyRestraint && relationLevel(w, rules, actor, target, 0) >= 5;
@@ -171,6 +177,11 @@ export function planAiTurn(w: WorldState, rules: Rules, rng: Rng, player: number
     const code = chosen === undefined ? undefined : adjustAction(w, actor, target, chosen);
     if (code === undefined) continue;
     if ((code === 20 || code === 21) && restrained(w, rules, actor, target)) continue;
+    // ◇ attaccare il membro di un'alleanza più forte fa paura
+    if (code === 20 || code === 21) {
+      const fear = allianceDeterrence(w, rules, actor, target);
+      if (fear < 1 && rng.next() >= fear) continue;
+    }
     plans.push({ actor, target, code, delayHours: rng.int(0, 23) + 24 * rng.int(0, 2) });
   }
   return plans;

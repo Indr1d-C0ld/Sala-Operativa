@@ -2,14 +2,14 @@
  * Le schermate di base: la partita (carta o elenco, scheda del paese, notizie) e la schermata
  * iniziale (anno, seme, deriva, elezioni, disastri; inizio o ripresa).
  */
-import { ADVISORS, DIFFICULTIES, newsLevel, warOf, type Simulation } from "@melchior/core";
+import { ADVISORS, DIFFICULTIES, alliancesOf, newsLevel, opinion, teamLeader, warOf, type Simulation } from "@melchior/core";
 import { classicRules, sceneggiature } from "@melchior/data";
 import { CELL_H, CELL_W, HEIGHT, RAMP, WIDTH, drawGauge, drawList, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
 import { avanzaGiorno, avanzaMese, chiediRicarica, comando, loadSaved, newGame, riprendi, salva, savedGameDay, tornaAlTitolo } from "./gioco.js";
 import type { Cmd } from "./input.js";
 import { COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_VALORE_TITOLO, F, MAP_Y } from "./layout.js";
-import { M, MAP_STYLE, centerOn, disegnaCarta, disegnaTensioni, paeseSotto, setZoom, trascina } from "./mappa.js";
-import { dataNotizia, reportText } from "./notizie.js";
+import { M, MAP_STYLE, centerOn, disegnaCarta, disegnaTensioni, paeseSotto, rapporto, setZoom, trascina } from "./mappa.js";
+import { dataNotizia, nomeAlleanza, reportText } from "./notizie.js";
 import { R, apri, type Aree, type Schermata } from "./pila.js";
 import { AgendaPresidenziale, SalaGuerra } from "./finestre.js";
 import { Archivio, Bilancio, Consiglieri, Dialogo, MenuAzioni } from "./schermate.js";
@@ -117,7 +117,10 @@ export class Partita implements Schermata {
         ui("rifiuto");
       }
     } else if (c === "vista") S.view = S.view === "mappa" ? "elenco" : "mappa";
-    else if (c === "colori") S.colorMode = (S.colorMode + 1) % 3;
+    else if (c === "colori") {
+      S.colorMode = (S.colorMode + 1) % S.testi.modiColore.length;
+      S.notice = fill(S.testi.coloriNotice, { modo: S.testi.modiColore[S.colorMode] ?? "" });
+    }
     else if (c === "rilievo") MAP_STYLE.view = MAP_STYLE.view === "fisica" ? "politica" : "fisica";
     else if (c === "zoom" && S.view === "mappa") setZoom((M.zoom + 1) % 3, R.ridisegna);
     else if (c === "salva") salva(true);
@@ -278,10 +281,9 @@ export class Partita implements Schermata {
         font.draw(fb, text, vx + 88, y, theme.text);
         y += CELL_H;
       };
-      line(t.pil, money(c.econPower * 1e5));
+      line(t.pil, `${money(c.econPower * 1e5)} (${c.gdpGrowth > 0 ? "+" : ""}${pct(c.gdpGrowth)})`);
       line(t.pilProCapite, money(c.pcGnp));
       line(t.popolazione, num(c.population));
-      line(t.crescitaPil, pct(c.gdpGrowth));
       line(t.spesaMilitare, money(c.milSpend));
       line(t.truppe, num(c.troops));
       line(t.influenza, `${S.f.dec.format(c.influence)}%`);
@@ -289,8 +291,14 @@ export class Partita implements Schermata {
       line(t.paceEticaAmbizione, `${S.f.dec.format(c.peace)} / ${S.f.dec.format(c.ethic)} / ${S.f.dec.format(c.ambition)}`);
       const region = sim.world.regions.find((r) => r.members.some((m) => m.core && m.country === idx));
       line(t.regione, region ? regionName(region) : t.nessuna);
-      line(t.squadra, !c.team ? t.nessuna
-        : fill(sim.world.teamLeaders.includes(idx) ? t.guidaSquadra : t.membroSquadra, { n: String(c.team) }));
+      // ◇ l'alleanza prende il posto della squadra (i membri stanno in quella di chi guida)
+      const patti = alliancesOf(sim.world, idx).sort((a, b) => b.members.length - a.members.length);
+      if (patti.length) line(t.alleanza, nomeAlleanza(patti[0]!.id) + (patti.length > 1 ? ` +${patti.length - 1}` : ""));
+      else line(t.squadra, !c.team ? t.nessuna : fill(teamLeader(sim.world, c.team) === idx ? t.guidaSquadra : t.membroSquadra, { n: String(c.team) }));
+      if (idx !== sim.player && c.econPower) {
+        const o = Math.round(opinion(sim.world, idx, sim.player));
+        line(t.rapportiConNoi, (t.umori[7 - rapporto(idx)] ?? "") + (o ? ` ${o > 0 ? "+" : ""}${o}` : ""));
+      }
       if (c.warheads) line(t.testate, num(c.warheads));
       const war = warOf(sim.world, idx);
       if (war) {

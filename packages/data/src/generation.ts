@@ -71,6 +71,85 @@ export const generationRules: GenerationRules = {
     { code: "KZ", level: 2, from: 1992, to: 1995, warheads: [[1992, 1400], [1995, 0]] },
     { code: "BO", level: 2, from: 1992, to: 1996, warheads: [[1992, 80], [1996, 0]] },
   ],
+  // ◇ Alleanze con difesa collettiva: membri al 1° gennaio di ogni anno
+  alliances: [
+    {
+      id: "nato", leader: "US",
+      members: [
+        { code: "CA" }, { code: "UK" }, { code: "FR" }, { code: "GM" }, { code: "IT" },
+        { code: "SP" }, { code: "PO" }, { code: "BE" }, { code: "NL" }, { code: "LU" },
+        { code: "DA" }, { code: "NO" }, { code: "IC" }, { code: "GR" }, { code: "TU" },
+        { code: "PL", from: 2000 }, { code: "EZ", from: 2000 }, { code: "HU", from: 2000 }, { code: "BU", from: 2005 }, { code: "RO", from: 2005 },
+        { code: "SI", from: 2005 }, { code: "LO", from: 2005 }, { code: "EN", from: 2005 }, { code: "LG", from: 2005 }, { code: "LH", from: 2005 },
+        { code: "AL", from: 2010 }, { code: "HR", from: 2010 }, { code: "MJ", from: 2018 }, { code: "MK", from: 2021 }, { code: "FI", from: 2024 },
+        { code: "SW", from: 2025 },
+      ],
+    },
+    {
+      id: "varsavia", leader: "SUHH", to: 1991,
+      members: [
+        { code: "BU" }, { code: "CSHH" }, { code: "DDDE" }, { code: "HU" }, { code: "PL" },
+        { code: "RO" },
+      ],
+    },
+    {
+      id: "otsc", leader: "RS", from: 1995,
+      members: [
+        { code: "AM", to: 2024 }, { code: "KZ" }, { code: "KG" }, { code: "TI" }, { code: "BO" },
+        { code: "UZ", from: 1995, to: 1999 }, { code: "UZ", from: 2007, to: 2012 }, { code: "AJ", from: 1995, to: 1999 }, { code: "GG", from: 1995, to: 1999 },
+      ],
+    },
+    {
+      id: "pacifico", leader: "US", hub: true,
+      members: [
+        { code: "JA" }, { code: "KS" }, { code: "AS" }, { code: "RP" },
+      ],
+    },
+    {
+      id: "cinacorea", leader: "CH", hub: true,
+      members: [
+        { code: "KN" },
+      ],
+    },
+  ],
+  // ◇ Embarghi e sanzioni in vigore al 1° gennaio (semplificati)
+  embargoes: [
+    { from: ["US"], to: "CU", since: 1962 },
+    { from: ["UN"], to: "IZ", since: 1991, until: 2003 },
+    { from: ["US"], to: "IR", since: 1996 },
+    { from: ["US"], to: "KN", since: 1951 },
+    { from: ["UN"], to: "KN", since: 2007 },
+    { from: ["US", "UK", "FR", "GM", "IT", "SP", "NL", "PL", "CA", "JA"], to: "RS", since: 2023, weight: 0.6 },
+  ],
+  // ◇ Quote della produzione mondiale di petrolio, in % (stime pubbliche arrotondate)
+  oil: [
+    { code: "US", share: [[1990, 13.5], [2000, 10.3], [2008, 8.2], [2015, 14], [2026, 20]] },
+    { code: "SUHH", share: [[1990, 17.5]] },
+    { code: "RS", share: [[1992, 13], [2000, 8.7], [2008, 12], [2026, 10.5]] },
+    { code: "SA", share: [[1990, 10.5], [2000, 12.1], [2026, 11]] },
+    { code: "IR", share: [[1990, 5], [2026, 4.8]] },
+    { code: "IZ", share: [[1990, 3.2], [2000, 3.4], [2008, 2.9], [2026, 4.5]] },
+    { code: "CH", share: [[1990, 4.2], [2026, 4.5]] },
+    { code: "MX", share: [[1990, 4.5], [2000, 4.6], [2008, 3.8], [2026, 1.9]] },
+    { code: "VE", share: [[1990, 3.4], [2000, 4.1], [2008, 3.9], [2020, 0.6], [2026, 1]] },
+    { code: "UK", share: [[1990, 2.9], [2000, 3.6], [2008, 1.9], [2026, 0.7]] },
+    { code: "KU", share: [[1990, 1.8], [2000, 3], [2026, 2.9]] },
+    { code: "AE", share: [[1990, 3.3], [2026, 4]] },
+    { code: "CA", share: [[1990, 3], [2008, 3.9], [2026, 6]] },
+    { code: "NO", share: [[1990, 2.6], [2000, 4.5], [2008, 3], [2026, 2]] },
+    { code: "NI", share: [[1990, 2.8], [2008, 2.6], [2026, 1.6]] },
+    { code: "LY", share: [[1990, 2.2], [2008, 2.2], [2026, 1.4]] },
+    { code: "AG", share: [[1990, 1.9], [2008, 2.3], [2026, 1.4]] },
+    { code: "ID", share: [[1990, 2.3], [2008, 1.2], [2026, 0.6]] },
+    { code: "QA", share: [[1990, 0.7], [2008, 1.7], [2026, 1.9]] },
+    { code: "AO", share: [[1990, 0.7], [2008, 2.3], [2026, 1.1]] },
+    { code: "KZ", share: [[1992, 0.9], [2008, 1.9], [2026, 2]] },
+    { code: "BR", share: [[1990, 1], [2008, 2.3], [2026, 4]] },
+    { code: "AJ", share: [[1992, 0.4], [2008, 1.1], [2026, 0.6]] },
+    { code: "EG", share: [[1990, 1.4], [2026, 0.6]] },
+    { code: "MU", share: [[1990, 1.1], [2026, 1]] },
+    { code: "GY", share: [[2019, 0], [2026, 0.8]] },
+  ],
   teams: { joinChance: 0.6, sameRegionBonus: 3, sameIdeologyBonus: 2 },
   // Principali contingenti all'estero (stime pubbliche arrotondate, soldati per anno)
   deployments: [

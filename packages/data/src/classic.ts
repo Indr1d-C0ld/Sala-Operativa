@@ -184,6 +184,37 @@ export const classicRules: Rules = {
       nuclearRisk: { militaryThreat: 0.05, nuclearThreat: 1.5 },
     },
   },
+  // ◇ un mondo che ricorda: memoria, alleanze, economia collegata (fase 2, 22 dicembre 2026)
+  memory: {
+    enabled: true,
+    actions: {
+      0: [2, 0], 1: [-2, -3], 2: [3, 1], 3: [4, 1], 4: [5, 1], 5: [6, 1], 6: [-6, -3], 7: [8, 1], 8: [8, 8], 9: [2, 2], 10: [-6, -6],
+      11: [-15, -15], 12: [-12, -18], 14: [-12, -20], 15: [0, -35], 16: [-20, -45], 17: [10, 0], 18: [1, -1], 19: [3, 0], 20: [-45, -30],
+      21: [-80, -80], 22: [1, -1], 23: [3, 0], 24: [-100, -100], 26: [12, 12],
+    },
+    allyShare: 0.25,
+    perLevel: 18,
+    maxShift: 3,
+    worstWeight: 0.65,
+    trustFade: 0.98,
+    grudgeFade: 0.985,
+    regimeKeep: 0.3,
+    events: {
+      saved: 25, tried: 6, ignored: -15, opposed: -5, threatened: -15, accepted: 4, troopsSent: 25, condemned: 8, appealIgnored: -8,
+      honored: 40, honoredOthers: 10, refused: -45, refusedOthers: -20, halfHearted: -10, fought: 25,
+    },
+  },
+  alliances: {
+    enabled: true, relation: 2, deterrence: 0.25, leaderHonor: 0.95, honorBase: 0.3, honorPerRelation: 0.08, nuclearFear: 0.85,
+    leaderShare: 0.25, neighbourShare: 0.3, memberShare: 0.12, umbrella: 0.7, leaveOpinion: -50, honorPopularity: 3,
+    support: { popularity: 2 }, refusal: { popularity: 7, ler: 0.9, leaveChance: 0.12 },
+  },
+  links: {
+    enabled: true, embargo: 0.08, unEmbargo: 0.06, embargoSelf: 0.3, embargoCap: 0.08, embargoSelfCap: 0.006, embargoHabit: 0.2, embargoFloor: 0.4,
+    limited: 0.4, aiDays: 730, cutDays: 365, unDays: 730,
+    oilPrice: 10, oilMax: 3, oilSpeed: 0.35, oilAdapt: 0.06, oilShock: 1.3, oilLoss: 0.02, oilGain: 3, oilWar: 0.6, oilUn: 0.8, oilEmbargo: 0.5,
+    refugeeFlow: 0.004, refugeeCap: 0.1, refugeeReturn: 0.08, refugeeOutcry: 150, refugeeOutcryMax: 15,
+  },
   // ◇ capitale politico, risposta nucleare e bilancio stabile (revisione del 22 dicembre 2026)
   capital: {
     enabled: true,

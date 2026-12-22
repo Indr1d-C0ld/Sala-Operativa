@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { it } from "vitest";
 import { classicRules, generationRules, sceneggiature } from "@melchior/data";
-import { initialBudget, Simulation, worldFromPack, type Reaction, type Rates, type Rules, type ScenarioPack, type Spending } from "@melchior/core";
+import { embargoLoss, oilLoss, opinion, initialBudget, Simulation, worldFromPack, type Reaction, type Rates, type Rules, type ScenarioPack, type Spending } from "@melchior/core";
 
 const opz = { anni: [1990, 2008, 2026], durata: 9, semi: 4, solo: [] as string[], regole: {} as unknown, ...JSON.parse(process.env.STRATEGIE ?? "{}") };
 
@@ -29,6 +29,7 @@ interface Strategia {
   /** Che cosa fa ogni giorno (0 = primo giorno). */
   giorno?: (sim: Simulation, g: number) => void;
   reazione?: (sim: Simulation) => Reaction;
+  alleanza?: import("@melchior/core").AllianceChoice;
 }
 const paesi = (sim: Simulation, n: number) => sim.world.countries.map((c, i) => ({ c, i }))
   .filter((x) => x.i !== sim.player && x.c.econPower > 0).sort((a, b) => b.c.influence - a.c.influence).slice(0, n).map((x) => x.i);
@@ -105,12 +106,14 @@ function gioca(anno: number, seme: number, st: Strategia) {
   const player = world.countries.findIndex((c) => c.key === "US");
   const ind = pack.countries[player]!.indicators ?? {};
   const sim = new Simulation({
-    world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true, counterIntel: true, mailbag: true, appeals: true,
+    world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true, counterIntel: true, mailbag: true, appeals: true, alliances: true,
     difficulty: "historical", script: sceneggiature[anno] ?? null,
     budget: initialBudget(world.countries[player]!, ind["budget_revenues_usd"]?.value, ind["budget_expenditures_usd"]?.value),
   });
   const pil0 = world.countries[player]!.econPower;
   const conta = { minacce: 0, fermate: 0, subite: 0, g: 0 };
+  // ◇ che cosa costa l'economia collegata al giocatore: media mensile, in % di PIL l'anno
+  const legami = { n: 0, embarghi: 0, petrolio: 0, subiti: 0, opinione: 0 };
   const rispondi = () => {
     for (let k = 0; k < 50 && sim.pending; k++) {
       const p = sim.pending;
@@ -122,6 +125,7 @@ function gioca(anno: number, seme: number, st: Strategia) {
       else if (p.kind === "surrender") sim.decideSurrender("troops");
       else if (p.kind === "counterIntel") sim.decideCounterIntel("security");
       else if (p.kind === "mailbag") sim.decideMailbag([]);
+      else if (p.kind === "alliance") sim.decideAlliance(st.alleanza ?? "honor");
       else sim.decideAppeal("none");
     }
   };
@@ -130,6 +134,13 @@ function gioca(anno: number, seme: number, st: Strategia) {
     rispondi();
     if (!sim.gameOver) st.giorno?.(sim, conta.g);
     rispondi();
+    if (conta.g % 30 === 0) {
+      legami.n++;
+      legami.embarghi += 100 * embargoLoss(world, rules, player, sim.day);
+      legami.petrolio += 100 * oilLoss(world, rules, player);
+      legami.subiti += (world.embargoes ?? []).filter((e) => e.to === player).length;
+      legami.opinione += world.countries.reduce((t, _, i) => t + opinion(world, i, player), 0) / world.countries.length;
+    }
     for (const r of sim.reports) if (r.key === "nuclearStrike" && r.country === player) conta.subite++;
     sim.reports.length = 0;
   }
@@ -137,6 +148,7 @@ function gioca(anno: number, seme: number, st: Strategia) {
   return {
     pop: sim.budget!.popularity, pil: c.econPower / pil0, debito: -sim.budget!.debt / (c.econPower * 1e5), crescita: 100 * c.gdpGrowth,
     anni: conta.g / 365, fine: sim.gameOver ?? "in carica", subite: conta.subite,
+    embarghi: legami.embarghi / legami.n, petrolio: legami.petrolio / legami.n, subiti: legami.subiti / legami.n, opinione: legami.opinione / legami.n,
     fermate: conta.minacce ? (100 * conta.fermate) / conta.minacce : 0, pace: world.worldPeace,
   };
 }
@@ -146,12 +158,12 @@ it("banco delle strategie", () => {
   for (const anno of opz.anni) {
     const righe = Object.fromEntries(nomi.map((nome) => {
       const out = Array.from({ length: opz.semi }, (_, k) => gioca(anno, k + 1, STRATEGIE[nome]!));
-      const f = (k: "pop" | "pil" | "debito" | "crescita" | "anni" | "subite" | "fermate" | "pace", d = 0) => Number(media(out.map((o) => o[k])).toFixed(d));
+      const f = (k: "pop" | "pil" | "debito" | "crescita" | "anni" | "subite" | "fermate" | "pace" | "embarghi" | "petrolio" | "subiti" | "opinione", d = 0) => Number(media(out.map((o) => o[k])).toFixed(d));
       const fini: Record<string, number> = {};
       for (const o of out) fini[o.fine] = (fini[o.fine] ?? 0) + 1;
       return [nome, {
         popolarità: f("pop"), "PIL ×": f("pil", 2), "crescita %": f("crescita", 1), "debito/PIL": f("debito", 2), pace: f("pace", 1),
-        "fermate %": f("fermate"), "atomiche subite": f("subite", 1), anni: f("anni", 1), fine: Object.entries(fini).map(([k, n]) => `${k} ${n}`).join(", "),
+        "fermate %": f("fermate"), "atomiche subite": f("subite", 1), "danno embarghi": f("embarghi", 2), "danno petrolio": f("petrolio", 2), "embarghi subiti": f("subiti", 1), opinione: f("opinione", 1), anni: f("anni", 1), fine: Object.entries(fini).map(([k, n]) => `${k} ${n}`).join(", "),
       }];
     }));
     console.log(`\n${anno}, ${opz.durata} anni, ${opz.semi} partite per strategia`);

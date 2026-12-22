@@ -20,8 +20,10 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | **Region view**: the zoomed pixel-art relief of Europe, with Germany selected | **Cabinet meeting**: the advisors' opinions before sending a peace envoy to Moscow |
 | ![Year-end report](docs/immagini/en/rapporto-anno.png) | ![War room](docs/immagini/en/sala-guerra.png) |
 | **Year-end report**: approval and its causes, GDP, world peace, wars, fallen regimes, friends and enemies | **War room**: Iraq's wars in Kuwait and Saudi Arabia, with troops, strength and casualties; Enter advances to the next turning point |
-| ![Presidential agenda](docs/immagini/en/agenda.png) | |
-| **Presidential agenda**: three goals per term, judged at the election, and a historical score | |
+| ![Presidential agenda](docs/immagini/en/agenda.png) | ![An ally has been invaded](docs/immagini/en/alleato-invaso.png) |
+| **Presidential agenda**: three goals per term, judged at the election, and a historical score | **Collective defense**: Russia invades Poland and the NATO pact calls; honor it, settle for an embargo, or betray it |
+| ![Map of ties with us](docs/immagini/en/mappa-rapporti.png) | ![Report of the Secretary of State](docs/immagini/en/memoria.png) |
+| **Ties with us**: friends in green, hostile countries in red | **A world that remembers**: the Secretary of State says what a country remembers about us |
 
 ![A diplomatic proposal](docs/immagini/en/proposta.png)
 
@@ -38,6 +40,9 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 - **Year-end report and final summary**: approval and its causes, GDP, world peace, wars, fallen regimes, friends and enemies, with ▲▼. On the map, icons for wars, troops at borders and CIA warnings, plus a world peace gauge.
 - **Choices that carry weight**: every action spends **political capital**, which grows monthly with approval and LER; repeating the same move costs more and yields less. Threats are worth as much as they are credible, a bluff has a price, and abandoning a friend under attack costs approval.
 - **Real deterrence**: whoever is struck and still holds an arsenal answers in kind.
+- **A world that remembers**: every country keeps trust or a grudge for what you do to it; both fade only over the years and guide the AI's choices.
+- **Alliances with collective defense**, year by year: NATO, the Warsaw Pact, the CSTO, the Pacific treaties, China and North Korea. Whoever invades a member faces the others too; when it is our turn, betraying the pact costs approval and allies.
+- **A connected economy**: embargoes and sanctions weigh on their targets and a little on those who impose them, wars among producers push oil prices up, and crises drive refugees into neighboring countries.
 - **A world that acts on its own**: every week AI countries pick targets and actions, answer what is done to them, and prepare covert operations the CIA may warn you about. Before an aggression time stops and you choose how to react.
 - **Wars, nuclear weapons, unrest and disasters**, the federal budget (spending tracks GDP, debt bears interest, a gutted defense drives allies away), approval, elections every four years, seven advisors and the cabinet meeting. Below 15% approval you risk removal, with a month's warning; foreign coups and assassination attempts against the president open a crisis instead of ending the game, and the CIA lets you foil them.
 - **Saves stay in your browser**: one game per browser, saved every month and resumed from the start screen.
@@ -56,7 +61,7 @@ The game is in **English and Italian** and is inspired by *Shadow President* (D.
 | **O** | presidential agenda (when enabled) |
 | **H** or **?** | every command (tap one to run it) and the first-game guide |
 | **Tab** | map or country list |
-| **C** / **V** | map colors (ideology, teams, regions) / political or physical view |
+| **C** / **V** | map colors (ideology, teams, regions, ties with us) / political or physical view |
 | **Z**, mouse wheel | zoom the map: world, region, country (drag to move) |
 | **M** / **U** | music / sound effects |
 | **F5** / **F9** | save / reload the saved game (with confirmation) |

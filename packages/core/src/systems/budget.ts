@@ -193,7 +193,7 @@ export function applyBudget(b: PlayerBudget, c: Country, stable?: Stable): Budge
  * Mese (FUN_5f0c_308e): crescita, profitti e importazioni vanno verso gli obiettivi, il saldo
  * si accumula nel debito, la popolarità segue il bilancio e soffre se la crescita è sotto il 3%.
  */
-export function monthlyBudget(b: PlayerBudget, c: Country, stable?: Stable): void {
+export function monthlyBudget(b: PlayerBudget, c: Country, stable?: Stable, shock = 0): void {
   c.gdpGrowth += b.monthly.growth;
   b.profits = clamp(b.profits + b.monthly.profits, 0.05, 0.15);
   b.imports = clamp(b.imports + b.monthly.imports, 0.05, 0.15);
@@ -201,7 +201,9 @@ export function monthlyBudget(b: PlayerBudget, c: Country, stable?: Stable): voi
   const rev = revenues(b.rates, gdp, b.profits, b.imports);
   const balance = rev.personal + rev.corporate + rev.sales + rev.tariffs - sumSpending(b.spending) - debtInterest(b, gdp, stable);
   b.debt = Math.min(0, b.debt + balance / 12);
-  const g = b.popularity > 45 ? clamp(c.gdpGrowth, -0.2, 0.1) : c.gdpGrowth;
+  // ◇ `shock`: danno annuo di embarghi e petrolio, che gli elettori sentono come crescita mancata
+  const real = c.gdpGrowth - shock;
+  const g = b.popularity > 45 ? clamp(real, -0.2, 0.1) : real;
   const expected = stable?.stable ? stable.expectedGrowth : 0.03;
   // ◇ con il bilancio stabile una crescita migliore del previsto fa risalire la popolarità, fino a un tetto
   const praise = stable?.stable && b.popularity < stable.praiseCap;

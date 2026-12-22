@@ -1,7 +1,8 @@
 import type { Rng } from "../rng.js";
 import type { Rules } from "../rules.js";
 import type { Deployment, War, WarSide, WorldState } from "../types.js";
-import { relationLevel } from "./relation.js";
+import { allied, relationLevel } from "./relation.js";
+import { teamLeader } from "./teams.js";
 import { deploymentsIn, hasForwardTroops, homeTroops, releaseDeployments } from "./troops.js";
 
 /**
@@ -121,7 +122,7 @@ export function startWar(w: WorldState, rules: Rules, a: number, t: number, day 
     return existing;
   }
   // chi invade un paese della squadra che guida: il paese ne esce, e chi attacca si incattivisce
-  if (T.team && w.teamLeaders[T.team - 1] === a) {
+  if (T.team && teamLeader(w, T.team) === a) {
     T.team = 0;
     A.ethic = 1;
     A.ambition = Math.min(6, A.ambition + 2);
@@ -137,14 +138,16 @@ export function startWar(w: WorldState, rules: Rules, a: number, t: number, day 
     if (!zone.has(d.location) || d.arrive > day || d.owner === a || d.owner === t) continue;
     inZone.set(d.owner, (inZone.get(d.owner) ?? 0) + d.troops);
   }
-  const leader = T.team ? w.teamLeaders[T.team - 1] : undefined;
+  const leader = teamLeader(w, T.team);
   for (const [owner, troops] of inZone) {
     const O = w.countries[owner]!;
     const guestInTheater = deploymentsIn(w, t, day).some((d) => d.owner === owner);
-    if (owner === leader || (O.team && O.team === T.team && troops >= 1000) || (guestInTheater && !(O.team && O.team === A.team))) {
+    // ◇ con le alleanze un contingente in un paese vicino non trascina in guerra un semplice compagno di squadra
+    const bound = (i: number) => !w.alliances || guestInTheater || allied(w, owner, i);
+    if (owner === leader || (O.team && O.team === T.team && troops >= 1000 && bound(t)) || (guestInTheater && !(O.team && O.team === A.team))) {
       defenders.push(owner);
       defendTroops.push(troops);
-    } else if (O.team && O.team === A.team && troops >= 1000) {
+    } else if (O.team && O.team === A.team && troops >= 1000 && bound(a)) {
       attackers.push(owner);
       attackTroops.push(troops);
     }
@@ -157,11 +160,24 @@ export function startWar(w: WorldState, rules: Rules, a: number, t: number, day 
   return war;
 }
 
-/** Contingenti arrivati sul teatro a guerra iniziata: si uniscono ai difensori. Restituisce chi entra. */
+/**
+ * Contingenti arrivati sul teatro a guerra iniziata: si uniscono ai difensori. Restituisce chi
+ * entra, tranne i rinforzi della difesa collettiva (◇ già annunciati tutti insieme).
+ */
 export function reinforce(w: WorldState, war: War, day: number): number[] {
   const def = war.sides[1];
   const joined: number[] = [];
   for (const d of deploymentsIn(w, war.theater, day)) {
+    // ◇ i rinforzi di chi combatte già si aggiungono al suo lato
+    const announced = d.relief;
+    const own = d.relief ? war.sides.find((s) => s.countries.includes(d.owner)) : undefined;
+    delete d.relief;
+    if (own) {
+      own.contributions[own.countries.indexOf(d.owner)]! += d.troops;
+      own.troops += d.troops;
+      own.reserves = Math.max(0, own.reserves - d.troops);
+      continue;
+    }
     if (war.sides.some((s) => s.countries.includes(d.owner))) continue;
     const c = w.countries[d.owner]!;
     def.countries.push(d.owner);
@@ -169,7 +185,7 @@ export function reinforce(w: WorldState, war: War, day: number): number[] {
     def.troops += d.troops;
     def.force += c.troops;
     def.spending += c.milSpend;
-    joined.push(d.owner);
+    if (!announced) joined.push(d.owner);
   }
   return joined;
 }
@@ -317,6 +333,7 @@ export function annex(w: WorldState, conqueror: number, t: number, ended: War[] 
   T.ethic = C.ethic;
   for (const k of ["econPower", "milSpend", "population", "troops", "milPower", "nucSpend", "nucPower", "nucLevel", "warheads",
     "milShare", "econShare", "nucShare", "influence", "regInfluence", "regMilShare", "regEconShare", "socialSpending"] as const) T[k] = 0;
+  if (T.oil) { C.oil = (C.oil ?? 0) + T.oil; T.oil = 0; }
   T.team = 0;
   T.controlledBy = conqueror;
   const surrendered = w.deployments.filter((d) => d.owner === t);

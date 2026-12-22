@@ -1,4 +1,5 @@
 import type { WorldState } from "../types.js";
+import { applyEmbargoes } from "./links.js";
 
 /**
  * Passo 8, stato commerciale (originale: FUN_b04b_27a9). Verso ciascun donatore:
@@ -13,4 +14,5 @@ export function computeTrade(w: WorldState): void {
       return c.team === 0 || t === 0 ? 3 : 2;
     });
   }
+  applyEmbargoes(w);                                   // ◇ gli embarghi non scadono a capodanno
 }

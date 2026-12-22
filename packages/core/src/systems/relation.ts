@@ -1,5 +1,11 @@
 import type { Rules } from "../rules.js";
 import type { WorldState } from "../types.js";
+import { memoryShift } from "./memory.js";
+
+/** ◇ I due paesi sono legati da un'alleanza? (in un trattato a raggiera solo chi guida con gli altri) */
+export function allied(w: WorldState, a: number, b: number): boolean {
+  return (w.alliances ?? []).some((x) => x.members.includes(a) && x.members.includes(b) && (!x.hub || x.leader === a || x.leader === b));
+}
 
 /**
  * Livello di relazione fra due paesi, 1 (ostile) .. 7 (alleato); il "Country Interaction Mood"
@@ -50,5 +56,8 @@ export function relationLevel(w: WorldState, rules: Rules, a: number, t: number,
     }
   }
   for (const rv of rules.relation.rivals) if (pair(rv.a, rv.b)) r += rv.delta;
+  // ◇ quello che i due paesi si sono fatti, e l'alleanza che li lega
+  r += memoryShift(w, rules, a, t);
+  if (allied(w, a, t)) r += rules.alliances.relation;
   return Math.min(Math.max(r, 1), 7);
 }

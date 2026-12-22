@@ -1,3 +1,7 @@
+import type { Deed } from "../simulation.js";
+import { alliancesOf } from "./alliances.js";
+import { embargoLoss, linkLoss, refugeesIn } from "./links.js";
+import { opinion } from "./memory.js";
 import type { Rules } from "../rules.js";
 import type { WorldState } from "../types.js";
 import { actionThreshold, affinity } from "./actions.js";
@@ -21,6 +25,9 @@ export interface AdvisorLine {
   other?: number;
   value?: number;
   value2?: number;
+  /** ◇ Alleanza di cui parla la riga, e giorno di un fatto ricordato. */
+  alliance?: string;
+  day?: number;
   /** Indice della notizia in `AdvisorContext.news` (per il portavoce). */
   ref?: number;
 }
@@ -36,6 +43,9 @@ export interface AdvisorContext {
   news: { key: string; day: number; country?: number; actor?: number; action?: number; stage?: number; value?: number }[];
   /** Azioni IA in coda (la CIA le intercetta). */
   pending: { actor: number; target: number; code: number; day: number }[];
+  /** ◇ Fatti che gli altri paesi ricordano del giocatore, e il giorno di oggi. */
+  deeds?: Deed[];
+  day?: number;
 }
 
 const active = (w: WorldState, i: number) => (w.countries[i]?.econPower ?? 0) > 0;
@@ -77,6 +87,13 @@ export function advisorReport(ctx: AdvisorContext, who: AdvisorId, t: number): A
       break;
     }
     case "state": {
+      // ◇ che cosa pensa di noi, che cosa ricorda, e i patti che ci legano
+      if (t !== p && P && w.memory) lines.push({ key: "stateOpinion", country: t, value: opinion(w, t, p) });
+      const deeds = (ctx.deeds ?? []).filter((d) => d.from === p && d.to === t);
+      for (const d of top(deeds, (d) => Math.abs(d.delta) - 0.03 * ((ctx.day ?? 0) - d.day), 2)) {
+        lines.push({ key: `stateDeed_${d.cause}`, country: t, day: d.day, ...(d.code !== undefined ? { value: d.code } : {}) });
+      }
+      for (const a of alliancesOf(w, t)) lines.push({ key: a.hub ? "stateTreaty" : "stateAlliance", country: t, other: a.leader, value: a.members.length, alliance: a.id });
       const anx = Object.entries(T.anxiety).sort((a, b) => b[1] - a[1]);
       lines.push({ key: `stateAnxiety_${anx[0]![0]}`, country: t, value: anx[0]![1] });
       const hunger = Object.entries(T.hunger).sort((a, b) => b[1] - a[1]);
@@ -120,6 +137,18 @@ export function advisorReport(ctx: AdvisorContext, who: AdvisorId, t: number): A
       lines.push({ key: "economyQol", country: t, value: T.qol, value2: T.pcGnp });
       lines.push({ key: "economyGrowth", country: t, value: T.gdpGrowth });
       if (P && t !== p) lines.push({ key: "economyCompare", country: t, value: T.econPower / Math.max(P.econPower, 1e-9) });
+      // ◇ embarghi, petrolio, rifugiati
+      if (w.embargoes && ctx.day !== undefined) {
+        const hit = embargoLoss(w, rules, t, ctx.day);
+        const by = w.embargoes.filter((e) => e.to === t).length;
+        if (by) lines.push({ key: "economyEmbargo", country: t, value: by, value2: hit });
+        const loss = t === p ? linkLoss(w, rules, t, ctx.day) : 0;
+        if (loss >= 0.0005) lines.push({ key: "economyLinks", value: loss });
+      }
+      if (T.oil && T.oil >= 0.5) lines.push({ key: "economyOil", country: t, value: T.oil });
+      if (w.oil && w.oil.price >= 1.05) lines.push({ key: "economyOilPrice", value: w.oil.price - 1 });
+      const guests = refugeesIn(w, t);
+      if (guests >= 1000) lines.push({ key: "economyRefugees", country: t, value: guests });
       for (const i of top(all, (i) => w.countries[i]!.qol, 3)) lines.push({ key: "economyTopQol", country: i, value: w.countries[i]!.qol });
       break;
     }

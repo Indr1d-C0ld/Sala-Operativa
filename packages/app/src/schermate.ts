@@ -4,7 +4,7 @@
  * solo i comandi e i tocchi destinati a lei (vedi pila.ts).
  */
 import {
-  ACTIONS, ADVISORS, advisorReport, cabinetBriefing, deterrent, newsLevel, type AdvisorId, type Report,
+  ACTIONS, ADVISORS, advisorReport, cabinetBriefing, deterrent, embargoCost, newsLevel, type AdvisorId, type Report,
 } from "@melchior/core";
 import { classicRules } from "@melchior/data";
 import { CELL_H, CELL_W, HEIGHT, RAMP, drawText, drawWindow, layoutText, textLength } from "@melchior/ui";
@@ -120,7 +120,7 @@ export class Dialogo implements Schermata {
 // Menu delle azioni contro il paese scelto
 // ---------------------------------------------------------------------------------------------
 /** Azioni che chiedono una seconda conferma, con probabilità e costo: coperte, militari offensive, nucleari. */
-const DA_CONFERMARE = new Set([12, 13, 14, 15, 16, 20, 21, 24, 25]);
+const DA_CONFERMARE = new Set([10, 11, 12, 13, 14, 15, 16, 20, 21, 24, 25]);
 
 export class MenuAzioni implements Schermata {
   k = 0;
@@ -274,6 +274,13 @@ function confermaAzione(code: number, target: number, funded: boolean, ordina: (
         const v = sim.actionPopularity(code, target);
         const s = v > 0 ? `+${S.f.dec.format(v)}` : S.f.dec.format(v);
         righe.push({ t: fill(t().confermaPopolarita, { v: s }), colore: v < 0 ? RAMP.red + 13 : theme.text });
+      }
+      // ◇ quanto costa un embargo a chi lo subisce e a noi
+      if (code === 10 || code === 11) {
+        const L = classicRules.links;
+        const gia = w.embargoes?.find((x) => x.from === sim.player && x.to === target);
+        const e = embargoCost(w, classicRules, sim.player, target, code === 11 ? 1 : L.limited, gia ? (sim.day - gia.day) / 365 : 0);
+        if (L.enabled) righe.push({ t: fill(t().confermaEmbargo, { ...np("paese", target), v: pct(e.target), noi: pct(e.self) }), tenue: true });
       }
       if (code === 21) righe.push({ t: t().confermaGuerra, tenue: true });
       if (code === 24) righe.push({ t: t().confermaNucleare, colore: RAMP.red + 13 });

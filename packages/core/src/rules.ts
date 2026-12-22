@@ -289,6 +289,97 @@ export interface Rules {
   };
 
   /**
+   * ◇ Memoria diplomatica (fase 2 della revisione del 22 dicembre 2026). `actions[codice]`:
+   * punti d'opinione del bersaglio verso chi agisce, se l'azione riesce e se fallisce;
+   * `allyShare`: la parte che ne ricordano gli alleati del bersaglio, per le azioni ostili da
+   * almeno 10 punti. La relazione si sposta di un livello ogni `perLevel` punti (al più
+   * `maxShift`), pesando `worstWeight` la peggiore delle due opinioni. Ogni mese la fiducia si
+   * moltiplica per `trustFade` e il rancore per `grudgeFade`; un cambio di regime ne lascia
+   * `regimeKeep`. `events`: i fatti che non sono azioni.
+   */
+  memory: {
+    enabled: boolean;
+    actions: Record<number, [number, number]>;
+    allyShare: number;
+    perLevel: number;
+    maxShift: number;
+    worstWeight: number;
+    trustFade: number;
+    grudgeFade: number;
+    regimeKeep: number;
+    events: Record<"saved" | "tried" | "ignored" | "opposed" | "threatened" | "accepted" | "troopsSent" | "condemned" | "appealIgnored" | "honored" | "honoredOthers" | "refused" | "refusedOthers" | "halfHearted" | "fought", number>;
+  };
+
+  /**
+   * ◇ Alleanze con difesa collettiva. `relation`: livelli di relazione in più fra alleati;
+   * `deterrence`: quanto resta della voglia di attaccare un membro se i suoi alleati sono più
+   * forti; onorano il patto chi guida con probabilità `leaderHonor`, gli altri con `honorBase +
+   * honorPerRelation·relazione` (× `nuclearFear` contro una potenza nucleare), mandando una quota
+   * dell'esercito in patria; `umbrella`: probabilità che chi guida risponda con l'atomica a un
+   * attacco nucleare contro un membro; si esce con un'opinione di chi guida sotto `leaveOpinion`.
+   * `refusal`: il prezzo per il giocatore che non onora il patto; `support`: sanzioni e basta;
+   * `honorPopularity`: quanto piace mantenere la parola.
+   */
+  alliances: {
+    enabled: boolean;
+    relation: number;
+    deterrence: number;
+    leaderHonor: number;
+    honorBase: number;
+    honorPerRelation: number;
+    nuclearFear: number;
+    leaderShare: number;
+    neighbourShare: number;
+    memberShare: number;
+    umbrella: number;
+    leaveOpinion: number;
+    honorPopularity: number;
+    support: { popularity: number };
+    refusal: { popularity: number; ler: number; leaveChance: number };
+  };
+
+  /**
+   * ◇ Economia collegata. Embargo: danno annuo al PIL di chi lo subisce `embargo`·quota economica
+   * di chi lo impone (sanzioni ONU: `unEmbargo`), al più `embargoCap`, e a chi lo impone
+   * `embargoSelf` volte la quota del bersaglio (al più `embargoSelfCap` in tutto); cala di `embargoHabit` l'anno fino a
+   * `embargoFloor`. `limited`: peso del commercio limitato; `aiDays`, `cutDays`, `unDays`: durata
+   * degli embarghi dell'IA, dei tagli commerciali e delle sanzioni ONU. Petrolio: il prezzo tende
+   * a 1 + `oilPrice`·produzione mancante (al più `oilMax`), ma ogni mese altri
+   * produttori ne coprono la quota `oilAdapt`; costa `oilLoss` di PIL l'anno per
+   * ogni punto di prezzo a chi importa. Rifugiati: ogni mese lascia un paese invaso la quota
+   * `refugeeFlow` degli abitanti, fino a `refugeeCap`; a guerra finita ne torna `refugeeReturn`.
+   */
+  links: {
+    enabled: boolean;
+    embargo: number;
+    unEmbargo: number;
+    embargoSelf: number;
+    embargoCap: number;
+    embargoSelfCap: number;
+    embargoHabit: number;
+    embargoFloor: number;
+    limited: number;
+    aiDays: number;
+    cutDays: number;
+    unDays: number;
+    oilPrice: number;
+    oilMax: number;
+    oilSpeed: number;
+    oilAdapt: number;
+    oilShock: number;
+    oilLoss: number;
+    oilGain: number;
+    oilWar: number;
+    oilUn: number;
+    oilEmbargo: number;
+    refugeeFlow: number;
+    refugeeCap: number;
+    refugeeReturn: number;
+    refugeeOutcry: number;
+    refugeeOutcryMax: number;
+  };
+
+  /**
    * ◇ Capitale politico (revisione del 22 dicembre 2026): il giocatore parte con `start`, ne
    * riceve ogni mese `monthly + perPopularity·popolarità + perLer·LER` fino a `max`, e ogni azione
    * ne costa `cost[codice]`. Per `memoryDays` giorni un'azione ripetuta sullo stesso paese costa
@@ -465,6 +556,12 @@ export interface GenerationRules {
   /** Arsenali nucleari: livello e testate per anno (interpolate fra gli anni dati). */
   nuclear: { code: string; level: number; from?: number; to?: number; warheads: [number, number][] }[];
   teams: { joinChance: number; sameRegionBonus: number; sameIdeologyBonus: number };
+  /** ◇ Alleanze: anni in cui esistono e in cui ogni membro ne fa parte (al 1° gennaio). */
+  alliances: { id: string; leader: string; hub?: boolean; from?: number; to?: number; members: { code: string; from?: number; to?: number }[] }[];
+  /** ◇ Embarghi e sanzioni (from "UN") già in vigore: anni interi, `until` compreso. */
+  embargoes: { from: string[]; to: string; since: number; until?: number; weight?: number }[];
+  /** ◇ Quote % della produzione mondiale di petrolio per anno (stime arrotondate). */
+  oil: { code: string; share: [number, number][] }[];
   /** Contingenti all'estero all'inizio: soldati per anno, interpolati (stime pubbliche arrotondate). */
   deployments: { owner: string; location: string; from?: number; to?: number; troops: [number, number][] }[];
 }

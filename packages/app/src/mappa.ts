@@ -2,10 +2,11 @@
  * Carta del mondo: caricamento, vista ingrandita (Z, rotella, trascinamento), colori dei paesi e
  * paese sotto un punto dello schermo.
  */
-import { warOf, type Report } from "@melchior/core";
+import { relationLevel, warOf, type Report } from "@melchior/core";
 import {
   RAMP, WIDTH, drawMap, tileAt, windowToMap, type MapEmphasis, type MapRaster, type MapStyle, type MapWindow,
 } from "@melchior/ui";
+import { classicRules } from "@melchior/data";
 import { MAP_Y } from "./layout.js";
 import { S, fb, scelto } from "./stato.js";
 
@@ -204,18 +205,36 @@ function countryEmphasis(i: number): MapEmphasis {
   return i === S.hovered ? "sopra" : "normale";
 }
 
+/** ◇ Colori dei rapporti con noi, dal livello 1 (inimicizia) a 7 (armonia di interessi). */
+const RAPPORTI = [RAMP.red + 12, RAMP.red + 8, RAMP.amber + 10, RAMP.grey + 10, RAMP.cyan + 8, RAMP.green + 8, RAMP.green + 12];
+let livelli: { sim: unknown; giorno: number; notizie: number; v: number[] } | null = null;
+/** ◇ Livello di relazione del paese `i` con il giocatore (1–7), calcolato una volta per tutti i paesi. */
+export function rapporto(i: number): number {
+  const sim = S.sim!;
+  if (!livelli || livelli.sim !== sim || livelli.giorno !== sim.day || livelli.notizie !== sim.reports.length) {
+    livelli = {
+      sim, giorno: sim.day, notizie: sim.reports.length,
+      v: sim.world.countries.map((c, k) => (c.econPower && k !== sim.player ? relationLevel(sim.world, classicRules, sim.player, k, 0) : 0)),
+    };
+  }
+  return livelli.v[i] ?? 0;
+}
+
 function countryColor(i: number): number {
   const sim = S.sim;
   if (!sim) return MAP_STYLE.neutral;
   const sel = scelto();
   const war = warOf(sim.world, i);
-  if (war && sel !== i && i !== S.hovered) return war.theater === i ? RAMP.red + 13 : RAMP.red + 9;
-  if (sel === i) return RAMP.green + 15;
+  // con i colori dei rapporti il rosso vuol dire ostile: le guerre restano segnate dalle icone
+  if (war && sel !== i && i !== S.hovered && S.colorMode !== 3) return war.theater === i ? RAMP.red + 13 : RAMP.red + 9;
+  // con i colori dei rapporti il verde vuol dire amico: il paese scelto si riconosce dal bordo
+  if (sel === i && S.colorMode !== 3) return RAMP.green + 15;
   if (i === S.hovered) return RAMP.grey + 15;
   const w = sim.world;
   const c = w.countries[i]!;
   if (S.colorMode === 0) return IDEOLOGY_COLOR[c.ideology] ?? MAP_STYLE.neutral;
   if (S.colorMode === 1) return c.team ? CYCLE[(c.team - 1) % CYCLE.length]! : RAMP.grey + 9;
+  if (S.colorMode === 3) return i === sim.player ? RAMP.blue + 13 : RAPPORTI[rapporto(i) - 1] ?? MAP_STYLE.neutral;
   const r = w.regions.findIndex((r) => r.members.some((m) => m.core && m.country === i));
   return r >= 0 ? CYCLE[r % CYCLE.length]! : MAP_STYLE.neutral;
 }

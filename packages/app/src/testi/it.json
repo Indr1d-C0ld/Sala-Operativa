@@ -42,7 +42,6 @@
   "pil": "PIL",
   "pilProCapite": "PIL pro capite",
   "popolazione": "Popolazione",
-  "crescitaPil": "Crescita del PIL",
   "crescitaPop": "Crescita demogr.",
   "spesaMilitare": "Spesa militare",
   "truppe": "Truppe",
@@ -140,7 +139,7 @@
     "noConflict": "Il paese non è in guerra.",
     "noNukes": "Non abbiamo armi nucleari.",
     "noTroops": "Non abbiamo truppe da schierare.",
-    "noDisaster": "Nessun disastro recente: gli aiuti d'emergenza non servono.",
+    "noDisaster": "Nessun disastro recente né rifugiati: gli aiuti d'emergenza non servono.",
     "noCapital": "Capitale politico insufficiente: cresce ogni mese con popolarità e LER."
   },
   "menuAzioni": "Azioni contro {paese_il}",
@@ -312,7 +311,32 @@
     "economyTopQol": "Fra i più ricchi di benessere: {paese} ({vp}).",
     "defenseAbroad": "Soldati {paese_di} all'estero: {v0}, in {v2} paese.|Soldati {paese_di} all'estero: {v0}, in {v2} paesi.",
     "defenseForeign": "Truppe straniere {altro_in}: {v0} soldati {paese_di}.",
-    "chiefDisaster": "Emergenza {paese_in}: {tipo}, {v0} morti. Possiamo mandare aiuti."
+    "chiefDisaster": "Emergenza {paese_in}: {tipo}, {v0} morti. Possiamo mandare aiuti.",
+    "stateOpinion": "Opinione {paese_di} su di noi: {v0}, fra -100 (rancore) e 100 (fiducia).",
+    "stateDeed_action": "Ricorda ({data}) una nostra azione: {azione}.",
+    "stateDeed_scandal": "Ricorda ({data}) il nostro scandalo: {azione}.",
+    "stateDeed_saved": "Ricorda ({data}): abbiamo fermato un'aggressione.",
+    "stateDeed_tried": "Ricorda ({data}): abbiamo provato a fermare un'aggressione.",
+    "stateDeed_ignored": "Ricorda ({data}): aggredito, non abbiamo reagito.",
+    "stateDeed_opposed": "Ricorda ({data}): ci siamo opposti ai suoi piani.",
+    "stateDeed_threatened": "Ricorda ({data}): lo abbiamo minacciato.",
+    "stateDeed_accepted": "Ricorda ({data}): abbiamo accettato una sua proposta.",
+    "stateDeed_troopsSent": "Ricorda ({data}): abbiamo mandato truppe a proteggerlo.",
+    "stateDeed_condemned": "Ricorda ({data}): abbiamo condannato chi lo minacciava.",
+    "stateDeed_appealIgnored": "Ricorda ({data}): una richiesta d'aiuto senza risposta.",
+    "stateDeed_honored": "Ricorda ({data}): abbiamo onorato il patto.",
+    "stateDeed_honoredOthers": "Ricorda ({data}): abbiamo difeso un alleato.",
+    "stateDeed_refused": "Ricorda ({data}): invaso, abbiamo tradito il patto.",
+    "stateDeed_refusedOthers": "Ricorda ({data}): abbiamo abbandonato un alleato.",
+    "stateDeed_halfHearted": "Ricorda ({data}): invaso, solo un embargo da noi.",
+    "stateDeed_fought": "Ricorda ({data}): abbiamo combattuto al suo fianco.",
+    "stateAlliance": "{alleanza}: {v0} membri, guidata {altro_da}.",
+    "stateTreaty": "{alleanza}: {v0} firmatari, garante: {altro}.",
+    "economyEmbargo": "{paese}: {v0} embargo in vigore, danno del {pv2} l'anno.|{paese}: {v0} embarghi in vigore, danno del {pv2} l'anno.",
+    "economyLinks": "Embarghi e petrolio ci costano {vp} del PIL l'anno.",
+    "economyOil": "{paese}: {v}% del petrolio mondiale.",
+    "economyOilPrice": "Prezzo del petrolio: {vp} sopra la norma.",
+    "economyRefugees": "Rifugiati accolti {paese_in}: {v0}."
   },
   "umori": [
     "armonia di interessi",
@@ -537,7 +561,7 @@
     ],
     "colori": [
       "C",
-      "Colori della carta: ideologia, squadre, regioni"
+      "Colori della carta: ideologia, squadre, regioni, rapporti"
     ],
     "rilievo": [
       "V",
@@ -613,6 +637,10 @@
     {
       "titolo": "Capitale politico e minacce",
       "testo": "Ogni azione consuma capitale politico, che cresce ogni mese con popolarità e LER. Ripetere la stessa mossa costa di più e rende meno. Anche le minacce si logorano: contano se in gioco ci sei tu o un amico, e un bluff si paga. Chi ha un arsenale risponde all'atomica con l'atomica."
+    },
+    {
+      "titolo": "Un mondo che ricorda",
+      "testo": "Ogni paese ricorda quello che gli fai: la fiducia e il rancore spostano i rapporti e sfumano solo con gli anni. Chi invade il membro di un'alleanza trova anche gli altri, e se tocca a noi decidi tu se onorare il patto. Embarghi, petrolio e rifugiati pesano sul PIL. Il segretario di Stato (3) dice che cosa ricordano; C colora la carta per rapporti con noi."
     },
     {
       "titolo": "Crisi, guerre e agenda",
@@ -794,5 +822,46 @@
     "dei difensori"
   ],
   "paceBarra": "Pace {v}{d}",
-  "pericoloPopolarita": "Popolarità al {v}%: il Congresso parla di destituzione. Primo esame a fine mese."
+  "pericoloPopolarita": "Popolarità al {v}%: il Congresso parla di destituzione. Primo esame a fine mese.",
+  "alleanza": "Alleanza",
+  "rapportiConNoi": "Rapporti con noi",
+  "alleanze": {
+    "nato": "NATO",
+    "varsavia": "Patto di Varsavia",
+    "otsc": "OTSC",
+    "pacifico": "Trattati del Pacifico",
+    "cinacorea": "Trattato sino-coreano"
+  },
+  "modiColore": [
+    "ideologia",
+    "squadre",
+    "regioni",
+    "rapporti con noi (verde amici, rosso ostili)"
+  ],
+  "coloriNotice": "Colori della carta: {modo}",
+  "alleanzaChiamata": "{alleanza}: {n} alleato manda truppe in difesa {paese_di} contro {attore_il}|{alleanza}: {n} alleati mandano truppe in difesa {paese_di} contro {attore_il}",
+  "alleanzaRisposta": [
+    "{alleanza}: patto onorato, {n} soldati americani per la difesa {paese_di}",
+    "{alleanza}: solo un embargo americano per la difesa {paese_di}",
+    "{alleanza}: patto tradito, nessun aiuto americano per la difesa {paese_di}"
+  ],
+  "alleanzaUscita": "{alleanza}: uscita {paese_di}",
+  "alleanzaFinita": "{alleanza}: l'alleanza si scioglie",
+  "petrolioCrisi": "Crisi del petrolio: prezzo +{v}%",
+  "petrolioCalmo": "Petrolio: il prezzo torna verso la normalità",
+  "rifugiati": "Rifugiati {paese_da} {attore_in}: {n}",
+  "titoloAlleanza": "Un alleato è stato invaso",
+  "testoAlleanza": "Invasione {paese_di} da parte {attore_di}.",
+  "testoAlleanza2": "{alleanza}: il patto ci impegna alla difesa del paese invaso. Gli altri alleati ci guardano.",
+  "scelteAlleanza": [
+    "Onorare il patto: truppe al fronte",
+    "Solo un embargo all'aggressore",
+    "Nessun aiuto"
+  ],
+  "spiegaAlleanza": [
+    "Partono {n} soldati, al fronte in pochi giorni. Popolarità +{v}.",
+    "Embargo contro {attore_il} finché non lo togliamo. Popolarità -{v}, e un alleato deluso.",
+    "Popolarità -{v}, LER -{ler}%. Gli alleati perdono fiducia e possono lasciare l'alleanza."
+  ],
+  "confermaEmbargo": "Danno stimato all'anno: {v} del PIL {paese_di}, {noi} del nostro. Dura finché non lo togliamo."
 }

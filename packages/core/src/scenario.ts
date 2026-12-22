@@ -14,6 +14,8 @@ import { computeInfluence, computeWorldShares, rankIdeologies } from "./systems/
 import { updateLeaderEthic } from "./simulation.js";
 import type { Succession } from "./map.js";
 import { applyDrift } from "./systems/drift.js";
+import { alignTeams, buildAlliances } from "./systems/alliances.js";
+import { missingOil, UN } from "./systems/links.js";
 
 /** Opzioni del generatore di scenari. */
 export interface WorldOptions {
@@ -53,6 +55,9 @@ export interface ScenarioPack {
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi);
 const inRange = (x: number, r?: [number, number]) => !r || (x >= r[0] && x < r[1]);
 
+/** Come `warheadsIn`, senza arrotondare (quote in %). */
+const shareIn = (anchors: [number, number][], year: number): number => warheadsIn(anchors.map(([y, v]) => [y, v * 100]), year) / 100;
+
 /** Valore in un anno interpolato linearmente fra gli anni di una tabella (testate, prezzi). */
 export function warheadsIn(anchors: [number, number][], year: number): number {
   if (!anchors.length) return 0;
@@ -63,6 +68,38 @@ export function warheadsIn(anchors: [number, number][], year: number): number {
     if (year <= y1) return Math.round(w0 + ((w1 - w0) * (year - y0)) / (y1 - y0));
   }
   return anchors[anchors.length - 1]![1];
+}
+
+/**
+ * ◇ Accende in un mondo la fase 2: memoria, economia collegata (petrolio, embarghi già in vigore
+ * quell'anno) e alleanze dell'anno. Serve alla generazione e ai salvataggi nati prima.
+ */
+export function linkWorld(w: WorldState, rules: Rules, gen: GenerationRules, year: number, strict: boolean): void {
+  const index = new Map(w.countries.map((c, i) => [c.key, i]));
+  const alive = (i: number | undefined): i is number => i !== undefined && w.countries[i]!.econPower > 0;
+  if (rules.memory.enabled) w.memory = {};
+  if (rules.links.enabled) {
+    for (const o of gen.oil) {
+      const i = index.get(o.code);
+      if (alive(i)) w.countries[i]!.oil = shareIn(o.share, year);
+    }
+    const jan1 = (y: number) => Math.floor(Date.UTC(y, 0, 1) / 86_400_000);
+    w.embargoes = [];
+    w.refugees = [];
+    for (const e of gen.embargoes) {
+      const to = index.get(e.to);
+      if (year < e.since || year > (e.until ?? 9999) || !alive(to)) continue;
+      for (const code of e.from) {
+        const from = code === "UN" ? UN : index.get(code);
+        if (from !== UN && !alive(from)) continue;
+        w.embargoes.push({ from: from as number, to, weight: e.weight ?? 1, day: jan1(e.since), until: e.until === undefined ? null : jan1(e.until + 1) });
+      }
+    }
+    w.oil = { price: 1, shock: false, base: 0 };
+    w.oil.base = missingOil(w, rules);
+  }
+  if (rules.alliances.enabled) w.alliances = buildAlliances(w, rules, gen, year, strict);
+  alignTeams(w);
 }
 
 /**
@@ -247,6 +284,8 @@ export function worldFromPack(pack: ScenarioPack, rules: Rules, gen: GenerationR
   computeOrientation(w, rules);
   computeTeamLeaders(w, rules);
   w.teamLeaders.forEach((leader, k) => { countries[leader]!.team = k + 1; });
+  linkWorld(w, rules, gen, year, (options.drift ?? 0) > 0);
+  const bound = new Set((w.alliances ?? []).flatMap((a) => a.members));
   // adesione alle squadre: fra i leader di ideologia uguale o amica, con peso la radice
   // dell'influenza, moltiplicata se il leader sta nella stessa regione o ha la stessa ideologia
   const leaders = new Set(w.teamLeaders);
@@ -262,6 +301,7 @@ export function worldFromPack(pack: ScenarioPack, rules: Rules, gen: GenerationR
       return { l, weight: Math.sqrt(L.influence) * (same ? gen.teams.sameIdeologyBonus : 1) * (near ? gen.teams.sameRegionBonus : 1) };
     }).filter((o) => o.weight > 0);
     let pick = rng.next() * options.reduce((s, o) => s + o.weight, 0);
+    if (bound.has(i)) return;
     for (const o of options) {
       pick -= o.weight;
       if (pick <= 0) { c.team = countries[o.l]!.team; break; }

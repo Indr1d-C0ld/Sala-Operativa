@@ -55,6 +55,8 @@ export interface Country {
   socialSpending: number; // $
   oilReserves: number;    // % delle riserve mondiali
   strategicReserves: number;
+  /** ◇ % della produzione mondiale di petrolio (`rules.links`). */
+  oil?: number;
 
   // --- forza ---
   troops: number;         // forza armata (Military Manpower)
@@ -159,7 +161,30 @@ export interface WorldState {
   deployments: Deployment[];
   /** Disastri recenti (paese, giorno, tipo): servono agli aiuti d'emergenza. */
   disasters: { country: number; day: number; type: number }[];
+
+  /** ◇ Memoria diplomatica: opinione che il paese a ha di b, con chiave a·1000 + b (systems/memory.ts). */
+  memory?: Record<number, number>;
+  /** ◇ Alleanze con difesa collettiva (systems/alliances.ts). */
+  alliances?: Alliance[];
+  /** ◇ Embarghi in vigore, prezzo del petrolio (1: normale) e rifugiati (systems/links.ts). */
+  embargoes?: Embargo[];
+  /** `base`: produzione mancante a cui il mercato si è già adattato. */
+  oil?: { price: number; shock: boolean; base: number };
+  refugees?: { from: number; to: number; count: number }[];
 }
+
+/** ◇ Un'alleanza: `hub` è un fascio di trattati bilaterali con chi guida. */
+export interface Alliance {
+  id: string;
+  leader: number;
+  members: number[];
+  /** Ideologia di ogni membro quando è entrato (stesso ordine). */
+  ideologies: string[];
+  hub?: boolean;
+}
+
+/** ◇ Embargo di `from` (−1: sanzioni ONU) contro `to`, fino al giorno `until` (null: finché non si toglie). */
+export interface Embargo { from: number; to: number; weight: number; day: number; until: number | null }
 
 /** Un contingente all'estero. */
 export interface Deployment {
@@ -172,6 +197,8 @@ export interface Deployment {
   arrive: number;
   /** Livello ordinato: il contingente cresce ogni settimana fino a questo numero di soldati. */
   ordered?: number;
+  /** ◇ Contingente alleato in viaggio verso un fronte: quando arriva rinforza chi difende. */
+  relief?: boolean;
 }
 
 /** Un lato di una guerra (struttura di lato di FUN_5825_0000). */

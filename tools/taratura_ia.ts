@@ -32,7 +32,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { it } from "vitest";
 import { classicRules, generationRules, sceneggiature } from "@melchior/data";
-import { relationLevel, significant, Simulation, worldFromPack, type Difficulty, type Report, type Rules, type ScenarioPack } from "@melchior/core";
+import { linkLoss, opinion, relationLevel, significant, Simulation, worldFromPack, type Difficulty, type Report, type Rules, type ScenarioPack } from "@melchior/core";
 
 interface Opzioni {
   anni: number[];
@@ -106,6 +106,15 @@ interface Misura {
   anniGiocati: number;
   /** La fine della partita è arrivata senza preavviso. */
   senzaPreavviso: boolean;
+  /** ◇ Un mondo che ricorda: chiamate degli alleati, uscite, crisi del petrolio, ondate di rifugiati. */
+  chiamate: number; uscite: number; petrolio: number; rifugiati: number;
+  mesiPetrolio: number;        // mesi con il prezzo del petrolio almeno a 1,1
+  prezzoMax: number;
+  embarghi: number;            // embarghi in vigore, media mensile
+  profughi: number;            // rifugiati fuori casa, massimo (milioni)
+  rancori: number; amicizie: number;   // a fine partita: opinioni oltre −36 e +36
+  versoUsa: number;            // opinione media degli Stati Uniti, a fine partita
+  danno: number;               // danno medio annuo al PIL dei 40 paesi più colpiti, a fine partita (%)
 }
 
 function partita(anno: number, seme: number): Misura {
@@ -115,14 +124,15 @@ function partita(anno: number, seme: number): Misura {
   const storia = opz.storia ?? (opz.difficolta ? rules.difficulty[opz.difficolta].script : false);
   const sim = new Simulation({
     world, rules, seed: seme, start: new Date(Date.UTC(anno, 0, 1)), player, interactive: true, counterIntel: true,
-    mailbag: opz.posta, appeals: opz.posta, ...(opz.difficolta ? { difficulty: opz.difficolta } : {}), script: storia ? sceneggiature[anno] ?? null : null,
+    mailbag: opz.posta, appeals: opz.posta, alliances: true, ...(opz.difficolta ? { difficulty: opz.difficolta } : {}), script: storia ? sceneggiature[anno] ?? null : null,
   });
   const m: Misura = {
     azioni: Array(27).fill(0), riuscite: Array(27).fill(0), guerre: 0, vittorie: 0, respinte: 0, paci: 0,
     atomiche: 0, allerte: 0, esercitazioni: 0, regimi: 0, disordini: 0, truppe: 0, pace: 0, pil: 0, paesi: 0,
     usaAnnessi: 0, escalation: 0, etica: Array(7).fill(0), conquiste: new Map(), lanci: new Map(), scelte: { reaction: 0, decision: 0, surrender: 0, counterIntel: 0, mailbag: 0, appeal: 0 },
     significative: 0, perTipo: new Map(), mesi: 0, mesiVivi: 0, crisi: 0, crisiAvvisate: 0, attentati: 0, causa: "nessuna", anniGiocati: 0,
-    senzaPreavviso: false,
+    senzaPreavviso: false, chiamate: 0, uscite: 0, petrolio: 0, rifugiati: 0, mesiPetrolio: 0, prezzoMax: 1, embarghi: 0, profughi: 0,
+    rancori: 0, amicizie: 0, versoUsa: 0, danno: 0,
   };
   let sopra25 = sim.day;            // ultimo giorno con la popolarità almeno al 25%
   let pericolo = -1;                // giorno dell'ultima notizia "popolarità sotto il 15%"
@@ -131,11 +141,11 @@ function partita(anno: number, seme: number): Misura {
   let meseVivo = false;
   for (const c of world.countries) if (c.econPower > 0) m.etica[Math.round(c.ethic)]!++;
   // l'escalation passa da queueAction (privato) con il codice 24: la contiamo a parte
-  const s = sim as unknown as { queueAction: (a: number, t: number, code: number, d: number, h?: number, amount?: number) => void };
+  const s = sim as unknown as { queueAction: (a: number, t: number, code: number, d: number, h?: number, amount?: number, strike?: boolean) => void };
   const originale = s.queueAction.bind(sim);
-  s.queueAction = (a, t, code, d, h, amount) => {
+  s.queueAction = (a, t, code, d, h, amount, strike) => {
     if (code === 24) m.escalation++;
-    originale(a, t, code, d, h, amount);
+    originale(a, t, code, d, h, amount, strike);
   };
   const pil = () => sim.world.countries.reduce((s, c) => s + c.econPower, 0);
   const attivi = () => sim.world.countries.filter((c) => c.econPower > 0).length;
@@ -156,12 +166,18 @@ function partita(anno: number, seme: number): Misura {
       else if (p.kind === "counterIntel") sim.decideCounterIntel("none");
       else if (p.kind === "mailbag") sim.decideMailbag([]);
       else if (p.kind === "appeal") sim.decideAppeal("none");
+      else if (p.kind === "alliance") sim.decideAlliance("support");
     }
     if ((sim.budget?.popularity ?? 100) >= 25) sopra25 = sim.day;
     const ora = sim.date.getUTCFullYear() * 12 + sim.date.getUTCMonth();
     if (ora !== mese) {
       if (mese >= 0) { m.mesi++; if (meseVivo) m.mesiVivi++; }
       mese = ora;
+      const w = sim.world;
+      m.embarghi += w.embargoes?.length ?? 0;
+      m.prezzoMax = Math.max(m.prezzoMax, w.oil?.price ?? 1);
+      if ((w.oil?.price ?? 1) >= 1.1) m.mesiPetrolio++;
+      m.profughi = Math.max(m.profughi, (w.refugees ?? []).reduce((t, x) => t + x.count, 0) / 1e6);
       meseVivo = false;
     }
     if (g % 7 === 0) {
@@ -202,6 +218,10 @@ function partita(anno: number, seme: number): Misura {
           m.conquiste.set(k, (m.conquiste.get(k) ?? 0) + 1);
           break;
         }
+        case "allianceInvoked": m.chiamate++; break;
+        case "allianceLeft": m.uscite++; break;
+        case "oilShock": m.petrolio++; break;
+        case "refugees": m.rifugiati++; break;
         case "warRepelled": m.respinte++; break;
         case "peaceNegotiated": m.paci++; break;
         case "nuclearStrike": {
@@ -242,6 +262,14 @@ function partita(anno: number, seme: number): Misura {
   else if (sim.gameOver === "termsCompleted") m.causa = "mandati";
   else if (m.causa === "nessuna") m.causa = "impopolarità";
   m.pace /= Math.max(campioni, 1);
+  const w = sim.world;
+  const opinioni = Object.values(w.memory ?? {});
+  m.rancori = opinioni.filter((x) => x <= -36).length;
+  m.amicizie = opinioni.filter((x) => x >= 36).length;
+  const suUsa = w.countries.map((c, i) => (c.econPower && i !== player ? opinion(w, i, player) : null)).filter((x) => x !== null);
+  m.versoUsa = suUsa.reduce((a, b) => a + b, 0) / suUsa.length;
+  m.danno = w.countries.map((c, i) => (c.econPower ? 100 * linkLoss(w, rules, i, sim.day) : 0)).sort((a, b) => b - a).slice(0, 40).reduce((a, b) => a + b, 0) / 40;
+  m.embarghi /= Math.max(m.mesi, 1);
   m.pil = pil() / pil0;
   m.paesi = attivi() / paesi0;
   return m;
@@ -303,6 +331,9 @@ it("taratura dell'IA", { timeout: 3_600_000 }, () => {
     righe.push(`notizie significative/anno ${fmt(r.significative, 1)}   mesi con almeno una ${(r.mesiVivi * 100).toFixed(0).padStart(3)}%   anni giocati in media ${r.anniGiocati.toFixed(1)}`);
     righe.push(`  di cui per anno: ${r.perTipo.slice(0, 10).map(([k, v]) => `${k} ${v}`).join(", ")}`);
     righe.push(`contro il presidente: attentati ${r.attentati}, crisi ${r.crisi} (con avviso CIA ${r.crisiAvvisate})`);
+    righe.push(`alleanze/anno: chiamate ${fmt(perAnno((m) => m.chiamate), 2)}  uscite ${fmt(perAnno((m) => m.uscite), 2)}   ondate di rifugiati/anno ${fmt(perAnno((m) => m.rifugiati), 2)} (massimo ${media((m) => m.profughi).toFixed(1)} mln)`);
+    righe.push(`economia: embarghi in vigore ${media((m) => m.embarghi).toFixed(1)}  crisi del petrolio/anno ${fmt(perAnno((m) => m.petrolio), 2)}  mesi sopra 1,1 ${media((m) => m.mesiPetrolio).toFixed(1)}  prezzo massimo ${media((m) => m.prezzoMax).toFixed(2)}  danno medio ${media((m) => m.danno).toFixed(2)}%`);
+    righe.push(`memoria a fine partita: rancori ${media((m) => m.rancori).toFixed(0)}  amicizie ${media((m) => m.amicizie).toFixed(0)}  opinione media degli USA ${media((m) => m.versoUsa).toFixed(1)}`);
     righe.push(`fini della partita: ${CAUSE.map((c) => `${c} ${r.fini[c]}`).join(", ")}`);
     righe.push(`attacchi nucleari: ${r.lanci.map(([k, v]) => `${k} ${v}`).join(", ") || "nessuno"}`);
     righe.push(`conquistatori: ${r.conquistatori.map(([k, v]) => `${k} ${v}`).join(", ") || "nessuno"}`);

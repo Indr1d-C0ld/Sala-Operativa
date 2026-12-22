@@ -14,6 +14,9 @@ export const aiActionName = (code: number): string => {
   return n.charAt(0).toLowerCase() + n.slice(1);
 };
 
+/** ◇ Nome di un'alleanza (id delle regole di generazione). */
+export const nomeAlleanza = (id?: string): string => (S.testi.alleanze as Record<string, string>)[id ?? ""] ?? "";
+
 /** Data di una notizia: giorno e mese, o con l'anno. */
 export const dataNotizia = (r: Report, breve = true): string =>
   (breve ? S.f.giornoMese : S.f.dataBreve).format(new Date(r.day * 86_400_000));
@@ -92,6 +95,13 @@ export function reportText(r: Report): string {
     case "militaryExercises": return f(t.esercitazioni, { attore: actor, paese: country });
     case "alliesLeft": return fill(plurale(t.alleatiPersi, r.value ?? 0), { n: S.f.num.format(r.value ?? 0) });
     case "popularityDanger": return fill(t.pericoloPopolarita, { v: S.f.num.format(r.value ?? 0) });
+    case "allianceInvoked": return f(plurale(t.alleanzaChiamata, r.value ?? 0), { alleanza: nomeAlleanza(r.alliance), n: S.f.num.format(r.value ?? 0) });
+    case "allianceAnswer": return f(t.alleanzaRisposta[r.stage ?? 0] ?? "", { alleanza: nomeAlleanza(r.alliance), n: S.f.num.format(r.value ?? 0) });
+    case "allianceLeft": return f(t.alleanzaUscita, { alleanza: nomeAlleanza(r.alliance) });
+    case "allianceEnded": return f(t.alleanzaFinita, { alleanza: nomeAlleanza(r.alliance) });
+    case "oilShock": return fill(t.petrolioCrisi, { v: S.f.num.format(Math.round(100 * (r.value ?? 0))) });
+    case "oilCalm": return t.petrolioCalmo;
+    case "refugees": return f(t.rifugiati, { n: S.f.num.format(r.value ?? 0) });
     case "agendaComplete": return fill(t.agendaCompiuta, { v: S.f.num.format(r.value ?? 0) });
   }
 }
@@ -111,7 +121,8 @@ export function advisorText(l: AdvisorLine, news: readonly Report[]): string {
   return maiuscola(fill(s, {
     paese: nome(l.country), altro: nome(l.other), ...np("paese", l.country), ...np("altro", l.other),
     v: S.f.dec.format(v), v0: S.f.num.format(v), vp: pct(v), v2: S.f.dec.format(v2), pv2: pct(v2), soldi2: money(v2),
-    umore: t.umori[v - 1] ?? "", azione: aiActionName(v), tipo: (t.disastri[v2] ?? "").toLowerCase(),
+    umore: t.umori[v - 1] ?? "", azione: aiActionName(v), alleanza: nomeAlleanza(l.alliance),
+    data: l.day !== undefined ? S.f.dataBreve.format(new Date(l.day * 86_400_000)) : "", tipo: (t.disastri[v2] ?? "").toLowerCase(),
     squadra: v ? fill(t.squadraN, { n: String(v) }) : t.nessunaSquadra,
     coalizione: [l.country, l.other].filter((i) => i !== undefined && i >= 0).map(nome).join(" + ") || "-",
   }));
@@ -124,7 +135,8 @@ export const SOUND_OF: Partial<Record<Report["key"], SoundName>> = {
   electionLost: "sconfitta", playerKilled: "sconfitta", playerOusted: "sconfitta", playerConquered: "sconfitta",
   troopsSurrendered: "sconfitta", warRepelled: "notizia", warWon: "guerra",
   disaster: "disastro", nuclearFallout: "disastro", electionWon: "vittoria", termsCompleted: "vittoria", agendaComplete: "vittoria", peaceNegotiated: "vittoria",
-  ciaWarning: "allarme", popularityDanger: "allarme", alliesLeft: "allarme", nuclearAlert: "allarme", mobilization: "allarme", covertExposed: "fallimento",
+  ciaWarning: "allarme", popularityDanger: "allarme", alliesLeft: "allarme", allianceInvoked: "allarme", allianceLeft: "allarme", allianceEnded: "allarme", oilShock: "allarme",
+  allianceAnswer: "conferma", oilCalm: "notizia", refugees: "notizia", nuclearAlert: "allarme", mobilization: "allarme", covertExposed: "fallimento",
   troopsDeployed: "truppe", troopsIncreased: "truppe", militaryExercises: "truppe", deployRefused: "fallimento",
   socialHappened: "disordini", socialSuppressed: "notizia",
   actionSucceeded: "conferma", actionFailed: "fallimento", reactionPrevented: "conferma", reactionFailed: "fallimento",

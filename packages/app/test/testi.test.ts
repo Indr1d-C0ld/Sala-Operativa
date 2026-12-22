@@ -7,6 +7,7 @@ import { breve, forme, formeEn, parametri, voce, voceEn, type Forme } from "../s
 import { fill } from "../src/testo.js";
 import { formatMoney, plurale } from "../src/i18n.js";
 import { CELL_W, wrapText } from "@melchior/ui";
+import { classicRules, generationRules } from "@melchior/data";
 import {
   COLONNE_BARRA, COLONNE_ETICHETTA_ANNALI, COLONNE_ETICHETTA_ELENCO, COLONNE_NOME_ELENCO, COLONNE_SCHEDA, COLONNE_VALORE_ELENCO,
   COLONNE_VALORE_TITOLO, COLONNE_VOCE_BILANCIO, F, colonne, colonneTitolo, interno,
@@ -90,7 +91,7 @@ describe("i testi stanno nelle finestre", () => {
       for (const v of Object.values(cat[l].ideologie)) expect(v.length, v).toBeLessThanOrEqual(Math.min(COLONNE_SCHEDA, COLONNE_VALORE_ELENCO));
       for (const v of cat[l].regioni) expect(v.length, v).toBeLessThanOrEqual(COLONNE_VALORE_ELENCO);
       const c = cat[l];
-      for (const v of [c.pil, c.pilProCapite, c.popolazione, c.crescitaPil, c.spesaMilitare, c.truppe, c.influenza, c.ideologia,
+      for (const v of [c.pil, c.pilProCapite, c.popolazione, c.spesaMilitare, c.truppe, c.influenza, c.ideologia,
         c.paceEticaAmbizione, c.regione, c.squadra, c.testate, c.inGuerra, c.mortiGuerra, c.ler, c.malcontento, c.ansiaSociale]) {
         expect(v.length, v).toBeLessThanOrEqual(COLONNE_ETICHETTA_ELENCO - 1);
       }
@@ -185,6 +186,26 @@ describe("i testi delle proposte di profondità stanno nelle finestre", () => {
       expect(righe(fill(c.spiegaAppello, { p: "100" }), cols)).toBeLessThanOrEqual(4);
       expect(righe(c.legendaReazione, cols)).toBeLessThanOrEqual(2);
       for (const e of Object.values(c.effettiProposta)) expect(righe(fill(c.seAccetti, { effetto: e }), cols), e).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("un mondo che ricorda: chiamata degli alleati, embargo, scheda e rapporti", () => {
+    for (const l of ["it", "en"] as const) {
+      const c = cat[l];
+      const cols = colonne(F.dialogo, 4);
+      expect(c.titoloAlleanza.length).toBeLessThanOrEqual(colonneTitolo(F.dialogo));
+      for (const s of c.scelteAlleanza) expect(s.length + 2, s).toBeLessThanOrEqual(colonne(F.dialogo, 8));
+      const alleanza = Object.values(c.alleanze).reduce((a, b) => (b.length > a.length ? b : a));
+      expect(righe(con(c.testoAlleanza, l), cols)).toBeLessThanOrEqual(3);
+      expect(righe(fill(c.testoAlleanza2, { alleanza }), cols)).toBeLessThanOrEqual(3);
+      for (const v of c.spiegaAlleanza) expect(righe(con(v, l, { n: "250.000", v: "10", ler: "10" }), cols), v).toBeLessThanOrEqual(3);
+      expect(righe(con(c.confermaEmbargo, l, { v: "10,0%", noi: "0,1%" }), cols)).toBeLessThanOrEqual(3);
+      for (const v of [c.alleanza, c.rapportiConNoi]) expect(v.length, v).toBeLessThanOrEqual(COLONNE_ETICHETTA_ELENCO - 1);
+      for (const v of Object.values(c.alleanze)) expect(v.length + 3, v).toBeLessThanOrEqual(COLONNE_VALORE_ELENCO);
+      for (const v of c.modiColore) expect(fill(c.coloriNotice, { modo: v }).length, v).toBeLessThanOrEqual(COLONNE_BARRA);
+      // ogni evento della memoria ha la sua riga nel rapporto del segretario di Stato
+      for (const k of ["action", "scandal", ...Object.keys(classicRules.memory.events)]) expect(c.rapporti, k).toHaveProperty(`stateDeed_${k}`);
+      for (const a of generationRules.alliances) expect(c.alleanze, a.id).toHaveProperty(a.id);
     }
   });
 

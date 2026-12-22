@@ -4,14 +4,14 @@
  * finestra di scelta quando la simulazione la chiede e la schermata di fine a partita finita.
  */
 import {
-  APPEAL_CHOICES, COUNTER_INTEL_CHOICES, REACTIONS, Simulation, initialBudget, reactionOdds, significant, tileOwners, worldFromPack,
+  ALLIANCE_CHOICES, APPEAL_CHOICES, COUNTER_INTEL_CHOICES, REACTIONS, Simulation, homeTroops, initialBudget, linkWorld, reactionOdds, significant, tileOwners, worldFromPack,
   type Report, type ScenarioPack,
 } from "@melchior/core";
 import { classicRules, generationRules, sceneggiature } from "@melchior/data";
 import { textLength } from "@melchior/ui";
 import type { Cmd } from "./input.js";
 import { M, loadMap } from "./mappa.js";
-import { aiActionName, reportText } from "./notizie.js";
+import { aiActionName, nomeAlleanza, reportText } from "./notizie.js";
 import { plurale } from "./i18n.js";
 import { carica as caricaRitratti } from "./ritratti.js";
 import { R, apri, base, chiudi, cima, pila, type Schermata } from "./pila.js";
@@ -123,7 +123,7 @@ export async function newGame(setup: Setup): Promise<void> {
     S.pack = pack;
     S.sim = new Simulation({
       world, rules: classicRules, seed: s0.seed, start: new Date(Date.UTC(s0.year, 0, 1)), player, interactive: true,
-      counterIntel: true, mailbag: true, appeals: true, elections: s0.elections, disasters: s0.disasters,
+      counterIntel: true, mailbag: true, appeals: true, alliances: true, elections: s0.elections, disasters: s0.disasters,
       difficulty: s0.difficulty, script: s0.storia ? sceneggiature[s0.year] ?? null : null,
       agenda: s0.agenda, classicWarTick: s0.classicWarTick, ...(budget ? { budget } : {}),
     });
@@ -168,6 +168,9 @@ export async function loadSaved(): Promise<void> {
     // ◇ lo stesso per la posta diplomatica, la richiesta d'aiuto e la difficoltà (crisi generate)
     sim.mailbagOn = sim.interactive && classicRules.player.mailbag.enabled;
     sim.appealsOn = sim.interactive;
+    sim.alliancesOn = sim.interactive;
+    // ◇ una partita nata prima della fase 2 riceve memoria, alleanze dell'anno e petrolio
+    if (!sim.world.memory) linkWorld(sim.world, classicRules, generationRules, pack.year, true);
     const setup = completaSetup(g.setup);
     sim.difficulty ??= setup.difficulty;
     S.pack = pack;
@@ -283,7 +286,8 @@ export function avanzaFinoAllaSvolta(id: number): void {
       messaggio = dopo(sv.forza, { lato: t.latiGuerra[lato] ?? "", s: String(soglia) });
       break;
     }
-    const nuovo = w.sides.flatMap((x) => x.countries).find((i) => !paesi.has(i));
+    // i rinforzi della difesa collettiva sono annunciati una volta sola, alla chiamata
+    const nuovo = notizieDopo(sim.reports, ultima).find((r) => r.key === "warJoined" && r.country === w.theater && !paesi.has(r.actor ?? -1))?.actor;
     if (nuovo !== undefined) {
       messaggio = dopo(sv.entrata, { paese: nomeBreve(nuovo) });
       break;
@@ -363,7 +367,7 @@ function credibilita(k: number): { t: string; tenue: true }[] {
 /** Effetto atteso di una proposta accettata, per il nostro paese. */
 export const effettoProposta = (code: number): string => (S.testi.effettiProposta as Record<string, string>)[String(code)] ?? "";
 
-/** Finestra che ferma il tempo: reazione, proposta, resa, controspionaggio, richiesta d'aiuto, posta. */
+/** Finestra che ferma il tempo: reazione, proposta, resa, controspionaggio, richiesta d'aiuto, chiamata di un alleato, posta. */
 function dialogoScelta(): Schermata {
   const sim = S.sim!;
   const p = sim.pending!;
@@ -373,6 +377,7 @@ function dialogoScelta(): Schermata {
     titolo: () => (p.kind === "reaction" ? t.titoloReazione : p.kind === "surrender" ? t.titoloResa
       : p.kind === "counterIntel" ? t.titoloControspionaggio
       : p.kind === "appeal" ? S.testi.titoloAppello
+      : p.kind === "alliance" ? S.testi.titoloAlleanza
       : fill(S.testi.titoloProposta, { ...np("attore", p.actor) })),
     righe: () => {
       const t = S.testi;
@@ -408,6 +413,19 @@ function dialogoScelta(): Schermata {
           { t: fill(t.spiegaAppello, { p: String(classicRules.crises.tripwire) }), tenue: true },
         ];
       }
+      if (p.kind === "alliance") {
+        const al = classicRules.alliances;
+        const costi = [
+          { n: num(Math.round(homeTroops(sim.world, sim.player) * al.leaderShare)), v: S.f.dec.format(al.honorPopularity) },
+          { v: S.f.dec.format(al.support.popularity) },
+          { v: S.f.dec.format(al.refusal.popularity), ler: num(Math.round((1 - al.refusal.ler) * 100)) },
+        ][d.scelta] ?? {};
+        return [
+          { t: fill(t.testoAlleanza, { ...np("paese", p.target), ...np("attore", p.actor) }), evidenza: true },
+          { t: fill(t.testoAlleanza2, { alleanza: nomeAlleanza(p.alliance) }) },
+          { t: fill(t.spiegaAlleanza[d.scelta] ?? "", { ...np("attore", p.actor), ...costi }), tenue: true },
+        ];
+      }
       return [
         { t: fill(t.testoProposta, { ...np("attore", p.actor), azione: aiActionName(p.code) }), evidenza: true },
         { t: fill(t.seAccetti, { effetto: effettoProposta(p.code) }) },
@@ -415,7 +433,8 @@ function dialogoScelta(): Schermata {
     },
     scelte: () => (p.kind === "reaction" ? scelteReazione() : p.kind === "surrender" ? S.testi.scelteResa
       : p.kind === "counterIntel" ? sceltaControspionaggio(p.actor)
-      : p.kind === "appeal" ? S.testi.scelteAppello : S.testi.scelteProposta),
+      : p.kind === "appeal" ? S.testi.scelteAppello
+      : p.kind === "alliance" ? S.testi.scelteAlleanza : S.testi.scelteProposta),
     aiuto: () => S.testi.aiutoScelta,
     conferma: (k) => {
       ui("ordine");
@@ -431,6 +450,7 @@ function dialogoScelta(): Schermata {
           ui("rifiuto");
         }
       }
+      else if (p.kind === "alliance") sim.decideAlliance(ALLIANCE_CHOICES[k] ?? "honor");
       else sim.decide(k === 0);
       sortCountries();
     },

@@ -2,6 +2,16 @@ import type { Rules } from "../rules.js";
 import type { WorldState } from "../types.js";
 
 /**
+ * Chi guida la squadra `team`, o undefined. L'elenco dei leader si riordina ogni anno: se al suo
+ * posto c'è un paese di un'altra squadra vale il leader più influente fra quelli della squadra.
+ */
+export function teamLeader(w: WorldState, team: number): number | undefined {
+  if (!team) return undefined;
+  const l = w.teamLeaders[team - 1];
+  return l !== undefined && w.countries[l]!.team === team ? l : w.teamLeaders.find((x) => w.countries[x]!.team === team);
+}
+
+/**
  * Leader dei World Team (originale: FUN_7714_0286, passo 7). Sono candidati i paesi con quota
  * militare o influenza >= soglia; si raggruppano per (orientamento, ideologia) e in ogni gruppo
  * guida il più influente. Il leader che fa parte della coalizione mondiale porta la squadra

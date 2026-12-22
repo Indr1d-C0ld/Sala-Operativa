@@ -42,7 +42,6 @@
   "pil": "GDP",
   "pilProCapite": "GDP per capita",
   "popolazione": "Population",
-  "crescitaPil": "GDP growth",
   "crescitaPop": "Population growth",
   "spesaMilitare": "Military spending",
   "truppe": "Troops",
@@ -140,7 +139,7 @@
     "noConflict": "That country is not at war.",
     "noNukes": "We have no nuclear weapons.",
     "noTroops": "We have no troops to deploy.",
-    "noDisaster": "No recent disaster: emergency aid is not needed.",
+    "noDisaster": "No recent disaster or refugees: emergency aid is not needed.",
     "noCapital": "Not enough political capital: it grows monthly with approval and LER."
   },
   "menuAzioni": "Actions against {paese_il}",
@@ -312,7 +311,32 @@
     "economyTopQol": "Among the best off: {paese} ({vp}).",
     "defenseAbroad": "Soldiers {paese_di} abroad: {v0}, in {v2} country.|Soldiers {paese_di} abroad: {v0}, in {v2} countries.",
     "defenseForeign": "Foreign troops {altro_in}: {v0} from {paese_il}.",
-    "chiefDisaster": "Emergency {paese_in}: {tipo}, {v0} dead. We can send aid."
+    "chiefDisaster": "Emergency {paese_in}: {tipo}, {v0} dead. We can send aid.",
+    "stateOpinion": "Opinion {paese_di} about us: {v0}, from -100 (grudge) to 100 (trust).",
+    "stateDeed_action": "Remembers ({data}) an action of ours: {azione}.",
+    "stateDeed_scandal": "Remembers ({data}) our scandal: {azione}.",
+    "stateDeed_saved": "Remembers ({data}): we stopped an aggression.",
+    "stateDeed_tried": "Remembers ({data}): we tried to stop an aggression.",
+    "stateDeed_ignored": "Remembers ({data}): attacked, we did not react.",
+    "stateDeed_opposed": "Remembers ({data}): we opposed its plans.",
+    "stateDeed_threatened": "Remembers ({data}): we threatened it.",
+    "stateDeed_accepted": "Remembers ({data}): we accepted one of its proposals.",
+    "stateDeed_troopsSent": "Remembers ({data}): we sent troops to protect it.",
+    "stateDeed_condemned": "Remembers ({data}): we condemned those who threatened it.",
+    "stateDeed_appealIgnored": "Remembers ({data}): a call for help left unanswered.",
+    "stateDeed_honored": "Remembers ({data}): we honored the pact.",
+    "stateDeed_honoredOthers": "Remembers ({data}): we defended an ally.",
+    "stateDeed_refused": "Remembers ({data}): invaded, we betrayed the pact.",
+    "stateDeed_refusedOthers": "Remembers ({data}): we abandoned an ally.",
+    "stateDeed_halfHearted": "Remembers ({data}): invaded, only an embargo from us.",
+    "stateDeed_fought": "Remembers ({data}): we fought at its side.",
+    "stateAlliance": "{alleanza}: {v0} members, led by {altro_il}.",
+    "stateTreaty": "{alleanza}: {v0} signatories, guarantor: {altro}.",
+    "economyEmbargo": "{paese}: {v0} embargo in force, damage {pv2} a year.|{paese}: {v0} embargoes in force, damage {pv2} a year.",
+    "economyLinks": "Embargoes and oil cost us {vp} of GDP a year.",
+    "economyOil": "{paese}: {v}% of the world's oil.",
+    "economyOilPrice": "Oil price: {vp} above normal.",
+    "economyRefugees": "Refugees hosted {paese_in}: {v0}."
   },
   "umori": [
     "harmony of interests",
@@ -537,7 +561,7 @@
     ],
     "colori": [
       "C",
-      "Map colors: ideology, teams, regions"
+      "Map colors: ideology, teams, regions, ties with us"
     ],
     "rilievo": [
       "V",
@@ -613,6 +637,10 @@
     {
       "titolo": "Political capital and threats",
       "testo": "Every action spends political capital, which grows monthly with approval and LER. Repeating the same move costs more and yields less. Threats wear out too: they count when you or a friend are at stake, and a bluff has a price. Whoever holds an arsenal answers a nuclear strike in kind."
+    },
+    {
+      "titolo": "A world that remembers",
+      "testo": "Every country remembers what you do to it: trust and grudges shift relations and fade only over the years. Whoever invades a member of an alliance faces the others too, and when it is our turn you decide whether to honor the pact. Embargoes, oil and refugees weigh on GDP. The Secretary of State (3) says what they remember; C colors the map by ties with us."
     },
     {
       "titolo": "Crises, wars and agenda",
@@ -794,5 +822,46 @@
     "of the defenders"
   ],
   "paceBarra": "Peace {v}{d}",
-  "pericoloPopolarita": "Approval at {v}%: Congress talks of impeachment. First review at month's end."
+  "pericoloPopolarita": "Approval at {v}%: Congress talks of impeachment. First review at month's end.",
+  "alleanza": "Alliance",
+  "rapportiConNoi": "Ties with us",
+  "alleanze": {
+    "nato": "NATO",
+    "varsavia": "Warsaw Pact",
+    "otsc": "CSTO",
+    "pacifico": "Pacific treaties",
+    "cinacorea": "Sino-Korean treaty"
+  },
+  "modiColore": [
+    "ideology",
+    "teams",
+    "regions",
+    "ties with us (green friends, red hostile)"
+  ],
+  "coloriNotice": "Map colors: {modo}",
+  "alleanzaChiamata": "{alleanza}: {n} ally sends troops in defense {paese_di} against {attore_il}|{alleanza}: {n} allies send troops in defense {paese_di} against {attore_il}",
+  "alleanzaRisposta": [
+    "{alleanza}: pact honored, {n} American soldiers for the defense {paese_di}",
+    "{alleanza}: only an American embargo for the defense {paese_di}",
+    "{alleanza}: pact betrayed, no American help for the defense {paese_di}"
+  ],
+  "alleanzaUscita": "{alleanza}: exit {paese_di}",
+  "alleanzaFinita": "{alleanza}: the alliance dissolves",
+  "petrolioCrisi": "Oil crisis: price +{v}%",
+  "petrolioCalmo": "Oil: the price is heading back to normal",
+  "rifugiati": "Refugees {paese_da} {attore_in}: {n}",
+  "titoloAlleanza": "An ally has been invaded",
+  "testoAlleanza": "Invasion {paese_di} by {attore_il}.",
+  "testoAlleanza2": "{alleanza}: the pact commits us to defend the invaded country. The other allies are watching.",
+  "scelteAlleanza": [
+    "Honor the pact: troops to the front",
+    "Only an embargo on the aggressor",
+    "No help"
+  ],
+  "spiegaAlleanza": [
+    "{n} soldiers leave, at the front in a few days. Approval +{v}.",
+    "Embargo against {attore_il} until we lift it. Approval -{v}, and a disappointed ally.",
+    "Approval -{v}, LER -{ler}%. The allies lose trust and may leave the alliance."
+  ],
+  "confermaEmbargo": "Estimated yearly damage: {v} of the GDP {paese_di}, {noi} of ours. It lasts until we lift it."
 }

@@ -6,6 +6,7 @@ import { restrained } from "./ai.js";
 import { deterrent } from "./nuclear.js";
 import { relationLevel } from "./relation.js";
 import { warOf } from "./war.js";
+import { allianceDeterrence } from "./alliances.js";
 
 /** ◇ I tre livelli di difficoltà, dal più calmo. */
 export const DIFFICULTIES: readonly Difficulty[] = ["calm", "historical", "turbulent"];
@@ -45,7 +46,7 @@ export function pickCrisisPair(w: WorldState, rules: Rules, rng: Rng, player: nu
         if (restrained(w, rules, a, t)) continue;
         const rel = relationLevel(w, rules, a, t, 0);
         if (rel > maxRelation) continue;
-        options.push({ pair: { actor: a, target: t }, weight: A.ambition ** 2 * (maxRelation + 2 - rel) });
+        options.push({ pair: { actor: a, target: t }, weight: A.ambition ** 2 * (maxRelation + 2 - rel) * allianceDeterrence(w, rules, a, t) });
       }
     });
     if (!options.length) continue;
